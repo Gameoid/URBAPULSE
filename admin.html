@@ -30,56 +30,32 @@
             font-size: clamp(1.75rem, 3.5vw, 2.4rem);
             font-weight: 800;
         }
-        .pin-row {
-            display: flex;
-            gap: 12px;
-            margin-top: 28px;
-        }
+        .pin-row { display: flex; gap: 12px; margin-top: 28px; }
         .pin-box {
-            width: 60px;
-            height: 70px;
-            font-size: 2rem;
-            text-align: center;
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            color: var(--text-main);
-            border-radius: var(--radius-sm);
-            padding: 0;
+            width: 60px; height: 70px; font-size: 2rem; text-align: center;
+            background: var(--surface); border: 1px solid var(--border-strong);
+            color: var(--text-main); border-radius: var(--radius-sm); padding: 0;
             box-shadow: var(--shadow-card);
         }
-        .pin-box:focus {
-            border-color: var(--accent);
-            box-shadow: var(--shadow-accent);
-        }
+        .pin-box:focus { border-color: var(--accent); box-shadow: var(--shadow-accent); }
 
-        #admin-dashboard-view {
-            display: none;
-            padding: 40px 0 64px;
-        }
+        #admin-dashboard-view { display: none; padding: 40px 0 64px; }
         .dash-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
             gap: 16px;
             border-bottom: 1px solid var(--border);
             padding-bottom: 20px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
         .dash-header h1 { font-size: 2rem; margin: 0; font-weight: 800; }
         .lock-btn {
-            background: var(--danger);
-            border: none;
-            color: var(--text-main);
-            padding: 12px 22px;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 0.9375rem;
-            box-shadow: var(--shadow-danger);
-            transition: var(--transition);
+            background: var(--danger); border: none; color: var(--text-main);
+            padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer;
+            font-weight: 700; font-size: 0.9375rem; box-shadow: var(--shadow-danger);
         }
-        .lock-btn:hover { transform: translateY(-2px); }
-
         .admin-report-card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -89,16 +65,25 @@
             box-shadow: var(--shadow-card);
             margin-bottom: 18px;
         }
-        .admin-report-card h3 {
-            margin: 0 0 8px;
-            color: var(--danger);
-            font-size: 1.2rem;
+        .admin-report-card.resolved { border-left-color: var(--success); }
+        .admin-report-card h3 { margin: 0 0 8px; color: var(--danger); font-size: 1.2rem; }
+        .admin-report-card.resolved h3 { color: var(--success); }
+        .ticket-img {
+            margin-top: 14px;
+            max-width: 360px;
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            display: block;
         }
         .admin-report-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
+            flex-wrap: wrap;
+            gap: 14px;
             border-top: 1px solid var(--border);
             padding-top: 16px;
             margin-top: 18px;
@@ -115,6 +100,11 @@
             transition: var(--transition);
         }
         .resolve-btn:hover { background: var(--accent); color: hsl(220, 45%, 8%); }
+        .modal-field { margin-bottom: 16px; }
+        .modal-field label {
+            display: block; margin-bottom: 6px; font-size: 0.8125rem;
+            font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;
+        }
     </style>
 </head>
 <body>
@@ -141,16 +131,59 @@
 
         <div id="admin-dashboard-view" class="group-fade">
             <div class="dash-header">
-                <h1>System Logs <span style="color: var(--accent);">•</span></h1>
+                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                    <h1>System Logs</h1>
+                    <div class="tab-bar" role="tablist">
+                        <button type="button" class="tab-btn active" id="tabActiveBtn" onclick="switchAdminTab('active')">Active Tickets</button>
+                        <button type="button" class="tab-btn" id="tabHistoryBtn" onclick="switchAdminTab('history')">Resolved History</button>
+                    </div>
+                </div>
                 <button type="button" class="lock-btn" onclick="window.location.href='index.html'">Lock System</button>
             </div>
+
             <div id="adminReportGrid"></div>
+            <div id="adminHistoryGrid" style="display: none;"></div>
         </div>
     </main>
 
+    <!-- Resolve Ticket Popup Modal -->
+    <div id="resolveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Resolve Ticket">
+        <div class="modal-box">
+            <h2 style="margin: 0 0 6px; font-size: 1.3rem; color: var(--accent);">Resolve Ticket</h2>
+            <p id="modalTicketTitle" style="margin: 0 0 18px; font-size: 0.9375rem; color: var(--text-muted);"></p>
+
+            <form id="resolveForm" onsubmit="confirmResolve(event)">
+                <div class="modal-field">
+                    <label for="resAction">Action Taken</label>
+                    <select id="resAction" required>
+                        <option value="Mister / Pump Repaired">Mister / Pump Repaired</option>
+                        <option value="Sanitation / Patrol Dispatched">Sanitation / Patrol Dispatched</option>
+                        <option value="Sensor Node Recalibrated">Sensor Node Recalibrated</option>
+                        <option value="Corridor Flagged & Verified">Corridor Flagged & Verified</option>
+                    </select>
+                </div>
+                <div class="modal-field">
+                    <label for="resEngineer">Engineer / Officer Name</label>
+                    <input type="text" id="resEngineer" placeholder="e.g. R. Sharma (MCF Zone-3)" required>
+                </div>
+                <div class="modal-field">
+                    <label for="resNotes">Resolution Notes</label>
+                    <textarea id="resNotes" rows="3" placeholder="Parts replaced, readings verified, follow-up notes..." required></textarea>
+                </div>
+                <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0 0 18px;">
+                    Note: Attached citizen photos are automatically cleared when archiving to Resolved History.
+                </p>
+                <div style="display: flex; gap: 12px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Confirm & Archive</button>
+                    <button type="button" class="btn-secondary" onclick="closeResolveModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
@@ -165,6 +198,10 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const reportsRef = ref(db, 'reports');
+        const resolvedRef = ref(db, 'resolved_reports');
+
+        let activeReportsCache = {};
+        let pendingResolveId = null;
 
         window.moveToNext = function(currentInput, event, index) {
             if (event.key === 'Backspace' && index > 1) {
@@ -174,30 +211,33 @@
             if (currentInput.value.length === 1 && index < 4) {
                 document.getElementById('pin' + (index + 1)).focus();
             }
-            if (index === 4 && currentInput.value.length === 1) {
-                verifyPin();
-            }
+            if (index === 4 && currentInput.value.length === 1) verifyPin();
         }
 
         function verifyPin() {
-            const enteredPin = document.getElementById('pin1').value +
-                               document.getElementById('pin2').value +
-                               document.getElementById('pin3').value +
-                               document.getElementById('pin4').value;
-
+            const enteredPin = ['pin1','pin2','pin3','pin4'].map(id => document.getElementById(id).value).join('');
             if (enteredPin === "1983") {
                 document.getElementById('pin-screen').style.display = 'none';
                 document.getElementById('admin-dashboard-view').style.display = 'block';
             } else {
                 document.getElementById('pin-error').style.opacity = '1';
-                for (let i = 1; i <= 4; i++) { document.getElementById('pin' + i).value = ''; }
+                for (let i = 1; i <= 4; i++) document.getElementById('pin' + i).value = '';
                 document.getElementById('pin1').focus();
             }
+        }
+
+        window.switchAdminTab = function(tab) {
+            const isActive = tab === 'active';
+            document.getElementById('tabActiveBtn').classList.toggle('active', isActive);
+            document.getElementById('tabHistoryBtn').classList.toggle('active', !isActive);
+            document.getElementById('adminReportGrid').style.display = isActive ? 'block' : 'none';
+            document.getElementById('adminHistoryGrid').style.display = isActive ? 'none' : 'block';
         }
 
         onValue(reportsRef, (snapshot) => {
             const reportGrid = document.getElementById('adminReportGrid');
             const data = snapshot.val();
+            activeReportsCache = data || {};
 
             if (!data) {
                 reportGrid.innerHTML = `
@@ -210,26 +250,80 @@
 
             let html = "";
             for (let id in data) {
-                let report = data[id];
+                const r = data[id];
+                const imgBlock = r.image ? `<img src="${r.image}" alt="Citizen evidence photo" class="ticket-img">` : '';
                 html += `
                     <div class="admin-report-card">
-                        <h3>${report.title}</h3>
-                        <p style="color: var(--text-main); margin: 0; font-size: 1rem;">${report.desc}</p>
+                        <h3>${r.title}</h3>
+                        <p style="color: var(--text-main); margin: 0;">${r.desc}</p>
+                        ${imgBlock}
                         <div class="admin-report-footer">
-                            <span class="mono" style="font-size: 0.85rem; color: var(--text-muted);">Logged: ${report.date}</span>
-                            <button type="button" class="resolve-btn" onclick="resolveReport('${id}')">Resolve Ticket</button>
+                            <span class="mono" style="font-size: 0.85rem; color: var(--text-muted);">Logged: ${r.date}</span>
+                            <button type="button" class="resolve-btn" onclick="openResolveModal('${id}')">Resolve Ticket</button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }
             reportGrid.innerHTML = html;
         });
 
-        window.resolveReport = function(idToRemove) {
-            const exactReportRef = ref(db, 'reports/' + idToRemove);
-            remove(exactReportRef)
-                .then(() => console.log("Report Resolved!"))
-                .catch((error) => alert("Error removing report: " + error));
+        onValue(resolvedRef, (snapshot) => {
+            const historyGrid = document.getElementById('adminHistoryGrid');
+            const data = snapshot.val();
+
+            if (!data) {
+                historyGrid.innerHTML = `<p style="color: var(--text-muted);">No resolved tickets archived yet.</p>`;
+                return;
+            }
+
+            const entries = Object.values(data).reverse();
+            historyGrid.innerHTML = entries.map(r => `
+                <div class="admin-report-card resolved">
+                    <h3>${r.title}</h3>
+                    <p style="color: var(--text-main); margin: 0 0 10px;">${r.desc}</p>
+                    <p style="margin: 0 0 6px; font-size: 0.9rem; color: var(--accent);"><strong>Action:</strong> ${r.actionTaken} • <strong>Engineer:</strong> ${r.engineer}</p>
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);"><strong>Notes:</strong> ${r.notes}</p>
+                    <div class="admin-report-footer">
+                        <span class="mono" style="font-size: 0.8125rem; color: var(--text-muted);">Reported: ${r.date}</span>
+                        <span class="mono" style="font-size: 0.8125rem; color: var(--success);">Resolved: ${r.resolvedAt}</span>
+                    </div>
+                </div>
+            `).join('');
+        });
+
+        window.openResolveModal = function(id) {
+            pendingResolveId = id;
+            const r = activeReportsCache[id];
+            document.getElementById('modalTicketTitle').innerText = r ? r.title : '';
+            document.getElementById('resolveModal').classList.add('open');
+        }
+
+        window.closeResolveModal = function() {
+            pendingResolveId = null;
+            document.getElementById('resolveForm').reset();
+            document.getElementById('resolveModal').classList.remove('open');
+        }
+
+        window.confirmResolve = function(event) {
+            event.preventDefault();
+            if (!pendingResolveId || !activeReportsCache[pendingResolveId]) return;
+
+            const r = activeReportsCache[pendingResolveId];
+            // Explicitly omit r.image so images are NOT stored in resolved history
+            const archived = {
+                title: r.title,
+                desc: r.desc,
+                date: r.date,
+                actionTaken: document.getElementById('resAction').value,
+                engineer: document.getElementById('resEngineer').value.trim(),
+                notes: document.getElementById('resNotes').value.trim(),
+                resolvedAt: new Date().toLocaleString()
+            };
+
+            const idToArchive = pendingResolveId;
+            set(ref(db, 'resolved_reports/' + idToArchive), archived)
+                .then(() => remove(ref(db, 'reports/' + idToArchive)))
+                .then(() => closeResolveModal())
+                .catch((error) => alert("Error archiving report: " + error));
         }
     </script>
 </body>
