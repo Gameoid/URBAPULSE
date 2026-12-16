@@ -2,66 +2,28 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="Municipal Corporation of Faridabad mobile Admin Vault for URBAPULSE.">
+    <meta property="og:title" content="UrbaPulse | Mobile Admin">
+    <meta property="og:image" content="media/photos/og-banner.png">
     <title>UrbaPulse | Mobile Admin</title>
+    <link rel="stylesheet" href="css/style.css">
     <style>
-        /* MOBILE-FIRST NATIVE APP STYLING */
-        :root {
-            --bg-color: #05050a;
-            --surface: #12141d;
-            --accent: #00d2ff;
-            --border: #2a2d3a;
-            --text-muted: #8b8e98;
-            --danger: #ff4d4d;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: white;
-            min-height: 100vh; 
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* App Header */
-        .app-header {
-            background-color: rgba(18, 20, 29, 0.9);
-            backdrop-filter: blur(10px);
-            padding: 20px;
-            text-align: center;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .app-header h1 {
-            margin: 0;
-            font-size: 1.2rem;
-            letter-spacing: 2px;
-            color: var(--accent);
-        }
-
+        nav { height: 60px; padding: 0 16px; }
         .lock-btn {
-            background: transparent;
-            border: 1px solid var(--danger);
+            background: var(--danger-soft);
+            border: 1px solid hsla(10, 92%, 60%, 0.45);
             color: var(--danger);
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            display: none; /* Hidden until logged in */
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8125rem;
+            font-weight: 700;
+            display: none;
+            cursor: pointer;
         }
-
-        /* PIN Screen */
         #mobile-pin-screen {
-            flex-grow: 1;
+            min-height: calc(100svh - 60px);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -69,109 +31,67 @@
             padding: 20px;
             text-align: center;
         }
-
-        .pin-container {
-            display: flex;
-            gap: 10px;
-            margin: 30px 0;
-        }
-
+        .pin-container { display: flex; gap: 10px; margin: 26px 0; }
         .pin-box {
-            width: 50px; 
-            height: 60px; 
-            font-size: 30px; 
-            text-align: center; 
-            background: #0b0f19; 
-            border: 2px solid var(--border); 
-            color: white; 
-            border-radius: 12px;
-            outline: none;
-            transition: 0.3s;
-            /* inputmode="numeric" forces the number pad to open on phones! */
-        }
-
-        .pin-box:focus {
-            border-color: var(--accent);
+            width: 52px;
+            height: 62px;
+            font-size: 1.85rem;
+            text-align: center;
             background: var(--surface);
+            border: 1px solid var(--border-strong);
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            padding: 0;
+            box-shadow: var(--shadow-card);
         }
-
-        /* Dashboard Screen */
-        #mobile-dashboard {
-            display: none; /* Hidden until PIN is correct */
-            padding: 15px;
-            flex-grow: 1;
-            overflow-y: auto;
-        }
-
+        #mobile-dashboard { display: none; padding: 16px; }
         .report-card {
             background: var(--surface);
+            border: 1px solid var(--border);
             border-left: 4px solid var(--danger);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-card);
         }
-
-        .report-card h3 {
-            margin: 0 0 8px 0;
-            color: var(--danger);
-            font-size: 1.2rem;
-        }
-
-        .report-card p {
-            color: #ccc;
-            font-size: 0.95rem;
-            margin: 0 0 15px 0;
-            line-height: 1.4;
-        }
-
-        .report-card .date {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            display: block;
-            margin-bottom: 15px;
-        }
-
+        .report-card h3 { margin: 0 0 8px; color: var(--danger); font-size: 1.1rem; }
+        .report-card p { color: var(--text-main); font-size: 0.9375rem; margin: 0 0 12px; }
+        .report-card .date { font-size: 0.8125rem; color: var(--text-muted); display: block; margin-bottom: 14px; }
         .resolve-btn {
-            background: transparent;
-            border: 2px solid var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
             color: var(--accent);
             padding: 12px;
-            border-radius: 8px;
-            font-weight: 800;
-            font-size: 1rem;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9375rem;
             width: 100%;
             cursor: pointer;
             text-transform: uppercase;
         }
-        
-        .resolve-btn:active {
-            background: rgba(0, 210, 255, 0.1);
-        }
     </style>
 </head>
 <body>
+    <nav>
+        <a href="mobile-index.html" class="logo">← ADMIN VAULT</a>
+        <button type="button" id="lockBtn" class="lock-btn" onclick="lockApp()">LOCK</button>
+    </nav>
 
-    <div class="app-header">
-        <h1>ADMIN VAULT</h1>
-        <button id="lockBtn" class="lock-btn" onclick="lockApp()">LOCK</button>
-    </div>
+    <div id="mobile-pin-screen" class="group-fade">
+        <h1 style="margin: 0 0 6px; color: var(--accent); font-size: 1.65rem;">Authentication</h1>
+        <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0;">Enter Municipal Override PIN</p>
 
-    <div id="mobile-pin-screen">
-        <h2 style="margin:0; color: var(--accent);">Authentication</h2>
-        <p style="color: var(--text-muted); font-size:0.9rem;">Enter Municipal Override PIN</p>
-        
         <div class="pin-container">
-            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 1)" id="pin1">
-            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 2)" id="pin2">
-            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 3)" id="pin3">
-            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 4)" id="pin4">
+            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 1)" id="pin1" aria-label="PIN digit 1">
+            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 2)" id="pin2" aria-label="PIN digit 2">
+            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 3)" id="pin3" aria-label="PIN digit 3">
+            <input type="password" class="pin-box" inputmode="numeric" maxlength="1" onkeyup="moveToNext(this, event, 4)" id="pin4" aria-label="PIN digit 4">
         </div>
-        
-        <p id="pin-error" style="color: var(--danger); opacity: 0; font-weight: bold; margin:0;">❌ Invalid Credentials</p>
+
+        <p id="pin-error" style="color: var(--danger); opacity: 0; font-weight: 700; margin: 0;">Invalid Credentials</p>
     </div>
 
-    <div id="mobile-dashboard">
+    <div id="mobile-dashboard" class="group-fade">
         <div id="reportList"></div>
     </div>
 
@@ -179,7 +99,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
-        // Your exact Firebase keys
         const firebaseConfig = {
             apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
             authDomain: "urbapulse-dbms.firebaseapp.com",
@@ -194,7 +113,6 @@
         const db = getDatabase(app);
         const reportsRef = ref(db, 'reports');
 
-        // --- PIN LOGIC ---
         window.moveToNext = function(currentInput, event, index) {
             if (event.key === 'Backspace' && index > 1) {
                 document.getElementById('pin' + (index - 1)).focus();
@@ -209,23 +127,18 @@
         }
 
         function verifyPin() {
-            const enteredPin = document.getElementById('pin1').value + 
-                               document.getElementById('pin2').value + 
-                               document.getElementById('pin3').value + 
+            const enteredPin = document.getElementById('pin1').value +
+                               document.getElementById('pin2').value +
+                               document.getElementById('pin3').value +
                                document.getElementById('pin4').value;
 
             if (enteredPin === "1983") {
-                // SUCCESS! 
                 document.getElementById('mobile-pin-screen').style.display = 'none';
                 document.getElementById('mobile-dashboard').style.display = 'block';
                 document.getElementById('lockBtn').style.display = 'block';
-                // Close mobile keyboard
-                document.activeElement.blur(); 
             } else {
-                // FAIL
                 document.getElementById('pin-error').style.opacity = '1';
-                setTimeout(() => { document.getElementById('pin-error').style.opacity = '0'; }, 2000);
-                for(let i=1; i<=4; i++) { document.getElementById('pin' + i).value = ''; }
+                for (let i = 1; i <= 4; i++) { document.getElementById('pin' + i).value = ''; }
                 document.getElementById('pin1').focus();
             }
         }
@@ -234,19 +147,18 @@
             document.getElementById('mobile-dashboard').style.display = 'none';
             document.getElementById('lockBtn').style.display = 'none';
             document.getElementById('mobile-pin-screen').style.display = 'flex';
-            for(let i=1; i<=4; i++) { document.getElementById('pin' + i).value = ''; }
+            for (let i = 1; i <= 4; i++) { document.getElementById('pin' + i).value = ''; }
         }
 
-        // --- FIREBASE LIVE FETCHING ---
         onValue(reportsRef, (snapshot) => {
             const reportList = document.getElementById('reportList');
             const data = snapshot.val();
 
             if (!data) {
                 reportList.innerHTML = `
-                    <div style="text-align: center; padding: 40px 20px; background: rgba(0,255,0,0.05); border: 1px dashed rgba(0,255,0,0.3); border-radius: 12px; margin-top: 20px;">
-                        <h3 style="color: #00e676; margin: 0; font-size: 1.2rem;">✅ Operations Normal</h3>
-                        <p style="color: gray; margin-top: 10px; font-size: 0.9rem;">No anomalous reports active.</p>
+                    <div style="text-align: center; padding: 48px 20px; background: var(--success-soft); border: 1px dashed hsla(152, 72%, 48%, 0.45); border-radius: 12px;">
+                        <h3 style="color: var(--success); margin: 0;">City Operations Normal</h3>
+                        <p style="color: var(--text-muted); margin: 8px 0 0;">No active complaints in queue.</p>
                     </div>`;
                 return;
             }
@@ -256,22 +168,21 @@
                 let report = data[id];
                 html += `
                     <div class="report-card">
-                        <h3>⚠️ ${report.title}</h3>
+                        <h3>${report.title}</h3>
                         <p>${report.desc}</p>
-                        <span class="date">${report.date}</span>
-                        <button class="resolve-btn" onclick="resolveReport('${id}')">Resolve Ticket</button>
+                        <span class="date mono">Logged: ${report.date}</span>
+                        <button type="button" class="resolve-btn" onclick="resolveReport('${id}')">Resolve Ticket</button>
                     </div>
                 `;
             }
             reportList.innerHTML = html;
         });
 
-        // --- DELETE REPORT LOGIC ---
         window.resolveReport = function(idToRemove) {
             const exactReportRef = ref(db, 'reports/' + idToRemove);
             remove(exactReportRef)
-                .then(() => console.log("Report Resolved from Mobile!"))
-                .catch((error) => alert("Error removing report: " + error));
+                .then(() => console.log("Report Resolved!"))
+                .catch((error) => alert("Error: " + error));
         }
     </script>
 </body>
