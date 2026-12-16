@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0f19">
     <meta name="description" content="Interactive 3D Anatomy exploded-view assembly and Tinkercad digital twin of the URBAPULSE Sector-17 Faridabad prototype.">
     <meta property="og:title" content="UrbaPulse | 3D Anatomy & Blueprint">
-    <meta property="og:description" content="Explore the 5-layer exploded 3D hardware anatomy, 11:00 AM heatwave mist simulation, and Tinkercad twin.">
+    <meta property="og:description" content="Explore the fully built 3D prototype at 0%, explode the 5 hardware layers, or trigger the 11:00 AM heatwave simulation.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="media/photos/og-banner.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -33,134 +33,23 @@
             color: var(--text-muted);
             font-size: 0.9375rem;
         }
-        .model-layout {
-            display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 32px;
-            margin-top: 24px;
-            padding-bottom: 64px;
-            align-items: start;
-        }
-        .inspector-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--accent);
-            border-radius: var(--radius-md);
-            padding: 20px;
-            box-shadow: var(--shadow-card);
-            margin-bottom: 18px;
-        }
-        .inspector-kicker {
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--accent);
-            margin-bottom: 6px;
-        }
-        .inspector-title {
-            margin: 0 0 8px;
-            font-size: 1.15rem;
-            font-weight: 700;
-        }
-        .inspector-desc {
-            margin: 0 0 14px;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            line-height: 1.55;
-        }
-        .spec-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .spec-box {
-            background: var(--bg-deep);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 10px 12px;
-        }
-        .spec-label {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
-            display: block;
-            margin-bottom: 2px;
-        }
-        .spec-val {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .part-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .part-btn {
-            text-align: left;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--border-strong);
-            border-radius: var(--radius-md);
-            padding: 14px 16px;
-            color: var(--text-main);
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .part-btn:hover {
-            background: var(--surface-elevated);
-            transform: translateY(-1px);
-        }
-        .part-btn.active {
-            background: var(--surface-elevated);
-            border-color: var(--accent-border);
-            border-left-color: var(--accent);
-            box-shadow: var(--shadow-accent);
-        }
-        .part-btn strong {
-            display: block;
-            font-size: 0.925rem;
-            margin-bottom: 2px;
-        }
-        .part-btn span {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-        .layer-tag {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--accent);
-            background: var(--accent-soft);
-            border: 1px solid var(--accent-border);
-            padding: 3px 8px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
 
         .blueprint-container {
+            margin-top: 22px;
+            margin-bottom: 56px;
             background: var(--surface);
             padding: 20px;
             border-radius: var(--radius-lg);
             border: 1px solid var(--border);
             box-shadow: var(--shadow-card);
-            position: sticky;
-            top: calc(var(--nav-h) + 20px);
         }
         .canvas-stage {
             position: relative;
             width: 100%;
-            height: 540px;
+            height: 580px;
             border-radius: var(--radius-md);
             border: 1px solid var(--border);
-            background: radial-gradient(circle at 50% 35%, hsl(218, 38%, 13%) 0%, hsl(220, 44%, 6%) 100%);
+            background: radial-gradient(circle at 50% 42%, hsl(218, 38%, 14%) 0%, hsl(220, 44%, 6%) 100%);
             overflow: hidden;
         }
         #anatomy-canvas {
@@ -171,21 +60,28 @@
         }
         #anatomy-canvas:active { cursor: grabbing; }
 
-        .hud-top-left {
+        .hud-top {
             position: absolute;
             top: 14px;
             left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .hud-top-left {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            pointer-events: none;
-            z-index: 4;
         }
         .hud-pill {
             background: var(--surface-glass);
             border: 1px solid var(--border);
             border-radius: 999px;
-            padding: 5px 12px;
+            padding: 6px 12px;
             font-size: 0.75rem;
             font-weight: 600;
             color: var(--text-muted);
@@ -196,6 +92,150 @@
             border-color: hsla(10, 92%, 60%, 0.5);
             color: hsl(10, 95%, 74%);
             background: hsla(10, 45%, 12%, 0.88);
+        }
+
+        .layers-toggle-btn {
+            pointer-events: auto;
+            background: var(--surface-glass);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: var(--transition);
+        }
+        .layers-toggle-btn:hover, .layers-toggle-btn.active {
+            background: var(--accent);
+            color: hsl(220, 45%, 8%);
+        }
+
+        /* Floating Layer & Inspector Drawer INSIDE the 3D box */
+        .inside-inspector {
+            position: absolute;
+            top: 58px;
+            right: 14px;
+            bottom: 14px;
+            width: 340px;
+            max-width: calc(100% - 28px);
+            background: hsla(218, 36%, 9%, 0.92);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            backdrop-filter: blur(14px);
+            box-shadow: var(--shadow-card), var(--shadow-accent);
+            z-index: 6;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+        .inside-inspector.open { display: flex; }
+
+        .insp-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .inspector-kicker {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+        .inspector-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .close-insp-btn {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .close-insp-btn:hover { color: var(--text-main); border-color: var(--accent); }
+        .inspector-desc {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .spec-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .spec-box {
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+        }
+        .spec-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 2px;
+        }
+        .spec-val {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .part-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+        }
+        .part-btn {
+            text-align: left;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .part-btn:hover { background: var(--surface-elevated); }
+        .part-btn.active {
+            background: var(--surface-elevated);
+            border-color: var(--accent-border);
+            border-left-color: var(--accent);
+        }
+        .part-btn strong { display: block; font-size: 0.84rem; }
+        .part-btn span { display: block; font-size: 0.74rem; color: var(--text-muted); }
+        .layer-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
         }
 
         .hud-bottom {
@@ -211,7 +251,7 @@
             border-radius: var(--radius-md);
         }
         .slider-group {
-            flex: 1 1 240px;
+            flex: 1 1 260px;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -233,7 +273,7 @@
             cursor: pointer;
         }
         .explode-readout {
-            min-width: 44px;
+            min-width: 48px;
             text-align: right;
             font-size: 0.875rem;
             font-weight: 700;
@@ -277,7 +317,7 @@
 
         .blueprint-model {
             width: 100%;
-            height: 540px;
+            height: 580px;
             border-radius: var(--radius-md);
             border: 1px solid var(--border);
             display: block;
@@ -292,10 +332,9 @@
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
 
-        @media (max-width: 980px) {
-            .model-layout { grid-template-columns: 1fr; }
-            .blueprint-container { position: static; }
-            .canvas-stage, .blueprint-model { height: 420px; }
+        @media (max-width: 760px) {
+            .canvas-stage, .blueprint-model { height: 460px; }
+            .inside-inspector { width: calc(100% - 28px); }
         }
     </style>
 </head>
@@ -308,117 +347,105 @@
     <main class="container">
         <div class="page-top group-fade">
             <div>
-                <h1>Prototype Anatomy</h1>
-                <p class="page-sub">Drag to orbit, scroll to zoom, explode the 5 hardware layers, or trigger the 11:00 AM heatwave simulation.</p>
+                <h1>3D Prototype Anatomy</h1>
+                <p class="page-sub">Starts fully built at 0%. Drag the Explode slider to inspect internal layers, or click any component inside the 3D model.</p>
             </div>
             <div class="tab-bar" role="tablist" aria-label="3D View Mode">
-                <button class="tab-btn active" id="tab-anatomy" role="tab" aria-selected="true" onclick="switchView('anatomy')">3D Anatomy</button>
+                <button class="tab-btn active" id="tab-anatomy" role="tab" aria-selected="true" onclick="switchView('anatomy')">3D Model</button>
                 <button class="tab-btn" id="tab-tinkercad" role="tab" aria-selected="false" onclick="switchView('tinkercad')">Tinkercad Twin</button>
             </div>
         </div>
 
-        <div class="model-layout group-fade">
-            <aside>
-                <div class="inspector-card" id="inspector-card">
-                    <div class="inspector-kicker" id="insp-kicker">SELECTED COMPONENT · LAYER 3</div>
-                    <h2 class="inspector-title" id="insp-title">Dual-Controller IoT Core</h2>
-                    <p class="inspector-desc" id="insp-desc">Click any 3D component or choose a layer below to inspect pinouts, physics, and street automation logic.</p>
-                    <div class="spec-grid">
-                        <div class="spec-box">
-                            <span class="spec-label">Pinout / Bus</span>
-                            <span class="spec-val mono" id="insp-pins">GPIO 4, 34 · D3–D11</span>
-                        </div>
-                        <div class="spec-box">
-                            <span class="spec-label">Impact Metric</span>
-                            <span class="spec-val mono" id="insp-impact">-6°C / -43.6% AQI</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="part-list" id="part-list">
-                    <button class="part-btn" data-part="solar" onclick="selectPart('solar')">
-                        <div>
-                            <strong>Solar Canopy & Li-ion Buffer</strong>
-                            <span>6V PV roof + 3.7V 18650 TP4056 boost</span>
-                        </div>
-                        <span class="layer-tag mono">L5</span>
-                    </button>
-                    <button class="part-btn" data-part="shield" onclick="selectPart('shield')">
-                        <div>
-                            <strong>Stevenson Radiation Shield</strong>
-                            <span>Recessed 1-inch enclosure (±0.5°C)</span>
-                        </div>
-                        <span class="layer-tag mono">L4</span>
-                    </button>
-                    <button class="part-btn active" data-part="esp32" onclick="selectPart('esp32')">
-                        <div>
-                            <strong>ESP32 Telemetry Node</strong>
-                            <span>DHT11 + MQ-6/135 + Blynk & LCD #2</span>
-                        </div>
-                        <span class="layer-tag mono">L3A</span>
-                    </button>
-                    <button class="part-btn" data-part="nano" onclick="selectPart('nano')">
-                        <div>
-                            <strong>Arduino Nano Street Controller</strong>
-                            <span>3-Road PWM LEDs + LCD #1 + Buzzer</span>
-                        </div>
-                        <span class="layer-tag mono">L3B</span>
-                    </button>
-                    <button class="part-btn" data-part="mister" onclick="selectPart('mister')">
-                        <div>
-                            <strong>5V Relay Evaporative Mister</strong>
-                            <span>Submersible DC mist cooling (11:00 AM)</span>
-                        </div>
-                        <span class="layer-tag mono">L2</span>
-                    </button>
-                    <button class="part-btn" data-part="roads" onclick="selectPart('roads')">
-                        <div>
-                            <strong>Sector-17 3-Road Urban Grid</strong>
-                            <span>Main (Red) vs. School & Hut (Blue)</span>
-                        </div>
-                        <span class="layer-tag mono">L1</span>
-                    </button>
-                </div>
-            </aside>
-
-            <section class="blueprint-container">
-                <div id="panel-anatomy" class="tab-panel active">
-                    <div class="canvas-stage" id="canvas-stage">
+        <section class="blueprint-container group-fade">
+            <div id="panel-anatomy" class="tab-panel active">
+                <div class="canvas-stage" id="canvas-stage">
+                    <div class="hud-top">
                         <div class="hud-top-left">
                             <span class="hud-pill"><strong>SECTOR-17</strong> PROTOTYPE</span>
                             <span class="hud-pill mono" id="hud-mode">MODE: NORMAL FLOW</span>
                             <span class="hud-pill mono" id="hud-lcd">LCD #1: NORMAL ROUTE</span>
                         </div>
-                        <canvas id="anatomy-canvas"></canvas>
+                        <button type="button" class="layers-toggle-btn" id="layersToggleBtn" onclick="toggleInspector()">Layers & Specs</button>
                     </div>
 
-                    <div class="hud-bottom">
-                        <div class="slider-group">
-                            <label for="explode-slider">Explode</label>
-                            <input type="range" id="explode-slider" min="0" max="100" value="35" oninput="setExplode(this.value)">
-                            <span class="explode-readout mono" id="explode-val">35%</span>
+                    <!-- Layers & Inspector appear INSIDE the 3D box when a layer is clicked -->
+                    <div class="inside-inspector" id="inside-inspector">
+                        <div class="insp-head">
+                            <div>
+                                <div class="inspector-kicker" id="insp-kicker">LAYER 3A · CLOUD TELEMETRY</div>
+                                <h2 class="inspector-title" id="insp-title">ESP32 NodeMCU + DHT11 + MQ-6/135</h2>
+                            </div>
+                            <button type="button" class="close-insp-btn" onclick="toggleInspector(false)" aria-label="Close inspector">×</button>
                         </div>
-                        <div class="control-actions">
-                            <button class="btn-heat" id="btn-heat" onclick="toggleHeatwave()">11:00 AM Heatwave</button>
-                            <button class="btn-ghost" onclick="resetCamera()">Reset View</button>
+                        <p class="inspector-desc" id="insp-desc">Reads ambient temperature, humidity, and gas/AQI levels, updates LCD #2 (SAFE AIR / ALERT!!), and streams live data to Blynk Cloud.</p>
+                        <div class="spec-grid">
+                            <div class="spec-box">
+                                <span class="spec-label">Pinout / Bus</span>
+                                <span class="spec-val mono" id="insp-pins">GPIO 4, 34</span>
+                            </div>
+                            <div class="spec-box">
+                                <span class="spec-label">Impact</span>
+                                <span class="spec-val mono" id="insp-impact">Live Cloud</span>
+                            </div>
+                        </div>
+
+                        <div class="part-list">
+                            <button class="part-btn" data-part="solar" onclick="selectPart('solar')">
+                                <div><strong>Solar Canopy & Li-ion</strong><span>6V PV roof + 18650 boost</span></div>
+                                <span class="layer-tag mono">L5</span>
+                            </button>
+                            <button class="part-btn" data-part="shield" onclick="selectPart('shield')">
+                                <div><strong>Stevenson Shield</strong><span>1-inch recessed baffle</span></div>
+                                <span class="layer-tag mono">L4</span>
+                            </button>
+                            <button class="part-btn active" data-part="esp32" onclick="selectPart('esp32')">
+                                <div><strong>ESP32 Telemetry Node</strong><span>DHT11 + MQ-6/135 + Blynk</span></div>
+                                <span class="layer-tag mono">L3A</span>
+                            </button>
+                            <button class="part-btn" data-part="nano" onclick="selectPart('nano')">
+                                <div><strong>Arduino Nano Controller</strong><span>3-Road LEDs + LCD #1 + Buzzer</span></div>
+                                <span class="layer-tag mono">L3B</span>
+                            </button>
+                            <button class="part-btn" data-part="mister" onclick="selectPart('mister')">
+                                <div><strong>5V Relay Water Mister</strong><span>Evaporative misting nozzles</span></div>
+                                <span class="layer-tag mono">L2</span>
+                            </button>
+                            <button class="part-btn" data-part="roads" onclick="selectPart('roads')">
+                                <div><strong>Sector-17 3-Road Grid</strong><span>Main vs. School & Hut Roads</span></div>
+                                <span class="layer-tag mono">L1</span>
+                            </button>
                         </div>
                     </div>
-                    <span class="caption">Interactive 3D Hardware Anatomy · Click any layer to inspect · MVN-17 Faridabad</span>
+
+                    <canvas id="anatomy-canvas"></canvas>
                 </div>
 
-                <div id="panel-tinkercad" class="tab-panel">
-                    <iframe
-                        class="blueprint-model"
-                        src="https://www.tinkercad.com/embed/idUXc6KzkdP?editbtn=1"
-                        frameborder="0"
-                        marginwidth="0"
-                        marginheight="0"
-                        scrolling="no">
-                    </iframe>
-                    <span class="caption">Interactive 3D Digital Twin: Sector-17 Urban Grid & Sensor Node (Tinkercad)</span>
+                <div class="hud-bottom">
+                    <div class="slider-group">
+                        <label for="explode-slider">Explode</label>
+                        <input type="range" id="explode-slider" min="0" max="100" value="0" oninput="setExplode(this.value)">
+                        <span class="explode-readout mono" id="explode-val">0%</span>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn-heat" id="btn-heat" onclick="toggleHeatwave()">11:00 AM Heatwave</button>
+                        <button class="btn-ghost" onclick="resetCamera()">Reset View</button>
+                    </div>
                 </div>
-            </section>
-        </div>
+                <span class="caption">0% = Fully Built Prototype · Drag slider to explode layers · Click any part to inspect inside the viewport</span>
+            </div>
+
+            <div id="panel-tinkercad" class="tab-panel">
+                <iframe
+                    class="blueprint-model"
+                    src="https://www.tinkercad.com/embed/idUXc6KzkdP?editbtn=1"
+                    frameborder="0"
+                    marginwidth="0"
+                    marginheight="0"
+                    scrolling="no">
+                </iframe>
+                <span class="caption">Interactive 3D Digital Twin: Sector-17 Urban Grid & Sensor Node (Tinkercad)</span>
+            </div>
+        </section>
     </main>
 
     <script type="importmap">
@@ -437,7 +464,7 @@
             solar: {
                 kicker: 'LAYER 5 · OFF-GRID POWER',
                 title: '6V Solar Canopy & 18650 Li-ion Buffer',
-                desc: 'Monocrystalline 6V PV panel charges a 3.7V 18650 Li-ion cell via a TP4056 + 5V boost converter, keeping both microcontrollers running off-grid.',
+                desc: 'Monocrystalline 6V PV canopy charges a 3.7V 18650 Li-ion cell via a TP4056 + 5V boost converter, keeping both boards running off-grid.',
                 pins: 'PV 6V -> TP4056 -> 5V Bus',
                 impact: '100% Off-Grid Node'
             },
@@ -471,15 +498,15 @@
             },
             roads: {
                 kicker: 'LAYER 1 · SECTOR-17 PHYSICAL GRID',
-                title: '3-Road Smart Corridor & High-Albedo Hut Road',
+                title: '3-Road Smart Corridor & Bus-Stand Base',
                 desc: 'Unshaded Main Road heats up first (Red LEDs + Buzzer). Commuters are diverted to shaded, white-bordered Hut Road (Blue LEDs) for cooler, cleaner air.',
                 pins: 'Main D3/D5 · School D6/D9 · Hut D10/D11',
                 impact: '195 -> 110 AQI (-43.6%)'
             }
         };
 
-        let explodeFactor = 0.35;
-        let targetExplode = 0.35;
+        let explodeFactor = 0.0;
+        let targetExplode = 0.0;
         let heatwaveActive = false;
 
         const canvas = document.getElementById('anatomy-canvas');
@@ -504,32 +531,22 @@
             scene = new THREE.Scene();
 
             camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.1, 100);
-            camera.position.set(7.4, 6.2, 8.2);
+            camera.position.set(6.8, 4.4, 7.6);
 
             controls = new OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
-            controls.target.set(0, 1.6, 0);
-            controls.minDistance = 4.5;
+            controls.target.set(0, 1.1, 0);
+            controls.minDistance = 4.0;
             controls.maxDistance = 16;
 
-            scene.add(new THREE.AmbientLight(0xbbeeff, 0.75));
-            const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+            scene.add(new THREE.AmbientLight(0xbbeeff, 0.8));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
             keyLight.position.set(6, 12, 8);
             scene.add(keyLight);
-            const rimLight = new THREE.DirectionalLight(0x00d2ff, 0.9);
+            const rimLight = new THREE.DirectionalLight(0x00d2ff, 0.85);
             rimLight.position.set(-7, 4, -6);
             scene.add(rimLight);
-
-            const gantryMat = new THREE.LineBasicMaterial({ color: 0x00d2ff, transparent: true, opacity: 0.28 });
-            const corners = [[-3.1, -2.3], [3.1, -2.3], [3.1, 2.3], [-3.1, 2.3]];
-            corners.forEach(([x, z]) => {
-                const geo = new THREE.BufferGeometry().setFromPoints([
-                    new THREE.Vector3(x, -0.2, z),
-                    new THREE.Vector3(x, 6.2, z)
-                ]);
-                scene.add(new THREE.Line(geo, gantryMat));
-            });
 
             function tagPart(mesh, partId) {
                 mesh.userData.partId = partId;
@@ -537,53 +554,69 @@
                 return mesh;
             }
 
+            // LAYER 1: Sector-17 3-Road Grid + Bus-Stand Curb & Support Pillars
             const layer1 = new THREE.Group();
             layer1.userData = { baseY: 0, explodeOffset: 0 };
+
             const basePlate = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(6.0, 0.24, 4.4),
-                new THREE.MeshStandardMaterial({ color: 0x131b2b, roughness: 0.7, metalness: 0.2 })
+                new THREE.BoxGeometry(6.2, 0.24, 4.6),
+                new THREE.MeshStandardMaterial({ color: 0x131b2b, roughness: 0.75, metalness: 0.2 })
             ), 'roads');
             layer1.add(basePlate);
 
             const mainRoad = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(5.6, 0.06, 0.95),
+                new THREE.BoxGeometry(5.8, 0.06, 0.95),
                 new THREE.MeshStandardMaterial({ color: 0x222938, roughness: 0.85 })
             ), 'roads');
-            mainRoad.position.set(0, 0.15, 1.35);
+            mainRoad.position.set(0, 0.15, 1.4);
             layer1.add(mainRoad);
 
             const schoolRoad = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(5.6, 0.06, 0.8),
+                new THREE.BoxGeometry(5.8, 0.06, 0.8),
                 new THREE.MeshStandardMaterial({ color: 0x273549, roughness: 0.8 })
             ), 'roads');
-            schoolRoad.position.set(0, 0.15, 0);
+            schoolRoad.position.set(0, 0.15, 0.05);
             layer1.add(schoolRoad);
 
             const hutRoad = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(5.6, 0.06, 0.85),
+                new THREE.BoxGeometry(5.8, 0.06, 0.85),
                 new THREE.MeshStandardMaterial({ color: 0x31455e, roughness: 0.65 })
             ), 'roads');
             hutRoad.position.set(0, 0.15, -1.35);
             layer1.add(hutRoad);
 
             const hutBorder = new THREE.Mesh(
-                new THREE.BoxGeometry(5.65, 0.03, 0.95),
+                new THREE.BoxGeometry(5.85, 0.03, 0.96),
                 new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.4 })
             );
             hutBorder.position.set(0, 0.135, -1.35);
             layer1.add(hutBorder);
 
+            const shelterDeck = tagPart(new THREE.Mesh(
+                new THREE.BoxGeometry(3.8, 0.14, 1.8),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+            ), 'roads');
+            shelterDeck.position.set(0, 0.19, 0.05);
+            layer1.add(shelterDeck);
+
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 });
+            [[-1.7, -0.7], [1.7, -0.7], [-1.7, 0.8], [1.7, 0.8]].forEach(([px, pz]) => {
+                const pillar = tagPart(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.68, 12), pillarMat), 'roads');
+                pillar.position.set(px, 1.05, pz);
+                layer1.add(pillar);
+            });
+
             mainLedMat = new THREE.MeshStandardMaterial({ color: 0x00d2ff, emissive: 0x00d2ff, emissiveIntensity: 0.9 });
             schoolLedMat = new THREE.MeshStandardMaterial({ color: 0x00d2ff, emissive: 0x00d2ff, emissiveIntensity: 0.7 });
             hutLedMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.8 });
 
-            [-1.8, 0, 1.8].forEach(x => {
+            [-1.9, 0, 1.9].forEach(x => {
                 const mLed = tagPart(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), mainLedMat), 'roads');
-                mLed.position.set(x, 0.24, 1.35);
+                mLed.position.set(x, 0.24, 1.4);
                 layer1.add(mLed);
 
                 const sLed = tagPart(new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), schoolLedMat), 'roads');
-                sLed.position.set(x, 0.24, 0);
+                sLed.position.set(x, 0.24, 0.05);
                 layer1.add(sLed);
 
                 const hLed = tagPart(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), hutLedMat), 'roads');
@@ -593,15 +626,17 @@
             scene.add(layer1);
             layerGroups.push(layer1);
 
+            // LAYER 2: Evaporative Mister Bar
             const layer2 = new THREE.Group();
             layer2.userData = { baseY: 0.85, explodeOffset: 0.85 };
             misterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x00d2ff, emissiveIntensity: 0.25, metalness: 0.5, roughness: 0.3 });
-            const misterBar = tagPart(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.45), misterMat), 'mister');
+            const misterBar = tagPart(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.35), misterMat), 'mister');
+            misterBar.position.set(0, 0, 0.55);
             layer2.add(misterBar);
 
             [-0.9, 0, 0.9].forEach(x => {
-                const nozzle = tagPart(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.22, 12), misterMat), 'mister');
-                nozzle.position.set(x, -0.15, 0);
+                const nozzle = tagPart(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.18, 12), misterMat), 'mister');
+                nozzle.position.set(x, -0.13, 0.55);
                 layer2.add(nozzle);
             });
 
@@ -610,8 +645,8 @@
             const mistPos = new Float32Array(mistCount * 3);
             for (let i = 0; i < mistCount; i++) {
                 mistPos[i * 3] = (Math.random() - 0.5) * 2.4;
-                mistPos[i * 3 + 1] = -0.2 - Math.random() * 0.7;
-                mistPos[i * 3 + 2] = (Math.random() - 0.5) * 0.9;
+                mistPos[i * 3 + 1] = -0.15 - Math.random() * 0.65;
+                mistPos[i * 3 + 2] = 0.55 + (Math.random() - 0.5) * 0.6;
                 mistVelocities.push(0.015 + Math.random() * 0.02);
             }
             mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
@@ -622,94 +657,97 @@
             scene.add(layer2);
             layerGroups.push(layer2);
 
+            // LAYER 3: Dual-Controller Core (ESP32 + Nano + LCD #1 + Buzzer)
             const layer3 = new THREE.Group();
-            layer3.userData = { baseY: 1.6, explodeOffset: 1.75 };
+            layer3.userData = { baseY: 1.25, explodeOffset: 1.65 };
 
             const espBoard = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(1.5, 0.14, 1.0),
+                new THREE.BoxGeometry(1.4, 0.12, 0.9),
                 new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.45, metalness: 0.2 })
             ), 'esp32');
-            espBoard.position.set(-1.1, 0, 0);
+            espBoard.position.set(-0.95, 0, 0);
             layer3.add(espBoard);
 
             const dht = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(0.32, 0.24, 0.26),
+                new THREE.BoxGeometry(0.28, 0.22, 0.24),
                 new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 })
             ), 'esp32');
-            dht.position.set(-1.45, 0.18, 0.2);
+            dht.position.set(-1.3, 0.16, 0.18);
             layer3.add(dht);
 
             const mqSensor = tagPart(new THREE.Mesh(
-                new THREE.CylinderGeometry(0.16, 0.16, 0.26, 16),
+                new THREE.CylinderGeometry(0.14, 0.14, 0.24, 16),
                 new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.25 })
             ), 'esp32');
-            mqSensor.position.set(-0.75, 0.18, -0.15);
+            mqSensor.position.set(-0.65, 0.16, -0.15);
             layer3.add(mqSensor);
 
             const nanoBoard = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(1.4, 0.14, 0.9),
+                new THREE.BoxGeometry(1.35, 0.12, 0.85),
                 new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.2 })
             ), 'nano');
-            nanoBoard.position.set(1.1, 0, 0);
+            nanoBoard.position.set(0.95, 0, 0);
             layer3.add(nanoBoard);
 
             const lcd1 = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(1.0, 0.12, 0.45),
-                new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x14532d, emissiveIntensity: 0.6 })
+                new THREE.BoxGeometry(0.95, 0.1, 0.4),
+                new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x14532d, emissiveIntensity: 0.65 })
             ), 'nano');
-            lcd1.position.set(1.1, 0.16, 0.6);
+            lcd1.position.set(0.95, 0.14, 0.48);
             layer3.add(lcd1);
 
             const buzzer = tagPart(new THREE.Mesh(
-                new THREE.CylinderGeometry(0.18, 0.18, 0.16, 18),
+                new THREE.CylinderGeometry(0.16, 0.16, 0.14, 18),
                 new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
             ), 'nano');
-            buzzer.position.set(1.45, 0.15, -0.25);
+            buzzer.position.set(1.3, 0.14, -0.2);
             layer3.add(buzzer);
 
             buzzerRing = new THREE.Mesh(
-                new THREE.RingGeometry(0.22, 0.28, 24),
+                new THREE.RingGeometry(0.2, 0.26, 24),
                 new THREE.MeshBasicMaterial({ color: 0xf87171, side: THREE.DoubleSide, transparent: true, opacity: 0 })
             );
             buzzerRing.rotation.x = -Math.PI / 2;
-            buzzerRing.position.set(1.45, 0.25, -0.25);
+            buzzerRing.position.set(1.3, 0.22, -0.2);
             layer3.add(buzzerRing);
 
             scene.add(layer3);
             layerGroups.push(layer3);
 
+            // LAYER 4: Stevenson Radiation Shield
             const layer4 = new THREE.Group();
-            layer4.userData = { baseY: 2.45, explodeOffset: 2.65 };
-            const shieldMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.85 });
+            layer4.userData = { baseY: 1.62, explodeOffset: 2.45 };
+            const shieldMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.88 });
             for (let i = 0; i < 3; i++) {
-                const louver = tagPart(new THREE.Mesh(new THREE.BoxGeometry(3.6 - i * 0.2, 0.08, 2.1 - i * 0.1), shieldMat), 'shield');
-                louver.position.y = i * 0.14;
+                const louver = tagPart(new THREE.Mesh(new THREE.BoxGeometry(3.3 - i * 0.18, 0.06, 1.5 - i * 0.08), shieldMat), 'shield');
+                louver.position.y = i * 0.09;
                 layer4.add(louver);
             }
             scene.add(layer4);
             layerGroups.push(layer4);
 
+            // LAYER 5: 6V Solar Canopy Roof + 18650 Li-ion Buffer
             const layer5 = new THREE.Group();
-            layer5.userData = { baseY: 3.25, explodeOffset: 3.55 };
+            layer5.userData = { baseY: 1.94, explodeOffset: 3.3 };
             const pvPanel = tagPart(new THREE.Mesh(
-                new THREE.BoxGeometry(4.4, 0.12, 2.6),
+                new THREE.BoxGeometry(4.1, 0.1, 2.2),
                 new THREE.MeshStandardMaterial({ color: 0x0c2340, metalness: 0.65, roughness: 0.2, emissive: 0x004466, emissiveIntensity: 0.35 })
             ), 'solar');
-            pvPanel.rotation.x = 0.08;
+            pvPanel.rotation.x = 0.06;
             layer5.add(pvPanel);
 
-            const pvGrid = new THREE.GridHelper(4.2, 8, 0x38bdf8, 0x1e3a5f);
-            pvGrid.scale.z = 0.58;
-            pvGrid.position.y = 0.07;
-            pvGrid.rotation.x = 0.08;
+            const pvGrid = new THREE.GridHelper(3.9, 8, 0x38bdf8, 0x1e3a5f);
+            pvGrid.scale.z = 0.54;
+            pvGrid.position.y = 0.06;
+            pvGrid.rotation.x = 0.06;
             layer5.add(pvGrid);
 
             const battery = tagPart(new THREE.Mesh(
-                new THREE.CylinderGeometry(0.16, 0.16, 1.0, 16),
+                new THREE.CylinderGeometry(0.14, 0.14, 0.9, 16),
                 new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.4, roughness: 0.3 })
             ), 'solar');
             battery.rotation.z = Math.PI / 2;
-            battery.position.set(0, -0.18, 0);
+            battery.position.set(0, -0.12, 0);
             layer5.add(battery);
 
             scene.add(layer5);
@@ -729,6 +767,7 @@
                 const hits = raycaster.intersectObjects(interactiveMeshes, false);
                 if (hits.length > 0 && hits[0].object.userData.partId) {
                     window.selectPart(hits[0].object.userData.partId);
+                    window.toggleInspector(true);
                 }
             });
 
@@ -764,7 +803,7 @@
                     const posAttr = mistPoints.geometry.getAttribute('position');
                     for (let i = 0; i < mistVelocities.length; i++) {
                         let y = posAttr.getY(i) - mistVelocities[i];
-                        if (y < -1.1) y = -0.12;
+                        if (y < -0.95) y = -0.12;
                         posAttr.setY(i, y);
                     }
                     posAttr.needsUpdate = true;
@@ -792,6 +831,14 @@
             animate();
         }
 
+        window.toggleInspector = function(forceState) {
+            const box = document.getElementById('inside-inspector');
+            const btn = document.getElementById('layersToggleBtn');
+            const next = typeof forceState === 'boolean' ? forceState : !box.classList.contains('open');
+            box.classList.toggle('open', next);
+            btn.classList.toggle('active', next);
+        };
+
         window.setExplode = function(val) {
             targetExplode = Number(val) / 100;
             document.getElementById('explode-val').textContent = `${val}%`;
@@ -812,8 +859,8 @@
 
         window.resetCamera = function() {
             if (!camera || !controls) return;
-            camera.position.set(7.4, 6.2, 8.2);
-            controls.target.set(0, 1.6, 0);
+            camera.position.set(6.8, 4.4, 7.6);
+            controls.target.set(0, 1.1, 0);
             controls.update();
         };
 
