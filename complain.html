@@ -42,6 +42,45 @@
             text-transform: uppercase;
             letter-spacing: 0.06em;
         }
+        .photo-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .photo-preview-wrap {
+            margin-top: 14px;
+            display: none;
+            position: relative;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 10px;
+        }
+        .photo-preview-wrap img {
+            width: 100%;
+            max-height: 240px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            display: block;
+        }
+        .photo-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+        .remove-photo-btn {
+            background: var(--danger-soft);
+            border: 1px solid hsla(10, 92%, 60%, 0.4);
+            color: var(--danger);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
         .submit-btn {
             background: var(--accent);
             color: hsl(220, 45%, 8%);
@@ -139,7 +178,23 @@
 
                     <div class="form-group">
                         <label for="reportDesc">Additional Details</label>
-                        <textarea id="reportDesc" rows="5" placeholder="Describe the severity and time of day..." required></textarea>
+                        <textarea id="reportDesc" rows="4" placeholder="Describe the severity and time of day..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Evidence Photo (Optional • Auto-compressed ≤150 KB)</label>
+                        <div class="photo-actions">
+                            <input type="file" id="photoFileInput" accept="image/*" hidden>
+                            <button type="button" class="btn-secondary" onclick="document.getElementById('photoFileInput').click()">Upload Image</button>
+                            <button type="button" class="btn-secondary" onclick="openCameraModal()">Open Camera</button>
+                        </div>
+                        <div id="photoPreviewWrap" class="photo-preview-wrap">
+                            <img id="photoPreviewImg" alt="Attached evidence preview">
+                            <div class="photo-meta">
+                                <span class="mono" id="photoSizeLabel">0 KB</span>
+                                <button type="button" class="remove-photo-btn" onclick="clearPhoto()">Remove Photo</button>
+                            </div>
+                        </div>
                     </div>
 
                     <button type="submit" class="submit-btn">Transmit Report</button>
@@ -162,7 +217,7 @@
                         </div>
                         <div class="step-item">
                             <div class="step-num mono">3</div>
-                            <span>Ticket is dispatched to MCF City Engineers for immediate repair.</span>
+                            <span>Ticket & evidence photo are sent to MCF Engineers (photo auto-cleared after resolution).</span>
                         </div>
                     </div>
                 </div>
@@ -174,6 +229,18 @@
             </aside>
         </div>
     </main>
+
+    <!-- Live Camera Capture Modal -->
+    <div id="cameraModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Capture Evidence Photo">
+        <div class="modal-box">
+            <h2 style="margin: 0 0 12px; font-size: 1.2rem;">Capture Evidence Photo</h2>
+            <video id="cameraStream" autoplay playsinline style="width: 100%; border-radius: var(--radius-sm); background: var(--bg-deep); display: block;"></video>
+            <div style="display: flex; gap: 12px; margin-top: 16px;">
+                <button type="button" class="btn-primary" style="flex: 1;" onclick="captureFromCamera()">Capture Photo</button>
+                <button type="button" class="btn-secondary" onclick="closeCameraModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
@@ -192,6 +259,85 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
+        let compressedImageData = null;
+        let activeStream = null;
+        const MAX_DATA_URL_BYTES = 160000; // ~150 KB camera-pic limit
+
+        function compressImageSource(sourceEl, origW, origH) {
+            const maxW = 720;
+            const scale = origW > maxW ? (maxW / origW) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(origW * scale);
+            canvas.height = Math.round(origH * scale);
+            canvas.getContext('2d').drawImage(sourceEl, 0, 0, canvas.width, canvas.height);
+
+            let quality = 0.68;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            while (dataUrl.length > MAX_DATA_URL_BYTES && quality > 0.3) {
+                quality -= 0.1;
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            if (dataUrl.length > MAX_DATA_URL_BYTES) {
+                alert("Image is too large even after compression. Please choose a smaller photo.");
+                return;
+            }
+            compressedImageData = dataUrl;
+            document.getElementById('photoPreviewImg').src = dataUrl;
+            document.getElementById('photoSizeLabel').innerText = Math.round((dataUrl.length * 3 / 4) / 1024) + " KB ready";
+            document.getElementById('photoPreviewWrap').style.display = 'block';
+        }
+
+        document.getElementById('photoFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                alert("Please select a photo under 10 MB.");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => compressImageSource(img, img.width, img.height);
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        window.openCameraModal = async function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert("Camera API unavailable in this browser. Use Upload Image instead.");
+                return;
+            }
+            try {
+                activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                document.getElementById('cameraStream').srcObject = activeStream;
+                document.getElementById('cameraModal').classList.add('open');
+            } catch (err) {
+                alert("Could not access camera: " + err.message);
+            }
+        }
+
+        window.captureFromCamera = function() {
+            const video = document.getElementById('cameraStream');
+            if (!video.videoWidth) return;
+            compressImageSource(video, video.videoWidth, video.videoHeight);
+            closeCameraModal();
+        }
+
+        window.closeCameraModal = function() {
+            if (activeStream) {
+                activeStream.getTracks().forEach(t => t.stop());
+                activeStream = null;
+            }
+            document.getElementById('cameraModal').classList.remove('open');
+        }
+
+        window.clearPhoto = function() {
+            compressedImageData = null;
+            document.getElementById('photoFileInput').value = '';
+            document.getElementById('photoPreviewWrap').style.display = 'none';
+        }
+
         window.submitReport = function(event) {
             event.preventDefault();
 
@@ -201,16 +347,14 @@
             const date = new Date().toLocaleString();
             const finalTitle = type + " - " + location;
 
-            const reportsListRef = ref(db, 'reports');
-            const newReportRef = push(reportsListRef);
+            const payload = { title: finalTitle, desc: desc, date: date };
+            if (compressedImageData) payload.image = compressedImageData;
 
-            set(newReportRef, {
-                title: finalTitle,
-                desc: desc,
-                date: date
-            }).then(() => {
+            const newReportRef = push(ref(db, 'reports'));
+            set(newReportRef, payload).then(() => {
                 alert("Report successfully transmitted to MCF Hub!");
                 document.getElementById('civicForm').reset();
+                clearPhoto();
             }).catch((error) => {
                 alert("Error sending report: " + error);
             });
