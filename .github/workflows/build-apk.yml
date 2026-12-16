@@ -97,10 +97,13 @@ jobs:
           }
           EOF
 
-      - name: Install Capacitor & Configure Android Back Button
+      - name: Install Capacitor, Generate App Icon & Configure Android Back Button
         run: |
           npm install
           npx cap add android
+          mkdir -p assets
+          cp media/photos/logo.png assets/icon-only.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19'
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity/<activity android:screenOrientation="fullSensor"/' android/app/src/main/AndroidManifest.xml
 
