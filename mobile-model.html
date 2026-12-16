@@ -89,7 +89,6 @@
         }
         .layers-toggle-btn.active { background: var(--accent); color: hsl(220, 45%, 8%); }
 
-        /* Inside-box floating inspector */
         .inside-inspector {
             position: absolute;
             top: 46px;
@@ -227,29 +226,28 @@
             <div class="inside-inspector" id="inside-inspector">
                 <div class="insp-head">
                     <div>
-                        <div class="inspector-kicker" id="insp-kicker">LAYER 3A · CLOUD TELEMETRY</div>
-                        <h2 class="inspector-title" id="insp-title">ESP32 NodeMCU + DHT11 + MQ-6/135</h2>
+                        <div class="inspector-kicker" id="insp-kicker">LAYER 4 · DUAL-CONTROLLER CORE</div>
+                        <h2 class="inspector-title" id="insp-title">ESP32 + Arduino Nano Bus Node</h2>
                     </div>
                     <button type="button" class="close-insp-btn" onclick="toggleInspector(false)" aria-label="Close">×</button>
                 </div>
-                <p class="inspector-desc" id="insp-desc">Tap any 3D layer to inspect pinouts, physics, and cooling automation.</p>
+                <p class="inspector-desc" id="insp-desc">Mounted inside the navy bus-stand shelter: ESP32 streams DHT11 & MQ-6/135 telemetry while Nano drives road LEDs, LCD #1, and misters.</p>
                 <div class="spec-grid">
                     <div class="spec-box">
                         <span class="spec-label">Pinout</span>
-                        <span class="spec-val mono" id="insp-pins">DHT11: GPIO 4 · MQ: 34</span>
+                        <span class="spec-val mono" id="insp-pins">GPIO 4, 34 · D3–D11</span>
                     </div>
                     <div class="spec-box">
                         <span class="spec-label">Impact</span>
-                        <span class="spec-val mono" id="insp-impact">Live Cloud (V0–V2)</span>
+                        <span class="spec-val mono" id="insp-impact">-6°C / -43.6% AQI</span>
                     </div>
                 </div>
                 <div class="part-chip-row">
                     <button class="part-chip" data-part="solar" onclick="selectPart('solar')">L5 Solar</button>
-                    <button class="part-chip" data-part="shield" onclick="selectPart('shield')">L4 Shield</button>
-                    <button class="part-chip active" data-part="esp32" onclick="selectPart('esp32')">L3 ESP32</button>
-                    <button class="part-chip" data-part="nano" onclick="selectPart('nano')">L3 Nano</button>
-                    <button class="part-chip" data-part="mister" onclick="selectPart('mister')">L2 Mister</button>
-                    <button class="part-chip" data-part="roads" onclick="selectPart('roads')">L1 Grid</button>
+                    <button class="part-chip active" data-part="iot" onclick="selectPart('iot')">L4 IoT Core</button>
+                    <button class="part-chip" data-part="misters" onclick="selectPart('misters')">L3 Misters</button>
+                    <button class="part-chip" data-part="city" onclick="selectPart('city')">L2 City</button>
+                    <button class="part-chip" data-part="roads" onclick="selectPart('roads')">L1 Roads</button>
                 </div>
             </div>
 
@@ -294,46 +292,39 @@
 
         const PART_DATA = {
             solar: {
-                kicker: 'LAYER 5 · OFF-GRID POWER',
-                title: '6V Solar Canopy & 18650 Buffer',
-                desc: 'Monocrystalline 6V PV canopy charges a 3.7V 18650 Li-ion cell via TP4056 + 5V boost converter.',
+                kicker: 'LAYER 5 · SOLAR & ROOFTOP SENSORS',
+                title: '6V Solar Canopies & Roof Pods',
+                desc: 'Slanted solar canopy atop the navy bus-stand plus rooftop PV/sensor pods power the Sector-17 grid off-grid.',
                 pins: 'PV 6V -> TP4056 -> 5V',
                 impact: '100% Off-Grid'
             },
-            shield: {
-                kicker: 'LAYER 4 · THERMAL SHIELD',
-                title: 'Stevenson Radiation Shield',
-                desc: '1-inch recessed enclosure blocks direct solar gain so temperature stays accurate.',
-                pins: '1-Inch Recessed Baffle',
-                impact: '±0.5°C Accuracy'
+            iot: {
+                kicker: 'LAYER 4 · DUAL-CONTROLLER CORE',
+                title: 'ESP32 + Nano + Stevenson Shield',
+                desc: 'ESP32 (DHT11 GPIO 4, MQ 34) streams to Blynk; Arduino Nano drives road LEDs, LCD #1, and buzzer.',
+                pins: 'GPIO 4, 34 · D3–D11',
+                impact: '±0.5°C Shielded'
             },
-            esp32: {
-                kicker: 'LAYER 3A · CLOUD TELEMETRY',
-                title: 'ESP32 NodeMCU + DHT11 + MQ-6/135',
-                desc: 'Reads temp, humidity, and gas/AQI, updates LCD #2 (SAFE AIR / ALERT!!), and streams to Blynk Cloud.',
-                pins: 'DHT11: GPIO 4 · MQ: 34',
-                impact: 'Live Cloud (V0–V2)'
+            misters: {
+                kicker: 'LAYER 3 · ACTIVE COOLING',
+                title: 'Yellow Divider Mist Pipes',
+                desc: 'Yellow central road dividers house PWM indicator LEDs and 5V relay evaporative misting nozzles.',
+                pins: 'Relay D7 · LEDs D3–D11',
+                impact: '-6°C Heat Drop'
             },
-            nano: {
-                kicker: 'LAYER 3B · STREET AUTOMATION',
-                title: 'Arduino Nano Street Controller',
-                desc: 'Drives 3-road PWM LEDs, 16×2 I2C LCD #1 (TAKE: HUT ROAD), piezo buzzer, and 5V mist relay.',
-                pins: 'D3–D11 · A4/A5 · D4',
-                impact: 'Auto Rerouting'
-            },
-            mister: {
-                kicker: 'LAYER 2 · ACTIVE COOLING',
-                title: '5V Relay + Submersible DC Mister',
-                desc: 'Sprays evaporative micro-droplets during 11:00 AM peak heat on pin D7.',
-                pins: 'Relay Trigger: D7',
-                impact: '44°C -> 38°C (-6°C)'
+            city: {
+                kicker: 'LAYER 2 · SECTOR-17 SKYLINE',
+                title: 'Red Hut, Bus-Stand, School & Trees',
+                desc: '8 back-row buildings, red gabled Hut, navy bus-stand, tan School with billboard, 2 orange cars, and 22 pine trees.',
+                pins: 'Passive Shade + Albedo',
+                impact: 'Urban Canopy'
             },
             roads: {
-                kicker: 'LAYER 1 · SECTOR-17 GRID',
-                title: '3-Road Smart Corridor',
-                desc: 'Main Road switches to Red during heatwaves while shaded Hut Road glows Blue for commuters.',
-                pins: 'D3/D5 · D6/D9 · D10/D11',
-                impact: '195 -> 110 AQI'
+                kicker: 'LAYER 1 · STREET GRID',
+                title: 'Main Road & 2 Branch Corridors',
+                desc: 'Main Road switches to Red during heatwaves while white-bordered branch roads stay Blue.',
+                pins: 'Main vs. Branch Lanes',
+                impact: '-43.6% AQI'
             }
         };
 
@@ -347,7 +338,7 @@
         let renderer, scene, camera, controls;
         const layerGroups = [];
         const interactiveMeshes = [];
-        let mainLedMat, hutLedMat, misterMat, buzzerRing, mistPoints;
+        let mainLedMat, branchLedMat, buzzerRing, mistPoints;
         const mistVelocities = [];
 
         function initThree() {
@@ -362,19 +353,19 @@
 
             scene = new THREE.Scene();
             camera = new THREE.PerspectiveCamera(44, stage.clientWidth / stage.clientHeight, 0.1, 100);
-            camera.position.set(7.2, 4.6, 8.0);
+            camera.position.set(0.2, 8.2, 9.4);
 
             controls = new OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
-            controls.target.set(0, 1.0, 0);
+            controls.target.set(0, 0.5, 0.2);
 
-            scene.add(new THREE.AmbientLight(0xbbeeff, 0.85));
-            const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
-            keyLight.position.set(6, 12, 8);
+            scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+            keyLight.position.set(6, 14, 9);
             scene.add(keyLight);
-            const rimLight = new THREE.DirectionalLight(0x00d2ff, 0.85);
-            rimLight.position.set(-6, 4, -6);
+            const rimLight = new THREE.DirectionalLight(0x00d2ff, 0.7);
+            rimLight.position.set(-8, 5, -7);
             scene.add(rimLight);
 
             function tagPart(mesh, partId) {
@@ -383,92 +374,178 @@
                 return mesh;
             }
 
+            // L1: Roads + Base
             const layer1 = new THREE.Group();
             layer1.userData = { baseY: 0, explodeOffset: 0 };
-            layer1.add(tagPart(new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.24, 4.2), new THREE.MeshStandardMaterial({ color: 0x131b2b, roughness: 0.7 })), 'roads'));
-            const mainRoad = tagPart(new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.06, 0.9), new THREE.MeshStandardMaterial({ color: 0x222938 })), 'roads');
-            mainRoad.position.set(0, 0.15, 1.3);
-            layer1.add(mainRoad);
-            const hutRoad = tagPart(new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.06, 0.85), new THREE.MeshStandardMaterial({ color: 0x31455e })), 'roads');
-            hutRoad.position.set(0, 0.15, -1.3);
-            layer1.add(hutRoad);
+            const baseBoard = tagPart(new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.22, 8.2), new THREE.MeshStandardMaterial({ color: 0x3b8c47, roughness: 0.85 })), 'roads');
+            baseBoard.position.y = -0.11;
+            layer1.add(baseBoard);
 
-            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 });
-            [[-1.6, -0.65], [1.6, -0.65], [-1.6, 0.65], [1.6, 0.65]].forEach(([px, pz]) => {
-                const p = tagPart(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.65, 10), pillarMat), 'roads');
-                p.position.set(px, 1.0, pz);
-                layer1.add(p);
+            const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x1e242e, roughness: 0.88 });
+            const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
+
+            const mainRoad = tagPart(new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.04, 1.3), asphaltMat), 'roads');
+            mainRoad.position.set(0, 0.02, -1.65);
+            layer1.add(mainRoad);
+
+            [-1.25, 1.25].forEach(rx => {
+                const vRoad = tagPart(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.04, 4.1), asphaltMat), 'roads');
+                vRoad.position.set(rx, 0.02, 1.05);
+                layer1.add(vRoad);
+                [-0.58, 0.58].forEach(ox => {
+                    const vb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.045, 4.1), whiteMat);
+                    vb.position.set(rx + ox, 0.025, 1.05);
+                    layer1.add(vb);
+                });
             });
 
-            mainLedMat = new THREE.MeshStandardMaterial({ color: 0x00d2ff, emissive: 0x00d2ff, emissiveIntensity: 0.9 });
-            hutLedMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.8 });
-            [-1.6, 0, 1.6].forEach(x => {
-                const m = tagPart(new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), mainLedMat), 'roads');
-                m.position.set(x, 0.24, 1.3);
-                layer1.add(m);
-                const h = tagPart(new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), hutLedMat), 'roads');
-                h.position.set(x, 0.24, -1.3);
-                layer1.add(h);
+            [0.85, 2.15].forEach(z => {
+                const pad = tagPart(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 1.05), new THREE.MeshStandardMaterial({ color: 0xe6d3a7 })), 'roads');
+                pad.position.set(0, 0.02, z);
+                layer1.add(pad);
             });
             scene.add(layer1);
             layerGroups.push(layer1);
 
+            // L2: City
             const layer2 = new THREE.Group();
-            layer2.userData = { baseY: 0.85, explodeOffset: 0.85 };
-            misterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x00d2ff, emissiveIntensity: 0.25 });
-            const bar = tagPart(new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, 0.35), misterMat), 'mister');
-            bar.position.set(0, 0, 0.5);
-            layer2.add(bar);
+            layer2.userData = { baseY: 0, explodeOffset: 0.95 };
+            const backBuildings = [
+                { x: -3.45, w: 0.6, h: 0.85, d: 0.6, c: 0xb7d5ac },
+                { x: -2.6,  w: 0.68, h: 1.35, d: 0.65, c: 0xd91c1c },
+                { x: -1.75, w: 0.52, h: 0.72, d: 0.52, c: 0x0ea5e9 },
+                { x: -1.05, w: 0.68, h: 1.25, d: 0.62, c: 0x0284c7 },
+                { x: -0.1,  w: 0.72, h: 1.65, d: 0.68, c: 0xeab308 },
+                { x: 0.85,  w: 0.62, h: 1.1,  d: 0.6,  c: 0xe7d3a8 },
+                { x: 1.68,  w: 0.72, h: 2.65, d: 0.72, c: 0xa3c19a },
+                { x: 2.52,  w: 0.62, h: 1.15, d: 0.6,  c: 0xe7d3a8 },
+                { x: 3.38,  w: 0.72, h: 1.45, d: 0.68, c: 0xe2e8f0 }
+            ];
+            backBuildings.forEach(b => {
+                const m = tagPart(new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), new THREE.MeshStandardMaterial({ color: b.c })), 'city');
+                m.position.set(b.x, b.h / 2, -2.85);
+                layer2.add(m);
+            });
 
-            const mistCount = 110;
-            const mistGeo = new THREE.BufferGeometry();
-            const mistPos = new Float32Array(mistCount * 3);
-            for (let i = 0; i < mistCount; i++) {
-                mistPos[i * 3] = (Math.random() - 0.5) * 2.2;
-                mistPos[i * 3 + 1] = -0.15 - Math.random() * 0.65;
-                mistPos[i * 3 + 2] = 0.5 + (Math.random() - 0.5) * 0.5;
-                mistVelocities.push(0.015 + Math.random() * 0.02);
-            }
-            mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
-            mistPoints = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.1, transparent: true, opacity: 0 }));
-            layer2.add(mistPoints);
+            const redMat = new THREE.MeshStandardMaterial({ color: 0xdc1e1e });
+            const hutBody = tagPart(new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.15, 2.2), redMat), 'city');
+            hutBody.position.set(-2.9, 0.575, 1.85);
+            layer2.add(hutBody);
+            const hutRoof = tagPart(new THREE.Mesh(new THREE.ConeGeometry(1.45, 0.75, 4), redMat), 'city');
+            hutRoof.rotation.y = Math.PI / 4;
+            hutRoof.scale.set(0.95, 1, 1.25);
+            hutRoof.position.set(-2.9, 1.52, 1.85);
+            layer2.add(hutRoof);
+
+            const navyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f });
+            [[-3.65, -0.7], [-2.35, -0.7], [-3.65, 0.0], [-2.35, 0.0]].forEach(([px, pz]) => {
+                const post = tagPart(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 0.1), navyMat), 'city');
+                post.position.set(px, 0.475, pz);
+                layer2.add(post);
+            });
+
+            const tanMat = new THREE.MeshStandardMaterial({ color: 0xd4a977 });
+            const schoolMain = tagPart(new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.95, 1.85), tanMat), 'city');
+            schoolMain.position.set(3.05, 0.475, 1.35);
+            layer2.add(schoolMain);
+
+            const carMat = new THREE.MeshStandardMaterial({ color: 0xf97316 });
+            [[-1.3, -1.98], [2.2, -1.32]].forEach(([cx, cz]) => {
+                const car = tagPart(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.25, 0.42), carMat), 'city');
+                car.position.set(cx, 0.16, cz);
+                layer2.add(car);
+            });
+
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x165b33, flatShading: true });
+            const addTree = (tx, tz) => {
+                const c = tagPart(new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.15, 7), leafMat), 'city');
+                c.position.set(tx, 0.7, tz);
+                layer2.add(c);
+            };
+            for (let x = -3.6; x <= 3.6; x += 0.9) addTree(x, -3.65);
+            for (let x = -3.6; x <= 3.6; x += 0.8) addTree(x, 3.65);
+            addTree(3.55, -0.35);
+            addTree(-0.05, -0.2);
+
             scene.add(layer2);
             layerGroups.push(layer2);
 
+            // L3: Yellow Divider Mist Pipes + LEDs
             const layer3 = new THREE.Group();
-            layer3.userData = { baseY: 1.25, explodeOffset: 1.65 };
-            const esp = tagPart(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.9), new THREE.MeshStandardMaterial({ color: 0x0f766e })), 'esp32');
-            esp.position.set(-0.95, 0, 0);
-            layer3.add(esp);
-            const nano = tagPart(new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 0.85), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })), 'nano');
-            nano.position.set(0.95, 0, 0);
-            layer3.add(nano);
-            buzzerRing = new THREE.Mesh(
-                new THREE.RingGeometry(0.2, 0.26, 24),
-                new THREE.MeshBasicMaterial({ color: 0xf87171, side: THREE.DoubleSide, transparent: true, opacity: 0 })
-            );
-            buzzerRing.rotation.x = -Math.PI / 2;
-            buzzerRing.position.set(1.25, 0.22, -0.2);
-            layer3.add(buzzerRing);
+            layer3.userData = { baseY: 0.04, explodeOffset: 1.85 };
+            const yellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+            mainLedMat = new THREE.MeshStandardMaterial({ color: 0x00d2ff, emissive: 0x00d2ff, emissiveIntensity: 0.95 });
+            branchLedMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.85 });
+
+            const mainPipe = tagPart(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 7.6, 12), yellowMat), 'misters');
+            mainPipe.rotation.z = Math.PI / 2;
+            mainPipe.position.set(0, 0.11, -1.65);
+            layer3.add(mainPipe);
+            for (let x = -3.3; x <= 3.3; x += 0.66) {
+                const node = tagPart(new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), mainLedMat), 'misters');
+                node.position.set(x, 0.24, -1.65);
+                layer3.add(node);
+            }
+            [-1.25, 1.25].forEach(rx => {
+                const vPipe = tagPart(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 3.8, 12), yellowMat), 'misters');
+                vPipe.rotation.x = Math.PI / 2;
+                vPipe.position.set(rx, 0.11, 1.05);
+                layer3.add(vPipe);
+                for (let z = -0.65; z <= 2.75; z += 0.56) {
+                    const node = tagPart(new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), branchLedMat), 'misters');
+                    node.position.set(rx, 0.24, z);
+                    layer3.add(node);
+                }
+            });
+
+            const mistCount = 140;
+            const mistGeo = new THREE.BufferGeometry();
+            const mistPos = new Float32Array(mistCount * 3);
+            for (let i = 0; i < mistCount; i++) {
+                mistPos[i * 3] = (Math.random() - 0.5) * 7.0;
+                mistPos[i * 3 + 1] = 0.22 + Math.random() * 0.55;
+                mistPos[i * 3 + 2] = -1.65 + (Math.random() - 0.5) * 0.8;
+                mistVelocities.push(0.012 + Math.random() * 0.018);
+            }
+            mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+            mistPoints = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.11, transparent: true, opacity: 0 }));
+            layer3.add(mistPoints);
             scene.add(layer3);
             layerGroups.push(layer3);
 
+            // L4: IoT Core
             const layer4 = new THREE.Group();
-            layer4.userData = { baseY: 1.6, explodeOffset: 2.4 };
-            const shieldMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.88 });
-            for (let i = 0; i < 3; i++) {
-                const l = tagPart(new THREE.Mesh(new THREE.BoxGeometry(3.2 - i * 0.18, 0.06, 1.5 - i * 0.08), shieldMat), 'shield');
-                l.position.y = i * 0.09;
-                layer4.add(l);
-            }
+            layer4.userData = { baseY: 0.55, explodeOffset: 2.7 };
+            const esp = tagPart(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.42), new THREE.MeshStandardMaterial({ color: 0x0f766e })), 'iot');
+            esp.position.set(-3.28, 0, -0.35);
+            layer4.add(esp);
+            const nano = tagPart(new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.08, 0.4), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })), 'iot');
+            nano.position.set(-2.68, 0, -0.35);
+            layer4.add(nano);
+            buzzerRing = new THREE.Mesh(
+                new THREE.RingGeometry(0.14, 0.2, 24),
+                new THREE.MeshBasicMaterial({ color: 0xf87171, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+            );
+            buzzerRing.rotation.x = -Math.PI / 2;
+            buzzerRing.position.set(-2.5, 0.12, -0.45);
+            layer4.add(buzzerRing);
             scene.add(layer4);
             layerGroups.push(layer4);
 
+            // L5: Solar Canopies
             const layer5 = new THREE.Group();
-            layer5.userData = { baseY: 1.92, explodeOffset: 3.25 };
-            const pv = tagPart(new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.1, 2.2), new THREE.MeshStandardMaterial({ color: 0x0c2340, metalness: 0.65, emissive: 0x004466, emissiveIntensity: 0.35 })), 'solar');
-            pv.rotation.x = 0.06;
-            layer5.add(pv);
+            layer5.userData = { baseY: 0, explodeOffset: 3.5 };
+            const pvMat = new THREE.MeshStandardMaterial({ color: 0x0c2340, metalness: 0.65, emissive: 0x004466, emissiveIntensity: 0.35 });
+            const busRoof = tagPart(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.1, 0.92), pvMat), 'solar');
+            busRoof.rotation.x = 0.14;
+            busRoof.position.set(-3.0, 0.98, -0.35);
+            layer5.add(busRoof);
+            backBuildings.forEach((b, idx) => {
+                if (idx === 6) return;
+                const pod = tagPart(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.32), pvMat), 'solar');
+                pod.position.set(b.x, b.h + 0.08, -2.85);
+                layer5.add(pod);
+            });
             scene.add(layer5);
             layerGroups.push(layer5);
 
@@ -502,30 +579,28 @@
                     const pulse = 0.65 + 0.35 * Math.sin(t * 7);
                     mainLedMat.color.setHex(0xef4444);
                     mainLedMat.emissive.setHex(0xef4444);
-                    mainLedMat.emissiveIntensity = 1.4 * pulse;
-                    hutLedMat.color.setHex(0x00d2ff);
-                    hutLedMat.emissive.setHex(0x00d2ff);
-                    hutLedMat.emissiveIntensity = 1.6;
-                    misterMat.emissiveIntensity = 1.1;
+                    mainLedMat.emissiveIntensity = 1.5 * pulse;
+                    branchLedMat.color.setHex(0x00d2ff);
+                    branchLedMat.emissive.setHex(0x00d2ff);
+                    branchLedMat.emissiveIntensity = 1.6;
                     mistPoints.material.opacity = 0.78;
                     const posAttr = mistPoints.geometry.getAttribute('position');
                     for (let i = 0; i < mistVelocities.length; i++) {
-                        let y = posAttr.getY(i) - mistVelocities[i];
-                        if (y < -0.95) y = -0.12;
+                        let y = posAttr.getY(i) + mistVelocities[i];
+                        if (y > 0.95) y = 0.22;
                         posAttr.setY(i, y);
                     }
                     posAttr.needsUpdate = true;
-                    buzzerRing.material.opacity = 0.75 * (1 - ((t * 1.8) % 1));
-                    const s = 1 + ((t * 1.8) % 1) * 2.2;
+                    buzzerRing.material.opacity = 0.8 * (1 - ((t * 1.8) % 1));
+                    const s = 1 + ((t * 1.8) % 1) * 2.4;
                     buzzerRing.scale.set(s, s, 1);
                 } else {
                     mainLedMat.color.setHex(0x00d2ff);
                     mainLedMat.emissive.setHex(0x00d2ff);
-                    mainLedMat.emissiveIntensity = 0.85;
-                    hutLedMat.color.setHex(0x22d3ee);
-                    hutLedMat.emissive.setHex(0x22d3ee);
-                    hutLedMat.emissiveIntensity = 0.75;
-                    misterMat.emissiveIntensity = 0.25;
+                    mainLedMat.emissiveIntensity = 0.9;
+                    branchLedMat.color.setHex(0x22d3ee);
+                    branchLedMat.emissive.setHex(0x22d3ee);
+                    branchLedMat.emissiveIntensity = 0.8;
                     mistPoints.material.opacity = 0;
                     buzzerRing.material.opacity = 0;
                 }
@@ -560,8 +635,8 @@
 
         window.resetCamera = function() {
             if (!camera || !controls) return;
-            camera.position.set(7.2, 4.6, 8.0);
-            controls.target.set(0, 1.0, 0);
+            camera.position.set(0.2, 8.2, 9.4);
+            controls.target.set(0, 0.5, 0.2);
             controls.update();
         };
 
