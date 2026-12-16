@@ -2,90 +2,94 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="Live ESP32 telemetry on mobile: Temperature, Humidity, AQI, and Carbon PPM.">
+    <meta property="og:title" content="UrbaPulse | Mobile Node Analytics">
+    <meta property="og:image" content="media/photos/og-banner.png">
     <title>UrbaPulse | Node Analytics</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        nav { padding: 14px 16px; }
-        .live-indicator { display: flex; align-items: center; font-size: 0.7rem; color: var(--success); text-transform: uppercase; letter-spacing: 0.8px; }
-        .dot { height: 8px; width: 8px; background-color: var(--success); border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 10px var(--success); animation: blink 1.5s infinite; }
+        nav { height: 60px; padding: 0 16px; }
+        .live-indicator { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+        .dot { height: 8px; width: 8px; background-color: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); animation: blink 1.5s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .m-wrap { padding: 18px 14px 32px; }
-        .m-head { margin-bottom: 16px; }
-        .m-head h2 { margin: 0 0 4px; font-size: 1.35rem; }
-        .m-head p { margin: 0; font-size: 0.78rem; color: var(--text-muted); }
-        .m-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-        .metric-card { background: var(--surface); border: 1px solid var(--border); padding: 20px 18px; border-radius: 14px; position: relative; }
-        .metric-label { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; margin: 0 0 6px; }
-        .metric-value { font-size: 2.3rem; font-weight: 700; margin: 0; }
+        .m-wrap { padding: 20px 16px 36px; }
+        .m-head { margin-bottom: 18px; }
+        .m-head h1 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 800; }
+        .m-head p { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+        .m-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        .metric-card { background: var(--surface); border: 1px solid var(--border); padding: 20px 18px; border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
+        .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .metric-label { color: var(--text-muted); font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+        .metric-value { font-size: 2.35rem; font-weight: 700; margin: 0; line-height: 1.1; }
         .metric-unit { font-size: 1rem; color: var(--text-muted); margin-left: 6px; }
-        .status-tag { position: absolute; top: 16px; right: 16px; padding: 3px 10px; border-radius: 20px; font-size: 0.68rem; font-weight: 700; border: 1px solid currentColor; }
-        .tag-danger { color: var(--danger); }
-        .tag-safe { color: var(--success); }
-        .sensor-info { margin-top: 16px; padding: 16px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
+        .status-tag { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+        .tag-danger { color: var(--danger); background: var(--danger-soft); }
+        .tag-safe { color: var(--success); background: var(--success-soft); }
+        .sensor-info { margin-top: 18px; padding: 18px; background: var(--surface); border-radius: var(--radius-md); border: 1px solid var(--border); border-left: 4px solid var(--accent); }
     </style>
 </head>
 <body>
     <nav>
-        <a href="mobile-index.html" class="logo" style="text-decoration: none;">← URBAPULSE</a>
+        <a href="mobile-index.html" class="logo">← URBAPULSE</a>
         <div class="live-indicator">
             <span class="dot" id="live-dot"></span>
             <span id="node-status">NODE-17-ALPHA</span>
         </div>
     </nav>
 
-    <main class="m-wrap">
+    <main class="m-wrap group-fade">
         <div class="m-head">
-            <h2>Node Analytics</h2>
-            <p>Sector 17, Faridabad • Last Sync: <span id="time">Just now</span></p>
+            <h1>Node Analytics</h1>
+            <p class="mono">Sector 17 • Sync: <span id="time">Just now</span></p>
         </div>
 
         <div class="m-grid">
-            <!-- Temperature Card -->
             <div class="metric-card">
-                <span class="status-tag tag-safe" id="temp-tag">Safe</span>
-                <p class="metric-label">Ambient Temperature</p>
+                <div class="metric-top">
+                    <p class="metric-label">Ambient Temperature</p>
+                    <span class="status-tag tag-safe" id="temp-tag">Safe</span>
+                </div>
                 <p class="metric-value"><span id="temp-val">28.0</span><span class="metric-unit">°C</span></p>
-                <p id="temp-note" style="font-size: 0.78rem; margin: 10px 0 0; color: var(--text-muted);">
-                    Ambient Thermal State: Normal
-                </p>
+                <p id="temp-note" style="font-size: 0.875rem; margin: 10px 0 0; color: var(--text-muted);">Ambient Thermal State: Normal</p>
             </div>
 
-            <!-- AQI Card -->
             <div class="metric-card">
-                <span class="status-tag tag-safe" id="aqi-tag">Good</span>
-                <p class="metric-label">Air Quality Index (MQ-135)</p>
+                <div class="metric-top">
+                    <p class="metric-label">Air Quality Index (MQ-6 / MQ-135)</p>
+                    <span class="status-tag tag-safe" id="aqi-tag">Good</span>
+                </div>
                 <p class="metric-value"><span id="aqi-val">90</span><span class="metric-unit">AQI</span></p>
-                <p style="font-size: 0.78rem; margin: 10px 0 0; color: var(--text-muted);">
-                    Primary Pollutants: CO₂ &amp; NH₃
-                </p>
+                <p style="font-size: 0.875rem; margin: 10px 0 0; color: var(--text-muted);">Primary Pollutants: CO₂, NH₃ & Smoke</p>
             </div>
 
-            <!-- Humidity Card -->
             <div class="metric-card">
-                <span class="status-tag tag-safe" id="hum-tag">Stable</span>
-                <p class="metric-label">Relative Humidity</p>
+                <div class="metric-top">
+                    <p class="metric-label">Relative Humidity</p>
+                    <span class="status-tag tag-safe" id="hum-tag">Stable</span>
+                </div>
                 <p class="metric-value"><span id="hum-val">45</span><span class="metric-unit">%</span></p>
             </div>
 
-            <!-- Carbon Level Card -->
             <div class="metric-card">
-                <span class="status-tag tag-safe" id="ppm-tag">Safe</span>
-                <p class="metric-label">Carbon Concentration</p>
+                <div class="metric-top">
+                    <p class="metric-label">Carbon Concentration</p>
+                    <span class="status-tag tag-safe" id="ppm-tag">Safe</span>
+                </div>
                 <p class="metric-value"><span id="ppm-val">410</span><span class="metric-unit">PPM</span></p>
             </div>
         </div>
 
-        <!-- System Logic Section -->
         <div class="sensor-info">
-            <h4 style="margin: 0 0 8px; color: var(--accent); font-size: 0.92rem;">Shielding Logic: Stevenson Screen</h4>
-            <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">
-                Sensors are positioned 1-inch below the solar canopy, blocking direct solar heat soak while allowing natural air flow for ±0.5°C accuracy.
+            <h2 style="margin: 0 0 8px; color: var(--accent); font-size: 0.95rem;">Shielding Logic: Stevenson Screen</h2>
+            <p style="margin: 0; font-size: 0.875rem; color: var(--text-muted); line-height: 1.55;">
+                Sensors sit 1 inch below the solar canopy, blocking direct solar heat soak while allowing natural airflow for ±0.5°C accuracy.
             </p>
         </div>
     </main>
 
-<script>
+    <script>
         const BLYNK_TOKEN = "CKoY_lFmYduxAk27b24SPN-6FG5K-Peq";
         const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2`;
 
