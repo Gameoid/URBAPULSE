@@ -3,157 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="Better Maps by UrbaPulse: Health-Gradient navigation scoring Distance, Temperature, and AQI.">
+    <meta property="og:title" content="UrbaPulse | Better Maps">
+    <meta property="og:description" content="Cut heat exposure by 6°C and air pollution by 43.6% with Health-Gradient pedestrian routing.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="media/photos/og-banner.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="media/photos/og-banner.png">
     <title>UrbaPulse | Better Maps</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
         .maps-layout {
             display: grid;
-            grid-template-columns: 350px 1fr;
-            height: calc(100vh - 80px);
+            grid-template-columns: 360px 1fr;
+            height: calc(100svh - var(--nav-h));
         }
-
         .search-panel {
-            padding: 30px;
+            padding: 28px;
             border-right: 1px solid var(--border);
+            background: var(--bg);
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
+            overflow-y: auto;
         }
-
-        /* Swap Button Container */
+        .search-panel h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
         .inputs-wrapper {
             position: relative;
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            margin-top: 10px;
+            gap: 14px;
         }
-
-        .form-group input {
-            padding-right: 45px; 
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
         }
-
+        .form-group input { padding-right: 48px; }
         .swap-btn {
             position: absolute;
-            right: 15px;
-            top: 50%;
+            right: 12px;
+            top: 56%;
             transform: translateY(-50%);
-            background: var(--surface);
-            border: 1px solid var(--border);
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-strong);
             color: var(--accent);
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 1.1rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            box-shadow: var(--shadow-card);
             transition: var(--transition);
             z-index: 10;
         }
-
-        .swap-btn:hover {
-            background: var(--border);
-            color: white;
-        }
-
-        #map {
-            width: 100%;
-            height: 100%;
-            background: #0b0f19;
-            border: 0;
-            display: block;
-        }
+        .swap-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+        .divider { border: 0; border-top: 1px solid var(--border); margin: 4px 0; width: 100%; }
 
         .route-card {
             background: var(--surface);
-            padding: 20px;
-            border-radius: 12px;
+            padding: 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
             border-left: 4px solid var(--accent);
             cursor: pointer;
             transition: var(--transition);
         }
+        .route-card.hot { border-left-color: var(--danger); }
+        .route-card.safe {
+            border-left-color: var(--success);
+            border-color: hsla(152, 72%, 48%, 0.4);
+            box-shadow: var(--shadow-card);
+        }
+        .route-card:hover { transform: translateY(-2px); background: var(--surface-elevated); }
+        .route-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; }
+        .route-time { font-size: 1rem; white-space: nowrap; }
+        .route-meta { font-size: 0.875rem; margin: 0; font-weight: 600; }
 
-        .route-card.hot { border-left-color: var(--danger); opacity: 0.7; }
-        .route-card.safe { border-left-color: var(--success); }
-        .route-card:hover { transform: scale(1.02); }
-
+        .map-stage { position: relative; height: 100%; }
+        #map { width: 100%; height: 100%; background: var(--bg-deep); border: 0; display: block; }
         .legend-overlay {
             position: absolute;
-            bottom: 30px;
-            right: 30px;
+            bottom: 24px;
+            right: 24px;
             z-index: 1000;
-            background: rgba(11, 15, 25, 0.9);
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            font-size: 0.75rem;
+            background: var(--surface-glass);
+            backdrop-filter: blur(12px);
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-card);
+            font-size: 0.8125rem;
         }
+        .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-weight: 500; }
+        .legend-item:last-child { margin-bottom: 0; }
+        .color-box { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
 
-        .legend-item { display: flex; align-items: center; margin-bottom: 5px; }
-        .color-box { width: 12px; height: 12px; margin-right: 10px; border-radius: 2px; }
+        @media (max-width: 860px) {
+            .maps-layout { grid-template-columns: 1fr; height: auto; }
+            .map-stage { height: 58svh; }
+        }
     </style>
 </head>
 <body>
-
     <nav>
-        <a href="index.html" class="logo" style="text-decoration: none;">URBAPULSE</a>
-        <div style="color: var(--text-muted); font-size: 0.8rem;">BETTER MAPS: WEIGHTED NAVIGATION</div>
+        <a href="index.html" class="logo">URBAPULSE</a>
+        <div class="nav-meta">BETTER MAPS: HEALTH-GRADIENT ROUTING</div>
     </nav>
 
-    <main class="maps-layout">
+    <main class="maps-layout group-fade">
         <aside class="search-panel">
-            <h2 style="margin: 0; font-size: 1.4rem;">Route Planning</h2>
-            
+            <h1>Route Planning</h1>
             <div class="inputs-wrapper">
                 <div class="form-group">
-                    <label>Origin</label>
+                    <label for="origin-input">Origin</label>
                     <input type="text" id="origin-input" value="Sec-17 Metro Station, Faridabad" placeholder="Enter Origin...">
                 </div>
-                
-                <!-- Swap Button -->
-                <button class="swap-btn" onclick="swapLocations()" title="Swap locations">⇅</button>
-
+                <button type="button" class="swap-btn" onclick="swapLocations()" title="Swap locations" aria-label="Swap origin and destination">⇅</button>
                 <div class="form-group">
-                    <label>Destination</label>
+                    <label for="dest-input">Destination</label>
                     <input type="text" id="dest-input" value="Sector 17 Market Hub, Faridabad" placeholder="Enter Destination...">
                 </div>
             </div>
 
-            <hr style="border: 0.5px solid var(--border); width: 100%;">
+            <hr class="divider">
 
-            <div id="route-options">
-                <!-- Static Shortest Path -->
-                <div class="route-card hot" onclick="updateDesktopMap(true)">
-                    <h4 style="margin: 0; display: flex; justify-content: space-between;">
-                        <span>Shortest Path (Fast)</span> <span>12 min</span>
-                    </h4>
-                    <p style="font-size: 0.8rem; color: var(--danger); margin-bottom: 0;">Exposure: 44°C | AQI: 195</p>
+            <div id="route-options" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="route-card hot" role="button" tabindex="0" onclick="updateDesktopMap(true)">
+                    <div class="route-head">
+                        <span>Shortest Path (Avoid)</span>
+                        <span class="route-time" style="color: var(--danger);">12 min</span>
+                    </div>
+                    <p class="route-meta mono" style="color: var(--danger);">Exposure: 44°C | AQI: 195</p>
                 </div>
-                
-                <!-- Static Health Gradient -->
-                <div class="route-card safe" style="margin-top: 15px;" onclick="updateDesktopMap(true)">
-                    <h4 style="margin: 0; display: flex; justify-content: space-between;">
-                        <span>Health Gradient (Rec.)</span> <span>14 min</span>
-                    </h4>
-                    <p style="font-size: 0.8rem; color: var(--success); margin-bottom: 5px;">Exposure: 38°C | AQI: 110</p>
-                    <small style="color: var(--text-muted);">+2 mins walk via Shaded Corridor</small>
+
+                <div class="route-card safe" role="button" tabindex="0" onclick="updateDesktopMap(true)">
+                    <div class="route-head">
+                        <span>Health Gradient (Rec.)</span>
+                        <span class="route-time" style="color: var(--success);">14 min</span>
+                    </div>
+                    <p class="route-meta mono" style="color: var(--success);">Exposure: 38°C | AQI: 110</p>
+                    <p style="margin: 6px 0 0; font-size: 0.8125rem; color: var(--text-muted);">+2 mins via Shaded Corridor (-6°C, -43.6% AQI)</p>
                 </div>
             </div>
         </aside>
 
-        <section style="position: relative;">
-            <iframe 
+        <section class="map-stage">
+            <iframe
                 id="map"
                 src="https://maps.google.com/maps?saddr=Sec-17+Metro+Station+Faridabad&daddr=Sector+17+Market+Hub+Faridabad&output=embed"
                 allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
             </iframe>
-            
+
             <div class="legend-overlay">
-                <div class="legend-item"><div class="color-box" style="background: var(--danger);"></div> High Heat/AQI Zone</div>
-                <div class="legend-item"><div class="color-box" style="background: var(--success);"></div> Cooled/Shaded Path</div>
+                <div class="legend-item"><div class="color-box" style="background: var(--danger);"></div> High Heat / AQI Zone (>40°C)</div>
+                <div class="legend-item"><div class="color-box" style="background: var(--success);"></div> Cooled / Shaded Corridor (≤38°C)</div>
                 <div class="legend-item"><div class="color-box" style="background: var(--accent);"></div> Standard Route</div>
             </div>
         </section>
@@ -162,19 +173,15 @@
     <script>
         let lastQuery = "";
 
-        // SWAP FUNCTION
         function swapLocations() {
             const originInput = document.getElementById('origin-input');
             const destInput = document.getElementById('dest-input');
-            
             const temp = originInput.value;
             originInput.value = destInput.value;
             destInput.value = temp;
-
             updateDesktopMap(true);
         }
 
-        // MAP UPDATE FUNCTION
         function updateDesktopMap(force = false) {
             const origin = document.getElementById('origin-input').value.trim();
             const dest = document.getElementById('dest-input').value.trim();
