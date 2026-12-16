@@ -1,89 +1,316 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>UrbaPulse | Control Center</title>
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        .hero { 
-            padding: 120px 0 40px; 
-            text-align: center; 
+&lt;!DOCTYPE html&gt;
+
+&lt;html lang=&quot;en&quot;&gt;
+
+&lt;head&gt;
+
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#0b0f19&quot;&gt;
+
+    &lt;meta name=&quot;description&quot; content=&quot;URBAPULSE — Solar-powered smart street kit and Better Maps health-gradient navigation cutting pedestrian heat by 6°C and pollution by 43.6%.&quot;&gt;
+
+    &lt;meta property=&quot;og:title&quot; content=&quot;UrbaPulse | City Resilience Engine&quot;&gt;
+
+    &lt;meta property=&quot;og:description&quot; content=&quot;Don&#39;t just take the fastest route, take the healthiest one! Live IoT street cooling and Better Maps navigation for Sector-17, Faridabad.&quot;&gt;
+
+    &lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+
+    &lt;meta property=&quot;og:image&quot; content=&quot;media/photos/og-banner.png&quot;&gt;
+
+    &lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+
+    &lt;meta name=&quot;twitter:title&quot; content=&quot;UrbaPulse | City Resilience Engine&quot;&gt;
+
+    &lt;meta name=&quot;twitter:description&quot; content=&quot;Solar-powered IoT street cooling and Better Maps health-gradient navigation.&quot;&gt;
+
+    &lt;meta name=&quot;twitter:image&quot; content=&quot;media/photos/og-banner.png&quot;&gt;
+
+    &lt;title&gt;UrbaPulse | Control Center&lt;/title&gt;
+
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;css/style.css&quot;&gt;
+
+    &lt;style&gt;
+
+        .hero {
+
+            min-height: calc(100svh - var(--nav-h));
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            text-align: center;
+
+            padding: 48px 0 64px;
+
+            gap: 20px;
+
         }
-        .hero h1 { 
-            font-size: 3.5rem; 
-            margin: 0 0 10px; 
-            font-weight: 700;
+
+        .hero h1 {
+
+            font-size: clamp(2.4rem, 5vw, 3.75rem);
+
+            margin: 0;
+
+            font-weight: 800;
+
+            letter-spacing: -0.025em;
+
+            line-height: 1.1;
+
         }
-        .hero p {
-            max-width: 600px;
-            margin: 0 auto 60px; 
-            color: var(--text-muted, #a0a0b0);
-            font-size: 1.1rem;
+
+        .hero-sub {
+
+            max-width: 620px;
+
+            margin: 0;
+
+            color: var(--text-muted);
+
+            font-size: 1.0625rem;
+
         }
-        .menu-grid { 
-            display: grid; 
-            grid-template-columns: repeat(3, 1fr); 
-            gap: 24px; 
-            padding-bottom: 100px;
-            max-width: 1100px; 
-            margin: 0 auto;
+
+        .hero-actions {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: center;
+
+            gap: 14px;
+
+            margin-top: 6px;
+
         }
-        .card-icon {
-            font-size: 28px;
-            margin-bottom: 15px;
-            display: block;
+
+        .stat-strip {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: center;
+
+            gap: 12px;
+
+            margin-top: 8px;
+
         }
-        @media (max-width: 992px) { 
-            .menu-grid { grid-template-columns: repeat(2, 1fr); } 
+
+        .stat-chip {
+
+            background: var(--surface);
+
+            border: 1px solid var(--border);
+
+            padding: 8px 16px;
+
+            border-radius: 999px;
+
+            font-size: 0.875rem;
+
+            font-weight: 600;
+
+            color: var(--text-main);
+
+            white-space: nowrap;
+
         }
-    </style>
-</head>
-<body>
-    <nav>
-        <a href="index.html" class="logo" style="text-decoration: none;">URBAPULSE</a>
-        <div style="color: var(--text-muted, #a0a0b0); font-size: 0.8rem; font-weight: 600; letter-spacing: 1px;">SEC-17 FARIDABAD HUB</div>
-    </nav>
+
+        .stat-chip strong { color: var(--success); }
+
+        .menu-section {
+
+            padding: 20px 0 88px;
+
+        }
+
+        .menu-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 24px;
+
+        }
+
+        .card-admin {
+
+            border-style: dashed;
+
+            border-color: var(--border-strong);
+
+        }
+
+        @media (max-width: 960px) {
+
+            .menu-grid { grid-template-columns: repeat(2, 1fr); }
+
+        }
+
+        @media (max-width: 620px) {
+
+            .menu-grid { grid-template-columns: 1fr; }
+
+        }
+
+    &lt;/style&gt;
+
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;nav&gt;
+
+        &lt;a href=&quot;index.html&quot; class=&quot;logo&quot;&gt;URBAPULSE&lt;/a&gt;
+
+        &lt;div class=&quot;nav-meta&quot;&gt;SEC-17 FARIDABAD HUB&lt;/div&gt;
+
+    &lt;/nav&gt;
+
+
 
     <main class="container">
-        <section class="hero">
+
+        <section class="hero group-fade">
+
+            <span class="highlight-pill">44°C Asphalt &amp; 195 AQI Alert — Avoid Unshaded Routes</span>
+
             <h1>City Resilience Engine</h1>
-            <p>Advancing urban thermal management through high-albedo infrastructure and real-time IoT sensory networks.</p>
+
+            <blockquote class="motto-quote">“Don’t just take the fastest route, take the healthiest one!”</blockquote>
+
+            <p class="hero-sub">Solar-powered street cooling nodes and Better Maps health-gradient routing protecting schoolchildren, seniors, and daily commuters.</p>
+
+            <div class="stat-strip">
+
+                <span class="stat-chip mono"><strong>-6°C</strong> Heat Exposure</span>
+
+                <span class="stat-chip mono"><strong>-43.6%</strong> Air Pollution</span>
+
+                <span class="stat-chip mono"><strong>2 Boards</strong> ESP32 + Nano</span>
+
+            </div>
+
+            <div class="hero-actions">
+
+                <a href="maps.html" class="btn-primary">Open Better Maps</a>
+
+                <a href="status.html" class="btn-secondary">Live Node Telemetry</a>
+
+            </div>
+
         </section>
 
-        <div class="menu-grid">
-            <a href="maps.html" class="card">
-                <span class="card-icon">🗺️</span>
-                <h3>Better Maps</h3>
-                <p>Access the Health-Gradient navigation system for optimized thermal routing.</p>
-            </a>
-            <a href="model.html" class="card">
-                <span class="card-icon">📦</span>
-                <h3>Project Blueprint</h3>
-                <p>Detailed schematic of the physical Urban Grid prototype and infrastructure nodes.</p>
-            </a>
-            <a href="status.html" class="card">
-                <span class="card-icon">📊</span>
-                <h3>Node Analytics</h3>
-                <p>Live telemetry from ESP32 sensor grid: AQI, Temperature, and CO₂.</p>
-            </a>
-            <a href="complain.html" class="card">
-                <span class="card-icon">⚠️</span>
-                <h3>Civic Action</h3>
-                <p>Public reporting interface for anomalous thermal readings and pollution hotspots.</p>
-            </a>
-            <a href="about.html" class="card">
-                <span class="card-icon">ℹ️</span>
-                <h3>Documentation</h3>
-                <p>Technical specifications of the Stevenson Screen and Project Architects info.</p>
-            </a>
 
-            <!-- ADMIN CARD: Now a simple link to the new admin page -->
-            <a href="admin.html" class="card" style="opacity: 0.6; border-style: dashed;">
-                <span class="card-icon">🔒</span>
-                <h3>Admin Portal</h3>
-                <p>Restricted access for Municipal Corporation of Faridabad authorities.</p>
-            </a>
-        </div>
+
+        <section class="menu-section">
+
+            <div class="menu-grid">
+
+                <a href="maps.html" class="card">
+
+                    <span class="icon-badge" aria-hidden="true">
+
+                        <svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+
+                    </span>
+
+                    <h3>Better Maps</h3>
+
+                    <p>Health-Gradient navigation scoring Distance, Temperature, and AQI to guide walkers onto cooled corridors.</p>
+
+                </a>
+
+                <a href="model.html" class="card">
+
+                    <span class="icon-badge" aria-hidden="true">
+
+                        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+
+                    </span>
+
+                    <h3>Project Blueprint</h3>
+
+                    <p>Interactive 3D digital twin and layout of Main, School, and Hut Roads with evaporative cooling nodes.</p>
+
+                </a>
+
+                <a href="status.html" class="card">
+
+                    <span class="icon-badge" aria-hidden="true">
+
+                        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+
+                    </span>
+
+                    <h3>Node Analytics</h3>
+
+                    <p>Live Wi-Fi telemetry from the ESP32 weather station: Temperature, Humidity, AQI, and Carbon PPM.</p>
+
+                </a>
+
+                <a href="complain.html" class="card">
+
+                    <span class="icon-badge" aria-hidden="true">
+
+                        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+
+                    </span>
+
+                    <h3>Civic Action</h3>
+
+                    <p>Report broken water misters, garbage burning, or thermal hotspots straight to MCF Engineers.</p>
+
+                </a>
+
+                <a href="about.html" class="card">
+
+                    <span class="icon-badge" aria-hidden="true">
+
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+
+                    </span>
+
+                    <h3>Documentation</h3>
+
+                    <p>Technical whitepaper on Stevenson Screen shielding, dual-board wiring, and the MVN-17 team.</p>
+
+                </a>
+
+                <a href="admin.html" class="card card-admin">
+
+                    <span class="icon-badge" aria-hidden="true">
+
+                        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+
+                    </span>
+
+                    <h3>Admin Portal</h3>
+
+                    <p>Restricted Municipal Corporation of Faridabad console to review and resolve live citizen tickets.</p>
+
+                </a>
+
+            </div>
+
+        </section>
+
     </main>
-</body>
-</html>
+
+&lt;/body&gt;
+
+&lt;/html&gt;
+
