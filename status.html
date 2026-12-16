@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b0f19">
-    <meta name="description" content="Live ESP32 street telemetry for Sector-17, Faridabad: ambient temperature, AQI, humidity, and carbon PPM.">
+    <meta name="description" content="Live ESP32 street telemetry and Firebase sensor database for Sector-17, Faridabad.">
     <meta property="og:title" content="UrbaPulse | Live Node Analytics">
     <meta property="og:description" content="Real-time weather & air quality readings from our Stevenson-shielded ESP32 bus-stand node.">
     <meta property="og:type" content="website">
@@ -77,17 +77,8 @@
             margin: 0;
             line-height: 1.1;
         }
-        .metric-unit {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            margin-left: 8px;
-            font-weight: 500;
-        }
-        .metric-note {
-            font-size: 0.875rem;
-            margin: 14px 0 0;
-            color: var(--text-muted);
-        }
+        .metric-unit { font-size: 1.1rem; color: var(--text-muted); margin-left: 8px; font-weight: 500; }
+        .metric-note { font-size: 0.875rem; margin: 14px 0 0; color: var(--text-muted); }
         .status-tag {
             padding: 4px 12px;
             border-radius: 999px;
@@ -99,8 +90,54 @@
         .tag-danger { color: var(--danger); background: var(--danger-soft); }
         .tag-safe { color: var(--success); background: var(--success-soft); }
 
+        .history-panel {
+            margin-top: 28px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-card);
+        }
+        .history-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .history-head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+        .chart-wrap {
+            width: 100%;
+            height: 180px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        .history-table th {
+            text-align: left;
+            padding: 10px 12px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-table tr:last-child td { border-bottom: none; }
+
         .sensor-info {
-            margin-top: 32px;
+            margin-top: 28px;
             margin-bottom: 64px;
             padding: 24px 28px;
             background: var(--surface);
@@ -130,7 +167,7 @@
         <div class="status-header">
             <div>
                 <h1>Node Analytics</h1>
-                <p>Live microclimate telemetry from Sector-17, Faridabad.</p>
+                <p>Live microclimate telemetry from Sector-17, Faridabad — synced to Firebase Cloud.</p>
             </div>
             <p class="mono" style="font-size: 0.875rem; color: var(--text-muted); margin: 0;">Last Sync: <span id="time">Just now</span></p>
         </div>
@@ -171,6 +208,32 @@
             </div>
         </div>
 
+        <section class="history-panel">
+            <div class="history-head">
+                <h2>Sensor Database & Trend Log</h2>
+                <span class="mono" style="font-size: 0.8125rem; color: var(--accent);">Cloud Path: /telemetry/history</span>
+            </div>
+            <div class="chart-wrap">
+                <svg id="trend-chart" viewBox="0 0 600 150" preserveAspectRatio="none" style="width: 100%; height: 100%;">
+                    <text x="300" y="80" text-anchor="middle" fill="#8b9bb4" font-size="13">Loading telemetry history...</text>
+                </svg>
+            </div>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Temp (°C)</th>
+                        <th>Humidity (%)</th>
+                        <th>AQI</th>
+                        <th>CO₂ (PPM)</th>
+                    </tr>
+                </thead>
+                <tbody id="history-rows" class="mono">
+                    <tr><td colspan="5" style="color: var(--text-muted);">Waiting for synced database entries...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
         <div class="sensor-info">
             <h2>Shielding Logic: Stevenson Screen</h2>
             <p>
@@ -179,9 +242,62 @@
         </div>
     </main>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, push, set, query, limitToLast, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+            authDomain: "urbapulse-dbms.firebaseapp.com",
+            databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "urbapulse-dbms",
+            storageBucket: "urbapulse-dbms.firebasestorage.app",
+            messagingSenderId: "1007127344295",
+            appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const historyRef = ref(db, 'telemetry/history');
+        const latestRef = ref(db, 'telemetry/latest');
+
         const BLYNK_TOKEN = "CKoY_lFmYduxAk27b24SPN-6FG5K-Peq";
         const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2`;
+
+        let lastLoggedAt = 0;
+
+        function applyTelemetryUI(temp, hum, aqi, timeText) {
+            if (!isNaN(temp)) {
+                document.getElementById("temp-val").innerText = temp.toFixed(1);
+                const tempTag = document.getElementById("temp-tag");
+                const tempNote = document.getElementById("temp-note");
+                if (temp >= 38) {
+                    tempTag.innerText = "Critical";
+                    tempTag.className = "status-tag tag-danger";
+                    tempNote.innerText = "Peak Heat Alert — Triggering Misting Sprinklers";
+                } else {
+                    tempTag.innerText = "Safe";
+                    tempTag.className = "status-tag tag-safe";
+                    tempNote.innerText = "Ambient Thermal State: Normal";
+                }
+            }
+            if (!isNaN(hum)) {
+                document.getElementById("hum-val").innerText = Math.round(hum);
+            }
+            if (!isNaN(aqi)) {
+                document.getElementById("aqi-val").innerText = aqi;
+                document.getElementById("ppm-val").innerText = Math.round(350 + (aqi * 1.4));
+                const aqiTag = document.getElementById("aqi-tag");
+                if (aqi > 150) {
+                    aqiTag.innerText = "Poor";
+                    aqiTag.className = "status-tag tag-danger";
+                } else {
+                    aqiTag.innerText = "Good";
+                    aqiTag.className = "status-tag tag-safe";
+                }
+            }
+            if (timeText) document.getElementById("time").innerText = timeText;
+        }
 
         async function fetchLiveTelemetry() {
             try {
@@ -192,46 +308,88 @@
                 const temp = parseFloat(data.v0);
                 const hum  = parseFloat(data.v1);
                 const aqi  = parseInt(data.v2, 10);
+                const ppm  = !isNaN(aqi) ? Math.round(350 + (aqi * 1.4)) : 410;
+                const nowStr = new Date().toLocaleTimeString();
 
-                if (!isNaN(temp)) {
-                    document.getElementById("temp-val").innerText = temp.toFixed(1);
-                    const tempTag  = document.getElementById("temp-tag");
-                    const tempNote = document.getElementById("temp-note");
-                    if (temp >= 38) {
-                        tempTag.innerText = "Critical";
-                        tempTag.className = "status-tag tag-danger";
-                        tempNote.innerText = "Peak Heat Alert — Triggering Misting Sprinklers";
-                    } else {
-                        tempTag.innerText = "Safe";
-                        tempTag.className = "status-tag tag-safe";
-                        tempNote.innerText = "Ambient Thermal State: Normal";
-                    }
+                applyTelemetryUI(temp, hum, aqi, nowStr);
+
+                const nowMs = Date.now();
+                if (!isNaN(temp) && !isNaN(aqi) && (nowMs - lastLoggedAt >= 15000)) {
+                    lastLoggedAt = nowMs;
+                    const entry = {
+                        temp: Number(temp.toFixed(1)),
+                        hum: !isNaN(hum) ? Math.round(hum) : 45,
+                        aqi: aqi,
+                        ppm: ppm,
+                        time: nowStr,
+                        ts: nowMs
+                    };
+                    set(latestRef, entry);
+                    push(historyRef, entry);
                 }
-
-                if (!isNaN(hum)) {
-                    document.getElementById("hum-val").innerText = Math.round(hum);
-                }
-
-                if (!isNaN(aqi)) {
-                    document.getElementById("aqi-val").innerText = aqi;
-                    const ppm = Math.round(350 + (aqi * 1.4));
-                    document.getElementById("ppm-val").innerText = ppm;
-
-                    const aqiTag = document.getElementById("aqi-tag");
-                    if (aqi > 150) {
-                        aqiTag.innerText = "Poor";
-                        aqiTag.className = "status-tag tag-danger";
-                    } else {
-                        aqiTag.innerText = "Good";
-                        aqiTag.className = "status-tag tag-safe";
-                    }
-                }
-
-                document.getElementById("time").innerText = new Date().toLocaleTimeString();
             } catch (err) {
                 console.log("Waiting for Blynk Cloud stream...", err);
             }
         }
+
+        // Fallback/remote sync from Firebase latest if Blynk isn't reachable
+        onValue(latestRef, (snap) => {
+            const val = snap.val();
+            if (val && lastLoggedAt === 0) {
+                applyTelemetryUI(val.temp, val.hum, val.aqi, val.time || "Synced");
+            }
+        });
+
+        // Render last 12 readings in chart & table
+        onValue(query(historyRef, limitToLast(12)), (snapshot) => {
+            const data = snapshot.val();
+            const tbody = document.getElementById("history-rows");
+            const svg = document.getElementById("trend-chart");
+
+            if (!data) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">No logged sensor history yet.</td></tr>';
+                return;
+            }
+
+            const entries = Object.values(data);
+            const recent = [...entries].reverse().slice(0, 8);
+            tbody.innerHTML = recent.map(e => `
+                <tr>
+                    <td>${e.time || new Date(e.ts).toLocaleTimeString()}</td>
+                    <td style="color: ${e.temp >= 38 ? 'var(--danger)' : 'var(--accent)'}; font-weight: 700;">${e.temp}°C</td>
+                    <td>${e.hum}%</td>
+                    <td style="color: ${e.aqi > 150 ? 'var(--danger)' : 'var(--success)'}; font-weight: 700;">${e.aqi}</td>
+                    <td>${e.ppm}</td>
+                </tr>
+            `).join('');
+
+            if (entries.length >= 2) {
+                const w = 600, h = 150, pad = 16;
+                const temps = entries.map(e => e.temp);
+                const aqis = entries.map(e => e.aqi);
+                const minT = Math.min(...temps, 20), maxT = Math.max(...temps, 45);
+                const minA = Math.min(...aqis, 50), maxA = Math.max(...aqis, 220);
+
+                const ptsT = entries.map((e, i) => {
+                    const x = pad + (i / (entries.length - 1)) * (w - pad * 2);
+                    const y = h - pad - ((e.temp - minT) / (maxT - minT || 1)) * (h - pad * 2);
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                }).join(' ');
+
+                const ptsA = entries.map((e, i) => {
+                    const x = pad + (i / (entries.length - 1)) * (w - pad * 2);
+                    const y = h - pad - ((e.aqi - minA) / (maxA - minA || 1)) * (h - pad * 2);
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                }).join(' ');
+
+                svg.innerHTML = `
+                    <polyline fill="none" stroke="hsl(191, 100%, 50%)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${ptsT}" />
+                    <polyline fill="none" stroke="hsl(152, 72%, 48%)" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round" points="${ptsA}" />
+                    <text x="16" y="18" fill="hsl(191, 100%, 50%)" font-size="11" font-weight="700">Temp (°C)</text>
+                    <text x="95" y="18" fill="hsl(152, 72%, 48%)" font-size="11" font-weight="700">AQI</text>
+                `;
+            }
+        });
 
         setInterval(fetchLiveTelemetry, 2000);
         fetchLiveTelemetry();
