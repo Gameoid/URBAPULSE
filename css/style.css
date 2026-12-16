@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
 :root {
-    /* Single-hue navy-cyan design system (hue ~215deg -> 191deg) */
+    /* Single-hue navy-cyan design system */
     --bg-deep: hsl(220, 42%, 6%);
     --bg: hsl(220, 40%, 7%);
     --surface: hsl(218, 34%, 11%);
     --surface-elevated: hsl(216, 32%, 14%);
-    --surface-glass: hsla(218, 36%, 10%, 0.88);
+    --surface-glass: hsla(218, 36%, 10%, 0.90);
 
     --accent: hsl(191, 100%, 50%);
     --accent-soft: hsla(191, 100%, 50%, 0.12);
@@ -28,7 +28,6 @@
     --shadow-accent: 0 10px 28px hsla(191, 100%, 40%, 0.18);
     --shadow-danger: 0 10px 24px hsla(10, 90%, 45%, 0.18);
 
-    /* Smooth 60fps GPU transitions */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out), background-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
 
@@ -56,33 +55,42 @@ html, body {
     line-height: 1.55;
 }
 
-/* Eased single-hue ambient gradient (no static/grain, >= 24fps GPU safe) */
+/* Pure CSS/SVG smart-city blueprint grid + eased single-hue radial glow */
 body {
     min-height: 100svh;
+    position: relative;
     background-image:
         radial-gradient(
-            ellipse 80% 45% at 50% -5%,
-            hsla(191, 100%, 50%, 0.14) 0%,
-            hsla(191, 100%, 50%, 0.06) 35%,
-            hsla(191, 100%, 50%, 0.015) 68%,
+            ellipse 85% 50% at 50% -5%,
+            hsla(191, 100%, 50%, 0.16) 0%,
+            hsla(191, 100%, 50%, 0.06) 38%,
+            hsla(191, 100%, 50%, 0.015) 70%,
             transparent 100%
         ),
+        radial-gradient(
+            ellipse 55% 40% at 88% 85%,
+            hsla(191, 100%, 50%, 0.08) 0%,
+            hsla(191, 100%, 50%, 0.02) 50%,
+            transparent 100%
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M64 0H0v64' fill='none' stroke='rgba(0,210,255,0.065)' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='1.5' fill='rgba(0,210,255,0.18)'/%3E%3C/svg%3E"),
         linear-gradient(
             180deg,
             hsl(220, 42%, 6%) 0%,
-            hsl(219, 40%, 7.5%) 45%,
-            hsl(220, 42%, 6.5%) 100%
+            hsl(219, 40%, 7.5%) 50%,
+            hsl(220, 42%, 6%) 100%
         );
+    background-size: 100% 100%, 100% 100%, 64px 64px, 100% 100%;
 }
 
-/* Always keep a crisp, high-contrast focus ring */
+/* Keep crisp focus ring */
 :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 6px;
 }
 
-/* Slashed zeros & tabular numbers for telemetry, pins, and code */
+/* Slashed zeros & tabular numbers */
 .mono, code, .metric-value, .route-time, .pin-box {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums slashed-zero;
@@ -157,8 +165,8 @@ nav {
     white-space: nowrap;
 }
 
-/* Buttons always stay on one line */
-button, .btn, .btn-primary, .submit-btn, .nav-btn, .resolve-btn {
+/* Buttons always on one line */
+button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn, .tab-btn {
     white-space: nowrap;
     font-family: inherit;
 }
@@ -200,7 +208,6 @@ button, .btn, .btn-primary, .submit-btn, .nav-btn, .resolve-btn {
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
-    white-space: nowrap;
     cursor: pointer;
     transition: var(--transition);
 }
@@ -302,6 +309,61 @@ button, .btn, .btn-primary, .submit-btn, .nav-btn, .resolve-btn {
     background: var(--success-soft);
     border-color: hsla(152, 72%, 48%, 0.4);
     color: hsl(152, 80%, 66%);
+}
+
+/* Segmented Tabs */
+.tab-bar {
+    display: inline-flex;
+    gap: 6px;
+    padding: 5px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.tab-btn.active {
+    background: var(--accent);
+    color: hsl(220, 45%, 8%);
+    box-shadow: var(--shadow-accent);
+}
+
+/* Modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: hsla(220, 50%, 4%, 0.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 500;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-card), var(--shadow-accent);
 }
 
 /* Form Elements */
