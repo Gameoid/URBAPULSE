@@ -3,95 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="Municipal Corporation of Faridabad Admin Vault for reviewing and resolving URBAPULSE citizen reports.">
+    <meta property="og:title" content="UrbaPulse | Admin Vault">
+    <meta property="og:description" content="Restricted municipal operations console for live thermal and air-quality tickets.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="media/photos/og-banner.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="media/photos/og-banner.png">
     <title>UrbaPulse | Admin Vault</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        /* PIN Screen Styling */
         #pin-screen {
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             align-items: center;
-            min-height: 60vh;
+            min-height: calc(100svh - var(--nav-h));
+            padding: 32px 0;
+            text-align: center;
+        }
+        #pin-screen h1 {
+            color: var(--accent);
+            margin: 0 0 8px;
+            letter-spacing: 0.08em;
+            font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+            font-weight: 800;
+        }
+        .pin-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
         }
         .pin-box {
-            width: 60px; height: 70px; 
-            font-size: 35px; text-align: center; 
-            background: rgba(255, 255, 255, 0.05); 
-            border: 2px solid #333; 
-            color: white; 
-            border-radius: 8px;
-            outline: none;
-            transition: 0.3s;
-            margin: 0 5px;
+            width: 60px;
+            height: 70px;
+            font-size: 2rem;
+            text-align: center;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            padding: 0;
+            box-shadow: var(--shadow-card);
         }
         .pin-box:focus {
-            border-color: #00e6e6;
-            box-shadow: 0 0 15px rgba(0, 230, 230, 0.3);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-accent);
         }
-        
-        /* Dashboard Styling */
+
         #admin-dashboard-view {
-            display: none; /* Hidden until PIN is entered */
-            padding: 40px 0; 
-            color: white;
+            display: none;
+            padding: 40px 0 64px;
         }
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 28px;
+        }
+        .dash-header h1 { font-size: 2rem; margin: 0; font-weight: 800; }
+        .lock-btn {
+            background: var(--danger);
+            border: none;
+            color: var(--text-main);
+            padding: 12px 22px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9375rem;
+            box-shadow: var(--shadow-danger);
+            transition: var(--transition);
+        }
+        .lock-btn:hover { transform: translateY(-2px); }
+
         .admin-report-card {
-            background: rgba(20, 20, 30, 0.7); 
-            border: 1px solid rgba(255,255,255,0.1);
-            border-left: 4px solid #ff4d4d; 
-            padding: 25px; 
-            border-radius: 12px; 
-            backdrop-filter: blur(10px);
-            margin-bottom: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--danger);
+            padding: 24px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card);
+            margin-bottom: 18px;
         }
+        .admin-report-card h3 {
+            margin: 0 0 8px;
+            color: var(--danger);
+            font-size: 1.2rem;
+        }
+        .admin-report-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            margin-top: 18px;
+        }
+        .resolve-btn {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+        .resolve-btn:hover { background: var(--accent); color: hsl(220, 45%, 8%); }
     </style>
 </head>
 <body>
     <nav>
-        <a href="index.html" class="logo" style="text-decoration: none;">URBAPULSE</a>
-        <div style="color: var(--text-muted, gray); font-size: 0.8rem; font-weight: 600; letter-spacing: 1px;">SEC-17 FARIDABAD HUB</div>
+        <a href="index.html" class="logo">URBAPULSE</a>
+        <div class="nav-meta">SEC-17 FARIDABAD HUB</div>
     </nav>
 
     <main class="container">
-        
-        <!-- 1. THE PIN SCREEN -->
-        <div id="pin-screen">
-            <h2 style="color: #00e6e6; margin-bottom: 10px; letter-spacing: 2px; font-size: 2.5rem;">RESTRICTED ACCESS</h2>
-            <p style="color: gray; margin-bottom: 40px;">Enter 4-Digit Municipal PIN</p>
-            
-            <div style="display: flex;">
-                <input type="password" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 1)" id="pin1" autofocus>
-                <input type="password" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 2)" id="pin2">
-                <input type="password" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 3)" id="pin3">
-                <input type="password" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 4)" id="pin4">
+        <div id="pin-screen" class="group-fade">
+            <h1>RESTRICTED ACCESS</h1>
+            <p style="color: var(--text-muted); margin: 0;">Enter 4-Digit Municipal Corporation PIN</p>
+
+            <div class="pin-row">
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 1)" id="pin1" aria-label="PIN digit 1" autofocus>
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 2)" id="pin2" aria-label="PIN digit 2">
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 3)" id="pin3" aria-label="PIN digit 3">
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 4)" id="pin4" aria-label="PIN digit 4">
             </div>
-            
-            <p id="pin-error" style="color: #ff4d4d; margin-top: 20px; opacity: 0; transition: opacity 0.3s; font-weight: bold;">❌ INVALID PIN</p>
-            <a href="index.html" style="margin-top: 30px; color: gray; text-decoration: underline; font-size: 0.9rem;">Return to Main Site</a>
+
+            <p id="pin-error" style="color: var(--danger); margin-top: 20px; opacity: 0; transition: opacity 0.25s; font-weight: 700;">Invalid PIN — Access Denied</p>
+            <a href="index.html" class="btn-secondary" style="margin-top: 20px;">Return to Main Site</a>
         </div>
 
-        <!-- 2. THE ADMIN DASHBOARD -->
-        <div id="admin-dashboard-view">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 30px;">
-                <h1 style="font-size: 3rem; margin: 0;">System Logs <span style="color: #00e6e6;">●</span></h1>
-                <div>
-                    <!-- Kicks them back to index.html when they lock the system -->
-                    <button onclick="window.location.href='index.html'" style="background: #ff4d4d; border: none; color: white; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem;">🔒 Lock System</button>
-                </div>
+        <div id="admin-dashboard-view" class="group-fade">
+            <div class="dash-header">
+                <h1>System Logs <span style="color: var(--accent);">•</span></h1>
+                <button type="button" class="lock-btn" onclick="window.location.href='index.html'">Lock System</button>
             </div>
-            
             <div id="adminReportGrid"></div>
         </div>
-
     </main>
 
-    <!-- 3. THE FIREBASE & UI LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
-        // Your exact Firebase keys
         const firebaseConfig = {
             apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
             authDomain: "urbapulse-dbms.firebaseapp.com",
@@ -106,7 +166,6 @@
         const db = getDatabase(app);
         const reportsRef = ref(db, 'reports');
 
-        // --- PIN LOGIC ---
         window.moveToNext = function(currentInput, event, index) {
             if (event.key === 'Backspace' && index > 1) {
                 document.getElementById('pin' + (index - 1)).focus();
@@ -121,9 +180,9 @@
         }
 
         function verifyPin() {
-            const enteredPin = document.getElementById('pin1').value + 
-                               document.getElementById('pin2').value + 
-                               document.getElementById('pin3').value + 
+            const enteredPin = document.getElementById('pin1').value +
+                               document.getElementById('pin2').value +
+                               document.getElementById('pin3').value +
                                document.getElementById('pin4').value;
 
             if (enteredPin === "1983") {
@@ -131,21 +190,20 @@
                 document.getElementById('admin-dashboard-view').style.display = 'block';
             } else {
                 document.getElementById('pin-error').style.opacity = '1';
-                for(let i=1; i<=4; i++) { document.getElementById('pin' + i).value = ''; }
+                for (let i = 1; i <= 4; i++) { document.getElementById('pin' + i).value = ''; }
                 document.getElementById('pin1').focus();
             }
         }
 
-        // --- FIREBASE LIVE FETCHING LOGIC ---
         onValue(reportsRef, (snapshot) => {
             const reportGrid = document.getElementById('adminReportGrid');
             const data = snapshot.val();
 
             if (!data) {
                 reportGrid.innerHTML = `
-                    <div style="text-align: center; padding: 60px; background: rgba(0,255,0,0.05); border: 1px dashed rgba(0,255,0,0.3); border-radius: 12px;">
-                        <h3 style="color: #00e676; margin: 0; font-size: 1.5rem;">✅ City Operations Normal</h3>
-                        <p style="color: gray; margin-top: 10px;">No anomalous reports active in the network.</p>
+                    <div style="text-align: center; padding: 48px 24px; background: var(--success-soft); border: 1px dashed hsla(152, 72%, 48%, 0.45); border-radius: 12px;">
+                        <h3 style="color: var(--success); margin: 0; font-size: 1.35rem;">City Operations Normal</h3>
+                        <p style="color: var(--text-muted); margin: 8px 0 0;">No active thermal or air-quality reports in the queue.</p>
                     </div>`;
                 return;
             }
@@ -155,11 +213,11 @@
                 let report = data[id];
                 html += `
                     <div class="admin-report-card">
-                        <h3 style="margin: 0 0 10px 0; color: #ff4d4d; font-size: 1.5rem;">⚠️ ${report.title}</h3>
-                        <p style="color: #ccc; margin: 0 0 20px 0; font-size: 1.1rem; line-height: 1.5;">${report.desc}</p>
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
-                            <span style="font-size: 0.9rem; color: #888;">Logged: ${report.date}</span>
-                            <button onclick="resolveReport('${id}')" style="background: transparent; border: 1px solid #00e6e6; color: #00e6e6; font-weight: bold; padding: 8px 15px; border-radius: 6px; cursor: pointer; transition: 0.3s;">Resolve Ticket ✓</button>
+                        <h3>${report.title}</h3>
+                        <p style="color: var(--text-main); margin: 0; font-size: 1rem;">${report.desc}</p>
+                        <div class="admin-report-footer">
+                            <span class="mono" style="font-size: 0.85rem; color: var(--text-muted);">Logged: ${report.date}</span>
+                            <button type="button" class="resolve-btn" onclick="resolveReport('${id}')">Resolve Ticket</button>
                         </div>
                     </div>
                 `;
@@ -167,7 +225,6 @@
             reportGrid.innerHTML = html;
         });
 
-        // --- DELETE REPORT LOGIC ---
         window.resolveReport = function(idToRemove) {
             const exactReportRef = ref(db, 'reports/' + idToRemove);
             remove(exactReportRef)
