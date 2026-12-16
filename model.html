@@ -3,133 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="Interactive 3D Tinkercad digital twin and street layout of the URBAPULSE Sector-17 Faridabad prototype.">
+    <meta property="og:title" content="UrbaPulse | Project Blueprint">
+    <meta property="og:description" content="Explore the 3-road physical grid, dual-controller IoT hardware, and evaporative cooling nodes.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="media/photos/og-banner.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="media/photos/og-banner.png">
     <title>UrbaPulse | Project Blueprint</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
         .model-layout {
             display: grid;
             grid-template-columns: 380px 1fr;
-            gap: 50px;
+            gap: 44px;
             margin-top: 40px;
+            padding-bottom: 64px;
             align-items: start;
         }
-
-        /* Sidebar Styling */
-        .anatomy-list {
-            padding-right: 20px;
-        }
-
+        .anatomy-list h1 { margin: 0 0 8px; font-size: 2rem; font-weight: 800; }
+        .anatomy-intro { color: var(--text-muted); margin: 0 0 28px; font-size: 0.9375rem; }
         .anatomy-item {
-            margin-bottom: 32px;
+            margin-bottom: 20px;
             padding: 20px;
             background: var(--surface);
-            border-radius: 12px;
-            border-left: 4px solid var(--border);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            box-shadow: var(--shadow-card);
             transition: var(--transition);
         }
-
-        .anatomy-item:hover {
-            border-left-color: var(--accent);
-            background: rgba(0, 210, 255, 0.05);
-        }
-
-        .anatomy-item h4 {
-            margin: 0 0 10px;
+        .anatomy-item:hover { background: var(--surface-elevated); transform: translateY(-2px); }
+        .anatomy-item h2 {
+            margin: 0 0 8px;
             color: var(--accent);
-            font-size: 0.85rem;
+            font-size: 0.875rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.06em;
         }
+        .anatomy-item p { margin: 0; font-size: 0.9375rem; color: var(--text-muted); }
 
-        .anatomy-item p {
-            margin: 0;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        /* Image/3D Model Display Styling */
         .blueprint-container {
             background: var(--surface);
             padding: 20px;
-            border-radius: 20px;
+            border-radius: var(--radius-lg);
             border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
             position: sticky;
-            top: 40px;
+            top: calc(var(--nav-h) + 24px);
         }
-
-        /* Added a class specifically for the iframe to keep it neat */
         .blueprint-model {
             width: 100%;
-            height: 500px;
-            border-radius: 12px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            height: 520px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
             display: block;
         }
-
         .caption {
             display: block;
-            margin-top: 20px;
+            margin-top: 16px;
             color: var(--text-muted);
-            font-size: 0.8rem;
+            font-size: 0.875rem;
             text-align: center;
-            font-style: italic;
+        }
+        @media (max-width: 960px) {
+            .model-layout { grid-template-columns: 1fr; }
+            .blueprint-container { position: static; }
         }
     </style>
 </head>
 <body>
-
     <nav>
-        <a href="index.html" class="logo" style="text-decoration: none;">URBAPULSE</a>
-        <div style="color: var(--text-muted); font-size: 0.8rem;">PHYSICAL PROTOTYPE BLUEPRINT</div>
+        <a href="index.html" class="logo">URBAPULSE</a>
+        <div class="nav-meta">PHYSICAL PROTOTYPE BLUEPRINT</div>
     </nav>
 
     <main class="container">
-        <div class="model-layout">
-            
-            <!-- SIDEBAR: Infrastructure Details -->
+        <div class="model-layout group-fade">
             <aside class="anatomy-list">
-                <h2 style="margin-top: 0; margin-bottom: 10px;">The Layout</h2>
-                <p style="color: var(--text-muted); margin-bottom: 40px; font-size: 0.95rem;">
-                    Our physical model is mapped into three distinct functional sectors:
-                </p>
+                <h1>The Street Grid</h1>
+                <p class="anatomy-intro">Our Sector-17 Faridabad prototype combines passive high-albedo surfaces with dual-controller IoT hardware:</p>
 
-                <div class="anatomy-item">
-                    <h4>Zone A: The Heat Zone</h4>
-                    <p>Traditional high-density asphalt areas. This zone features our <b>Red LED</b> navigation triggers and monitoring sensors.</p>
+                <div class="anatomy-item" style="border-left-color: var(--danger);">
+                    <h2>Zone A: Main 2-Lane Road</h2>
+                    <p>Unshaded asphalt corridor with Blue/Red PWM indicator LEDs that switch to <strong>Red</strong> during midday heatwaves alongside an audible warning buzzer.</p>
+                </div>
+
+                <div class="anatomy-item" style="border-left-color: var(--success);">
+                    <h2>Zone B: School & Hut Roads</h2>
+                    <p>Shaded high-albedo inner corridors with white reflective road borders. When Main Road overheats, Hut Road switches to <strong>Blue</strong> and Screen-1 displays <code class="mono">TAKE: HUT ROAD</code>.</p>
                 </div>
 
                 <div class="anatomy-item">
-                    <h4>Zone B: The Blue Zone</h4>
-                    <p>The resilience sector featuring <b>Cool Pavement</b>, subsurface hydronic loops, and strategic tree placement.</p>
+                    <h2>Dual-Controller Bus Node</h2>
+                    <p>A 6V solar canopy powers our <strong>ESP32</strong> (DHT11 + MQ-6/MQ-135, Stevenson-shielded) and <strong>Arduino Nano</strong> (road LEDs, LCD #1, buzzer, and <strong>5V Relay Evaporative Cooling Misters</strong>).</p>
                 </div>
 
                 <div class="anatomy-item">
-                    <h4>Infrastructure Nodes</h4>
-                    <p>Includes <b>Solar-Powered Bus Stands</b> which act as our main IoT hubs, housing the ESP32 and Ultrasonic Misters.</p>
-                </div>
-
-                <div class="anatomy-item">
-                    <h4>Civic Pathways</h4>
-                    <p>Designed with <b>High Albedo</b> materials to reflect solar radiation, creating a cooler micro-climate for pedestrians.</p>
+                    <h2>Water-Smart Evaporative Cooling</h2>
+                    <p>Submersible DC misters trigger only during peak heat (11:00 AM scene), absorbing latent heat without wasting municipal water.</p>
                 </div>
             </aside>
 
-            <!-- 3D MODEL SECTION: Replaced the static image -->
             <section class="blueprint-container">
-                <iframe 
+                <iframe
                     class="blueprint-model"
-                    src="https://www.tinkercad.com/embed/0DnmBx4vApu?editbtn=1&simlab=1" 
-                    frameborder="0" 
-                    marginwidth="0" 
-                    marginheight="0" 
+                    src="https://www.tinkercad.com/embed/idUXc6KzkdP?editbtn=1"
+                    frameborder="0"
+                    marginwidth="0"
+                    marginheight="0"
                     scrolling="no">
                 </iframe>
-                <span class="caption">Interactive 3D Digital Twin: Urban Grid & Sensor Distribution</span>
+                <span class="caption">Interactive 3D Digital Twin: Sector-17 Urban Grid & Sensor Node (Tinkercad)</span>
             </section>
-
         </div>
     </main>
-
 </body>
 </html>
