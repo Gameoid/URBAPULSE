@@ -2,45 +2,55 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="URBAPULSE technical documentation: Dual-controller hardware, Stevenson Screen shielding, and MVN-17 team.">
+    <meta property="og:title" content="UrbaPulse | Mobile Documentation">
+    <meta property="og:image" content="media/photos/og-banner.png">
     <title>UrbaPulse | Documentation</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        nav { padding: 14px 16px; }
-        .m-wrap { padding: 18px 14px 32px; display: flex; flex-direction: column; gap: 12px; }
-        .m-wrap h2 { margin: 0 0 4px; font-size: 1.35rem; }
-        .doc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-        .doc-card h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--accent); }
-        .doc-card p { margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+        nav { height: 60px; padding: 0 16px; }
+        .m-wrap { padding: 20px 16px 36px; display: flex; flex-direction: column; gap: 14px; }
+        .m-wrap h1 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 800; }
+        .doc-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            box-shadow: var(--shadow-card);
+        }
+        .doc-card h2 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+        .doc-card p { margin: 0; font-size: 0.875rem; color: var(--text-muted); line-height: 1.55; }
     </style>
 </head>
 <body>
     <nav>
-        <a href="mobile-index.html" class="logo" style="text-decoration: none;">← URBAPULSE</a>
-        <span style="font-size: 0.7rem; color: var(--text-muted);">DOCUMENTATION</span>
+        <a href="mobile-index.html" class="logo">← URBAPULSE</a>
+        <span class="nav-meta" style="font-size: 0.75rem;">DOCUMENTATION</span>
     </nav>
 
-    <main class="m-wrap">
-        <h2>Technical Documentation</h2>
+    <main class="m-wrap group-fade">
+        <h1>Technical Documentation</h1>
 
         <div class="doc-card">
-            <h3>Dual-Controller Hardware</h3>
-            <p>An Arduino Nano drives the 3-Road Smart LEDs (Main, School &amp; Hut Roads), warning buzzer, and public routing LCD #1, while an ESP32 handles live DHT11 &amp; MQ-6/135 telemetry, LCD #2, and Wi-Fi streaming.</p>
+            <h2>Dual-Controller Hardware</h2>
+            <p>An Arduino Nano drives the 3-Road Smart LEDs (Main, School & Hut Roads), warning buzzer, 5V relay water misters, and Screen-1 (<code class="mono">TAKE: HUT ROAD</code>), while an ESP32 handles live DHT11 & MQ-6/135 telemetry, Screen-2, and Wi-Fi streaming.</p>
         </div>
 
         <div class="doc-card">
-            <h3>High-Albedo &amp; Stevenson Shielding</h3>
+            <h2>High-Albedo & Stevenson Shielding</h2>
             <p>Reflective white road borders and solar-capped buildings bounce away solar heat while powering the node off-grid. Sensors sit 1 inch under the solar canopy for ±0.5°C shade accuracy.</p>
         </div>
 
         <div class="doc-card">
-            <h3>Better Maps Health Routing</h3>
-            <p>Calculates path weights using Distance + Temperature + AQI—guiding pedestrians away from 44°C corridors onto cooled green lanes, cutting heat exposure by 6°C and pollution by over 40%.</p>
+            <h2>Better Maps Health Routing</h2>
+            <p>Scores paths using <code class="mono">Distance + Temp + AQI</code>—guiding pedestrians away from 44°C corridors onto cooled green lanes, cutting heat exposure by 6°C and pollution by 43.6%.</p>
         </div>
 
         <div class="doc-card">
-            <h3>Project Architects</h3>
-            <p>Aditya Prakash &amp; Vaibhav — Modern Vidya Niketan Sr. Sec. School (MVN Sector-17, Faridabad).</p>
+            <h2>Project Architects</h2>
+            <p><strong style="color: var(--text-main);">Aditya Prakash & Vaibhav</strong> — Modern Vidya Niketan Sr. Sec. School (MVN-17, Sector-17, Faridabad).</p>
         </div>
     </main>
 </body>
