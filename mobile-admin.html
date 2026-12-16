@@ -9,6 +9,9 @@
     <meta property="og:image" content="media/photos/og-banner.png">
     <title>UrbaPulse | Mobile Admin</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <style>
         nav { height: 60px; padding: 0 16px; }
         .lock-btn {
@@ -28,14 +31,67 @@
             box-shadow: var(--shadow-card);
         }
         #mobile-dashboard { display: none; padding: 16px; }
+
+        .m-toolbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .m-toolbar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .m-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .m-check-label input, .m-ticket-check {
+            width: 18px; height: 18px; accent-color: var(--accent); margin: 0;
+        }
+        .m-export-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-sm {
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-elevated);
+            color: var(--text-main);
+        }
+        .btn-sm-danger {
+            border-color: hsla(10, 92%, 60%, 0.45);
+            background: var(--danger-soft);
+            color: hsl(10, 95%, 74%);
+        }
+
         .report-card {
             background: var(--surface); border: 1px solid var(--border);
             border-left: 4px solid var(--danger); border-radius: var(--radius-md);
             padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-card);
         }
         .report-card.resolved { border-left-color: var(--success); }
+        .m-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+        .m-title-wrap { display: flex; align-items: center; gap: 10px; }
         .report-card h3 { margin: 0 0 8px; color: var(--danger); font-size: 1.1rem; }
-        .report-card.resolved h3 { color: var(--success); }
+        .report-card.resolved h3 { margin: 0; color: var(--success); }
+        .cross-btn {
+            background: var(--danger-soft); border: 1px solid hsla(10, 92%, 60%, 0.4);
+            color: var(--danger); width: 28px; height: 28px; border-radius: 6px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+        }
         .report-card p { color: var(--text-main); font-size: 0.9375rem; margin: 0 0 12px; }
         .ticket-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 12px; border: 1px solid var(--border-strong); display: block; }
         .report-card .date { font-size: 0.8125rem; color: var(--text-muted); display: block; margin-bottom: 14px; }
@@ -74,7 +130,24 @@
             <button type="button" class="tab-btn" id="mTabHistory" style="flex: 1;" onclick="switchMobTab('history')">Resolved</button>
         </div>
         <div id="reportList"></div>
-        <div id="historyList" style="display: none;"></div>
+        <div id="historySection" style="display: none;">
+            <div class="m-toolbar">
+                <div class="m-toolbar-top">
+                    <label class="m-check-label">
+                        <input type="checkbox" id="mSelectAll" onchange="toggleMobSelectAll(this.checked)">
+                        <span>Select All (<span id="mSelCount" class="mono">0</span>)</span>
+                    </label>
+                    <button type="button" class="btn-sm btn-sm-danger" onclick="clearAllMobResolved()">Clear All</button>
+                </div>
+                <div class="m-export-grid">
+                    <button type="button" class="btn-sm" onclick="exportMobPDF(true)">Selected PDF</button>
+                    <button type="button" class="btn-sm" onclick="exportMobPDF(false)">All PDF</button>
+                    <button type="button" class="btn-sm" onclick="exportMobExcel(true)">Selected Excel</button>
+                    <button type="button" class="btn-sm" onclick="exportMobExcel(false)">All Excel</button>
+                </div>
+            </div>
+            <div id="historyList"></div>
+        </div>
     </div>
 
     <div id="mobResolveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Resolve Ticket">
@@ -128,6 +201,8 @@
         const resolvedRef = ref(db, 'resolved_reports');
 
         let cache = {};
+        let resolvedCache = {};
+        let selectedIds = new Set();
         let pendingId = null;
 
         window.moveToNext = function(currentInput, event, index) {
@@ -161,7 +236,7 @@
             document.getElementById('mTabActive').classList.toggle('active', isActive);
             document.getElementById('mTabHistory').classList.toggle('active', !isActive);
             document.getElementById('reportList').style.display = isActive ? 'block' : 'none';
-            document.getElementById('historyList').style.display = isActive ? 'none' : 'block';
+            document.getElementById('historySection').style.display = isActive ? 'none' : 'block';
         }
 
         onValue(reportsRef, (snapshot) => {
@@ -184,16 +259,92 @@
         onValue(resolvedRef, (snapshot) => {
             const historyList = document.getElementById('historyList');
             const data = snapshot.val();
+            resolvedCache = data || {};
+            selectedIds = new Set([...selectedIds].filter(id => id in resolvedCache));
+            updateMobSelectionUI();
+
             if (!data) { historyList.innerHTML = `<p style="color: var(--text-muted);">No resolved tickets yet.</p>`; return; }
-            historyList.innerHTML = Object.values(data).reverse().map(r => `
+            historyList.innerHTML = Object.entries(data).reverse().map(([id, r]) => `
                 <div class="report-card resolved">
-                    <h3>${r.title}</h3>
+                    <div class="m-card-top">
+                        <div class="m-title-wrap">
+                            <input type="checkbox" class="m-ticket-check" data-id="${id}" ${selectedIds.has(id) ? 'checked' : ''} onchange="toggleMobSelect('${id}', this.checked)">
+                            <h3>${r.title}</h3>
+                        </div>
+                        <button type="button" class="cross-btn" onclick="deleteMobResolved('${id}')">✕</button>
+                    </div>
                     <p>${r.desc}</p>
                     <p style="color: var(--accent); font-size: 0.875rem;"><strong>${r.actionTaken}</strong> — ${r.engineer}</p>
                     <p style="color: var(--text-muted); font-size: 0.875rem;">${r.notes}</p>
                     <span class="date mono" style="color: var(--success); margin-bottom: 0;">Resolved: ${r.resolvedAt}</span>
                 </div>`).join('');
         });
+
+        function updateMobSelectionUI() {
+            const total = Object.keys(resolvedCache).length;
+            document.getElementById('mSelCount').innerText = selectedIds.size;
+            document.getElementById('mSelectAll').checked = total > 0 && selectedIds.size === total;
+        }
+
+        window.toggleMobSelect = function(id, checked) {
+            if (checked) selectedIds.add(id); else selectedIds.delete(id);
+            updateMobSelectionUI();
+        }
+
+        window.toggleMobSelectAll = function(checked) {
+            selectedIds.clear();
+            if (checked) Object.keys(resolvedCache).forEach(id => selectedIds.add(id));
+            document.querySelectorAll('.m-ticket-check').forEach(cb => { cb.checked = checked; });
+            updateMobSelectionUI();
+        }
+
+        window.deleteMobResolved = function(id) {
+            remove(ref(db, 'resolved_reports/' + id)).catch(err => alert("Error: " + err));
+        }
+
+        window.clearAllMobResolved = function() {
+            if (!Object.keys(resolvedCache).length) return;
+            if (!confirm("Clear ALL resolved tickets?")) return;
+            remove(resolvedRef).catch(err => alert("Error: " + err));
+        }
+
+        function getMobExportRows(selectedOnly) {
+            const entries = Object.entries(resolvedCache).reverse();
+            const filtered = selectedOnly ? entries.filter(([id]) => selectedIds.has(id)) : entries;
+            if (!filtered.length) {
+                alert(selectedOnly ? "Select at least one ticket first." : "No resolved tickets to export.");
+                return null;
+            }
+            return filtered.map(([, r]) => r);
+        }
+
+        window.exportMobPDF = function(selectedOnly) {
+            const rows = getMobExportRows(selectedOnly);
+            if (!rows || !window.jspdf) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape' });
+            doc.setFontSize(14);
+            doc.text("URBAPULSE — Resolved Civic Tickets (MCF Sector-17)", 14, 16);
+            doc.autoTable({
+                startY: 22,
+                head: [['Title', 'Description', 'Action Taken', 'Engineer', 'Notes', 'Reported', 'Resolved']],
+                body: rows.map(r => [r.title, r.desc, r.actionTaken, r.engineer, r.notes, r.date, r.resolvedAt]),
+                styles: { fontSize: 8 }
+            });
+            doc.save(selectedOnly ? "urbapulse-resolved-selected.pdf" : "urbapulse-resolved-all.pdf");
+        }
+
+        window.exportMobExcel = function(selectedOnly) {
+            const rows = getMobExportRows(selectedOnly);
+            if (!rows || !window.XLSX) return;
+            const ws = XLSX.utils.json_to_sheet(rows.map(r => ({
+                Title: r.title, Description: r.desc, "Action Taken": r.actionTaken,
+                Engineer: r.engineer, Notes: r.notes, "Reported At": r.date, "Resolved At": r.resolvedAt
+            })));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Resolved Tickets");
+            XLSX.writeFile(wb, selectedOnly ? "urbapulse-resolved-selected.xlsx" : "urbapulse-resolved-all.xlsx");
+        }
 
         window.openMobModal = function(id) {
             pendingId = id;
