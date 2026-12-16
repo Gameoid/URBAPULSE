@@ -12,63 +12,40 @@
     <style>
         nav { height: 60px; padding: 0 16px; }
         .lock-btn {
-            background: var(--danger-soft);
-            border: 1px solid hsla(10, 92%, 60%, 0.45);
-            color: var(--danger);
-            padding: 7px 14px;
-            border-radius: var(--radius-sm);
-            font-size: 0.8125rem;
-            font-weight: 700;
-            display: none;
-            cursor: pointer;
+            background: var(--danger-soft); border: 1px solid hsla(10, 92%, 60%, 0.45);
+            color: var(--danger); padding: 7px 14px; border-radius: var(--radius-sm);
+            font-size: 0.8125rem; font-weight: 700; display: none; cursor: pointer;
         }
         #mobile-pin-screen {
-            min-height: calc(100svh - 60px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            text-align: center;
+            min-height: calc(100svh - 60px); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; padding: 20px; text-align: center;
         }
         .pin-container { display: flex; gap: 10px; margin: 26px 0; }
         .pin-box {
-            width: 52px;
-            height: 62px;
-            font-size: 1.85rem;
-            text-align: center;
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            color: var(--text-main);
-            border-radius: var(--radius-sm);
-            padding: 0;
+            width: 52px; height: 62px; font-size: 1.85rem; text-align: center;
+            background: var(--surface); border: 1px solid var(--border-strong);
+            color: var(--text-main); border-radius: var(--radius-sm); padding: 0;
             box-shadow: var(--shadow-card);
         }
         #mobile-dashboard { display: none; padding: 16px; }
         .report-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--danger);
-            border-radius: var(--radius-md);
-            padding: 18px;
-            margin-bottom: 14px;
-            box-shadow: var(--shadow-card);
+            background: var(--surface); border: 1px solid var(--border);
+            border-left: 4px solid var(--danger); border-radius: var(--radius-md);
+            padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-card);
         }
+        .report-card.resolved { border-left-color: var(--success); }
         .report-card h3 { margin: 0 0 8px; color: var(--danger); font-size: 1.1rem; }
+        .report-card.resolved h3 { color: var(--success); }
         .report-card p { color: var(--text-main); font-size: 0.9375rem; margin: 0 0 12px; }
+        .ticket-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 12px; border: 1px solid var(--border-strong); display: block; }
         .report-card .date { font-size: 0.8125rem; color: var(--text-muted); display: block; margin-bottom: 14px; }
         .resolve-btn {
-            background: var(--accent-soft);
-            border: 1px solid var(--accent-border);
-            color: var(--accent);
-            padding: 12px;
-            border-radius: var(--radius-sm);
-            font-weight: 700;
-            font-size: 0.9375rem;
-            width: 100%;
-            cursor: pointer;
-            text-transform: uppercase;
+            background: var(--accent-soft); border: 1px solid var(--accent-border);
+            color: var(--accent); padding: 12px; border-radius: var(--radius-sm);
+            font-weight: 700; font-size: 0.9375rem; width: 100%; cursor: pointer; text-transform: uppercase;
         }
+        .modal-field { margin-bottom: 14px; }
+        .modal-field label { display: block; margin-bottom: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -92,12 +69,48 @@
     </div>
 
     <div id="mobile-dashboard" class="group-fade">
+        <div class="tab-bar" style="width: 100%; margin-bottom: 16px;">
+            <button type="button" class="tab-btn active" id="mTabActive" style="flex: 1;" onclick="switchMobTab('active')">Active</button>
+            <button type="button" class="tab-btn" id="mTabHistory" style="flex: 1;" onclick="switchMobTab('history')">Resolved</button>
+        </div>
         <div id="reportList"></div>
+        <div id="historyList" style="display: none;"></div>
+    </div>
+
+    <div id="mobResolveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Resolve Ticket">
+        <div class="modal-box">
+            <h2 style="margin: 0 0 6px; font-size: 1.2rem; color: var(--accent);">Resolve Ticket</h2>
+            <p id="mobModalTitle" style="margin: 0 0 14px; font-size: 0.875rem; color: var(--text-muted);"></p>
+            <form id="mobResolveForm" onsubmit="confirmMobResolve(event)">
+                <div class="modal-field">
+                    <label for="mResAction">Action Taken</label>
+                    <select id="mResAction" required>
+                        <option value="Mister / Pump Repaired">Mister / Pump Repaired</option>
+                        <option value="Sanitation / Patrol Dispatched">Sanitation / Patrol Dispatched</option>
+                        <option value="Sensor Node Recalibrated">Sensor Node Recalibrated</option>
+                        <option value="Corridor Flagged & Verified">Corridor Flagged & Verified</option>
+                    </select>
+                </div>
+                <div class="modal-field">
+                    <label for="mResEngineer">Engineer Name</label>
+                    <input type="text" id="mResEngineer" placeholder="MCF Officer Name" required>
+                </div>
+                <div class="modal-field">
+                    <label for="mResNotes">Resolution Notes</label>
+                    <textarea id="mResNotes" rows="3" placeholder="What was fixed or verified?" required></textarea>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 14px;">Attached photo is removed upon archiving.</p>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Archive</button>
+                    <button type="button" class="btn-secondary" onclick="closeMobModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getDatabase, ref, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
@@ -112,33 +125,26 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const reportsRef = ref(db, 'reports');
+        const resolvedRef = ref(db, 'resolved_reports');
+
+        let cache = {};
+        let pendingId = null;
 
         window.moveToNext = function(currentInput, event, index) {
-            if (event.key === 'Backspace' && index > 1) {
-                document.getElementById('pin' + (index - 1)).focus();
-                return;
-            }
-            if (currentInput.value.length === 1 && index < 4) {
-                document.getElementById('pin' + (index + 1)).focus();
-            }
-            if (index === 4 && currentInput.value.length === 1) {
-                verifyPin();
-            }
+            if (event.key === 'Backspace' && index > 1) { document.getElementById('pin' + (index - 1)).focus(); return; }
+            if (currentInput.value.length === 1 && index < 4) document.getElementById('pin' + (index + 1)).focus();
+            if (index === 4 && currentInput.value.length === 1) verifyPin();
         }
 
         function verifyPin() {
-            const enteredPin = document.getElementById('pin1').value +
-                               document.getElementById('pin2').value +
-                               document.getElementById('pin3').value +
-                               document.getElementById('pin4').value;
-
+            const enteredPin = ['pin1','pin2','pin3','pin4'].map(id => document.getElementById(id).value).join('');
             if (enteredPin === "1983") {
                 document.getElementById('mobile-pin-screen').style.display = 'none';
                 document.getElementById('mobile-dashboard').style.display = 'block';
                 document.getElementById('lockBtn').style.display = 'block';
             } else {
                 document.getElementById('pin-error').style.opacity = '1';
-                for (let i = 1; i <= 4; i++) { document.getElementById('pin' + i).value = ''; }
+                for (let i = 1; i <= 4; i++) document.getElementById('pin' + i).value = '';
                 document.getElementById('pin1').focus();
             }
         }
@@ -147,41 +153,75 @@
             document.getElementById('mobile-dashboard').style.display = 'none';
             document.getElementById('lockBtn').style.display = 'none';
             document.getElementById('mobile-pin-screen').style.display = 'flex';
-            for (let i = 1; i <= 4; i++) { document.getElementById('pin' + i).value = ''; }
+            for (let i = 1; i <= 4; i++) document.getElementById('pin' + i).value = '';
+        }
+
+        window.switchMobTab = function(tab) {
+            const isActive = tab === 'active';
+            document.getElementById('mTabActive').classList.toggle('active', isActive);
+            document.getElementById('mTabHistory').classList.toggle('active', !isActive);
+            document.getElementById('reportList').style.display = isActive ? 'block' : 'none';
+            document.getElementById('historyList').style.display = isActive ? 'none' : 'block';
         }
 
         onValue(reportsRef, (snapshot) => {
             const reportList = document.getElementById('reportList');
             const data = snapshot.val();
-
+            cache = data || {};
             if (!data) {
-                reportList.innerHTML = `
-                    <div style="text-align: center; padding: 48px 20px; background: var(--success-soft); border: 1px dashed hsla(152, 72%, 48%, 0.45); border-radius: 12px;">
-                        <h3 style="color: var(--success); margin: 0;">City Operations Normal</h3>
-                        <p style="color: var(--text-muted); margin: 8px 0 0;">No active complaints in queue.</p>
-                    </div>`;
+                reportList.innerHTML = `<div style="text-align: center; padding: 48px 20px; background: var(--success-soft); border: 1px dashed hsla(152, 72%, 48%, 0.45); border-radius: 12px;"><h3 style="color: var(--success); margin: 0;">City Operations Normal</h3><p style="color: var(--text-muted); margin: 8px 0 0;">No active complaints in queue.</p></div>`;
                 return;
             }
-
             let html = "";
             for (let id in data) {
-                let report = data[id];
-                html += `
-                    <div class="report-card">
-                        <h3>${report.title}</h3>
-                        <p>${report.desc}</p>
-                        <span class="date mono">Logged: ${report.date}</span>
-                        <button type="button" class="resolve-btn" onclick="resolveReport('${id}')">Resolve Ticket</button>
-                    </div>
-                `;
+                const r = data[id];
+                const imgBlock = r.image ? `<img src="${r.image}" alt="Evidence photo" class="ticket-img">` : '';
+                html += `<div class="report-card"><h3>${r.title}</h3><p>${r.desc}</p>${imgBlock}<span class="date mono">Logged: ${r.date}</span><button type="button" class="resolve-btn" onclick="openMobModal('${id}')">Resolve Ticket</button></div>`;
             }
             reportList.innerHTML = html;
         });
 
-        window.resolveReport = function(idToRemove) {
-            const exactReportRef = ref(db, 'reports/' + idToRemove);
-            remove(exactReportRef)
-                .then(() => console.log("Report Resolved!"))
+        onValue(resolvedRef, (snapshot) => {
+            const historyList = document.getElementById('historyList');
+            const data = snapshot.val();
+            if (!data) { historyList.innerHTML = `<p style="color: var(--text-muted);">No resolved tickets yet.</p>`; return; }
+            historyList.innerHTML = Object.values(data).reverse().map(r => `
+                <div class="report-card resolved">
+                    <h3>${r.title}</h3>
+                    <p>${r.desc}</p>
+                    <p style="color: var(--accent); font-size: 0.875rem;"><strong>${r.actionTaken}</strong> — ${r.engineer}</p>
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">${r.notes}</p>
+                    <span class="date mono" style="color: var(--success); margin-bottom: 0;">Resolved: ${r.resolvedAt}</span>
+                </div>`).join('');
+        });
+
+        window.openMobModal = function(id) {
+            pendingId = id;
+            document.getElementById('mobModalTitle').innerText = cache[id] ? cache[id].title : '';
+            document.getElementById('mobResolveModal').classList.add('open');
+        }
+
+        window.closeMobModal = function() {
+            pendingId = null;
+            document.getElementById('mobResolveForm').reset();
+            document.getElementById('mobResolveModal').classList.remove('open');
+        }
+
+        window.confirmMobResolve = function(event) {
+            event.preventDefault();
+            if (!pendingId || !cache[pendingId]) return;
+            const r = cache[pendingId];
+            const archived = {
+                title: r.title, desc: r.desc, date: r.date,
+                actionTaken: document.getElementById('mResAction').value,
+                engineer: document.getElementById('mResEngineer').value.trim(),
+                notes: document.getElementById('mResNotes').value.trim(),
+                resolvedAt: new Date().toLocaleString()
+            };
+            const idToArchive = pendingId;
+            set(ref(db, 'resolved_reports/' + idToArchive), archived)
+                .then(() => remove(ref(db, 'reports/' + idToArchive)))
+                .then(() => closeMobModal())
                 .catch((error) => alert("Error: " + error));
         }
     </script>
