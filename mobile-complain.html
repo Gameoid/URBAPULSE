@@ -24,6 +24,16 @@
             letter-spacing: 0.06em;
             font-weight: 600;
         }
+        .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .photo-preview-wrap {
+            margin-top: 12px;
+            display: none;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+        }
+        .photo-preview-wrap img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 6px; display: block; }
         .submit-btn {
             background: var(--accent);
             color: hsl(220, 45%, 8%);
@@ -75,6 +85,23 @@
                 <textarea id="mobDesc" rows="4" placeholder="Briefly describe what you see..." required></textarea>
             </div>
 
+            <div class="form-group">
+                <label>Photo Evidence (Optional • ≤150 KB)</label>
+                <div class="photo-actions">
+                    <input type="file" id="mobUploadInput" accept="image/*" hidden>
+                    <input type="file" id="mobCameraInput" accept="image/*" capture="environment" hidden>
+                    <button type="button" class="btn-secondary" style="padding: 12px;" onclick="document.getElementById('mobUploadInput').click()">Upload</button>
+                    <button type="button" class="btn-secondary" style="padding: 12px;" onclick="document.getElementById('mobCameraInput').click()">Camera</button>
+                </div>
+                <div id="mobPreviewWrap" class="photo-preview-wrap">
+                    <img id="mobPreviewImg" alt="Evidence preview">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.8125rem; color: var(--text-muted);">
+                        <span class="mono" id="mobSizeLabel">0 KB</span>
+                        <button type="button" onclick="clearMobPhoto()" style="background: var(--danger-soft); border: 1px solid hsla(10, 92%, 60%, 0.4); color: var(--danger); padding: 4px 10px; border-radius: 6px; font-weight: 600; cursor: pointer;">Remove</button>
+                    </div>
+                </div>
+            </div>
+
             <button type="submit" class="submit-btn">Send Report</button>
         </form>
     </main>
@@ -95,10 +122,54 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
+        let compressedMobImg = null;
+        const MAX_BYTES = 160000;
+
+        function handleMobFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 720;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    let q = 0.68, dataUrl = canvas.toDataURL('image/jpeg', q);
+                    while (dataUrl.length > MAX_BYTES && q > 0.3) {
+                        q -= 0.1;
+                        dataUrl = canvas.toDataURL('image/jpeg', q);
+                    }
+                    if (dataUrl.length > MAX_BYTES) {
+                        alert("Image exceeds size limit. Please retake a closer photo.");
+                        return;
+                    }
+                    compressedMobImg = dataUrl;
+                    document.getElementById('mobPreviewImg').src = dataUrl;
+                    document.getElementById('mobSizeLabel').innerText = Math.round((dataUrl.length * 3 / 4) / 1024) + " KB";
+                    document.getElementById('mobPreviewWrap').style.display = 'block';
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('mobUploadInput').addEventListener('change', handleMobFile);
+        document.getElementById('mobCameraInput').addEventListener('change', handleMobFile);
+
+        window.clearMobPhoto = function() {
+            compressedMobImg = null;
+            document.getElementById('mobUploadInput').value = '';
+            document.getElementById('mobCameraInput').value = '';
+            document.getElementById('mobPreviewWrap').style.display = 'none';
+        }
 
         window.submitMobileReport = function(event) {
             event.preventDefault();
-
             const btn = document.querySelector('.submit-btn');
             btn.innerHTML = "Sending...";
             btn.style.opacity = "0.75";
@@ -107,18 +178,14 @@
             const type = document.getElementById('mobType').value;
             const desc = document.getElementById('mobDesc').value;
             const date = new Date().toLocaleString();
-            const finalTitle = type + " - " + location;
 
-            const reportsListRef = ref(db, 'reports');
-            const newReportRef = push(reportsListRef);
+            const payload = { title: type + " - " + location, desc, date };
+            if (compressedMobImg) payload.image = compressedMobImg;
 
-            set(newReportRef, {
-                title: finalTitle,
-                desc: desc,
-                date: date
-            }).then(() => {
+            set(push(ref(db, 'reports')), payload).then(() => {
                 alert("Report Transmitted!");
                 document.getElementById('mobileCivicForm').reset();
+                clearMobPhoto();
                 btn.innerHTML = "Send Report";
                 btn.style.opacity = "1";
             }).catch((error) => {
