@@ -13,6 +13,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <style>
+        * { box-sizing: border-box; }
+        body { overflow-x: hidden; }
         nav { height: 60px; padding: 0 16px; }
         .lock-btn {
             background: var(--danger-soft); border: 1px solid hsla(10, 92%, 60%, 0.45);
@@ -30,7 +32,7 @@
             color: var(--text-main); border-radius: var(--radius-sm); padding: 0;
             box-shadow: var(--shadow-card);
         }
-        #mobile-dashboard { display: none; padding: 16px; }
+        #mobile-dashboard { display: none; padding: 16px; max-width: 100%; overflow-x: hidden; }
 
         .m-toolbar {
             background: var(--surface);
@@ -55,7 +57,7 @@
             font-weight: 600;
         }
         .m-check-label input, .m-ticket-check {
-            width: 18px; height: 18px; accent-color: var(--accent); margin: 0;
+            width: 18px; height: 18px; accent-color: var(--accent); margin: 0; flex-shrink: 0;
         }
         .m-export-grid {
             display: grid;
@@ -81,20 +83,35 @@
         .report-card {
             background: var(--surface); border: 1px solid var(--border);
             border-left: 4px solid var(--danger); border-radius: var(--radius-md);
-            padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-card);
+            padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-card);
+            width: 100%; max-width: 100%; overflow: hidden;
+            overflow-wrap: anywhere; word-break: break-word;
         }
         .report-card.resolved { border-left-color: var(--success); }
-        .m-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-        .m-title-wrap { display: flex; align-items: center; gap: 10px; }
-        .report-card h3 { margin: 0 0 8px; color: var(--danger); font-size: 1.1rem; }
+        .m-card-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 10px; margin-bottom: 8px; min-width: 0;
+        }
+        .m-title-wrap {
+            display: flex; align-items: flex-start; gap: 10px;
+            flex: 1; min-width: 0;
+        }
+        .report-card h3 {
+            margin: 0 0 8px; color: var(--danger); font-size: 1.05rem; line-height: 1.35;
+            min-width: 0; overflow-wrap: anywhere; word-break: break-word;
+        }
         .report-card.resolved h3 { margin: 0; color: var(--success); }
         .cross-btn {
             background: var(--danger-soft); border: 1px solid hsla(10, 92%, 60%, 0.4);
-            color: var(--danger); width: 28px; height: 28px; border-radius: 6px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+            color: var(--danger); width: 28px; height: 28px; border-radius: 6px;
+            font-weight: 800; cursor: pointer; flex-shrink: 0;
         }
-        .report-card p { color: var(--text-main); font-size: 0.9375rem; margin: 0 0 12px; }
+        .report-card p {
+            color: var(--text-main); font-size: 0.9rem; line-height: 1.45;
+            margin: 0 0 10px; overflow-wrap: anywhere; word-break: break-word;
+        }
         .ticket-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 12px; border: 1px solid var(--border-strong); display: block; }
-        .report-card .date { font-size: 0.8125rem; color: var(--text-muted); display: block; margin-bottom: 14px; }
+        .report-card .date { font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 12px; }
         .resolve-btn {
             background: var(--accent-soft); border: 1px solid var(--accent-border);
             color: var(--accent); padding: 12px; border-radius: var(--radius-sm);
@@ -153,7 +170,7 @@
     <div id="mobResolveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Resolve Ticket">
         <div class="modal-box">
             <h2 style="margin: 0 0 6px; font-size: 1.2rem; color: var(--accent);">Resolve Ticket</h2>
-            <p id="mobModalTitle" style="margin: 0 0 14px; font-size: 0.875rem; color: var(--text-muted);"></p>
+            <p id="mobModalTitle" style="margin: 0 0 14px; font-size: 0.875rem; color: var(--text-muted); overflow-wrap: anywhere;"></p>
             <form id="mobResolveForm" onsubmit="confirmMobResolve(event)">
                 <div class="modal-field">
                     <label for="mResAction">Action Taken</label>
