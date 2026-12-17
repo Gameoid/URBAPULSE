@@ -23,13 +23,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www folder, Orientation Switcher & Mobile CSS
+      - name: Prepare www folder, Orientation Switcher, Splash Overlay & Mobile CSS
         run: |
           mkdir -p www
           cp -r *.html css js media www/ 2>/dev/null || true
 
           python3 - << 'PYEOF'
-          import glob, re
+          import glob, re, os
 
           inject_block = """
           <style id="mobile-fit-fix">
@@ -41,6 +41,7 @@ jobs:
               margin: 0 !important;
               -webkit-text-size-adjust: 100% !important;
               scroll-behavior: smooth !important;
+              background-color: #0b0f19;
             }
           </style>
           <script id="orientation-router">
@@ -70,6 +71,92 @@ jobs:
           </script>
           """
 
+          splash_css = """
+          <style id="up-splash-style">
+            #up-splash {
+              position: fixed;
+              inset: 0;
+              z-index: 999999;
+              background: #0b0f19;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 18px;
+              transition: opacity 0.4s ease, visibility 0.4s ease;
+            }
+            #up-splash.hide {
+              opacity: 0;
+              visibility: hidden;
+              pointer-events: none;
+            }
+            #up-splash img {
+              width: 112px;
+              height: 112px;
+              object-fit: contain;
+              border-radius: 22px;
+              filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.35));
+            }
+            #up-splash .up-splash-title {
+              font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+              font-size: 1.45rem;
+              font-weight: 800;
+              letter-spacing: 0.22em;
+              color: #f8fafc;
+              padding-left: 0.22em;
+            }
+            #up-splash .up-splash-bar {
+              width: 110px;
+              height: 3px;
+              border-radius: 999px;
+              background: rgba(255, 255, 255, 0.12);
+              overflow: hidden;
+              position: relative;
+            }
+            #up-splash .up-splash-bar::after {
+              content: "";
+              position: absolute;
+              top: 0;
+              left: -45%;
+              width: 45%;
+              height: 100%;
+              border-radius: 999px;
+              background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+              animation: upLoad 1s ease-in-out infinite;
+            }
+            @keyframes upLoad {
+              0% { left: -45%; }
+              100% { left: 100%; }
+            }
+          </style>
+          """
+
+          splash_html = """
+          <div id="up-splash">
+            <img src="media/photos/logo.png" alt="URBAPULSE" onerror="this.style.display='none'" />
+            <div class="up-splash-title">URBAPULSE</div>
+            <div class="up-splash-bar"></div>
+          </div>
+          <script>
+            (function() {
+              function hideSplash() {
+                var el = document.getElementById("up-splash");
+                if (el && !el.classList.contains("hide")) {
+                  el.classList.add("hide");
+                  setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+                }
+              }
+              if (sessionStorage.getItem("up_splashed")) {
+                hideSplash();
+              } else {
+                sessionStorage.setItem("up_splashed", "1");
+                window.addEventListener("load", function() { setTimeout(hideSplash, 900); });
+                setTimeout(hideSplash, 2200);
+              }
+            })();
+          </script>
+          """
+
           for path in glob.glob("www/*.html"):
               with open(path, "r", encoding="utf-8") as f:
                   html = f.read()
@@ -80,7 +167,12 @@ jobs:
                   flags=re.IGNORECASE,
               )
               if "</head>" in html:
-                  html = html.replace("</head>", inject_block + "\n</head>", 1)
+                  head_add = inject_block
+                  if os.path.basename(path) in ("index.html", "mobile-index.html"):
+                      head_add += splash_css
+                  html = html.replace("</head>", head_add + "\n</head>", 1)
+              if os.path.basename(path) in ("index.html", "mobile-index.html"):
+                  html = re.sub(r'(<body[^>]*>)', r'\1\n' + splash_html, html, count=1, flags=re.IGNORECASE)
               with open(path, "w", encoding="utf-8") as f:
                   f.write(html)
           PYEOF
@@ -90,6 +182,7 @@ jobs:
             "appId": "com.urbapulse.app",
             "appName": "URBAPULSE",
             "webDir": "www",
+            "backgroundColor": "#0b0f19",
             "server": {
               "androidScheme": "http",
               "cleartext": true
@@ -97,7 +190,7 @@ jobs:
           }
           EOF
 
-      - name: Install Capacitor, Generate App Icon & Configure Android Back Button
+      - name: Install Capacitor, Generate App Icon & Splash Screen
         run: |
           npm install
           npx cap add android
@@ -114,7 +207,12 @@ jobs:
             echo "Warning: No logo found in media/photos/logo.{png,jpg}"
           fi
           if [ -f assets/icon.png ]; then
-            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19'
+            convert -size 2732x2732 xc:'#0b0f19' \
+              \( assets/icon.png -resize 600x600 \) -gravity center -geometry +0-120 -composite \
+              -fill '#f8fafc' -pointsize 105 -kerning 18 -gravity center -annotate +0+290 'URBAPULSE' \
+              assets/splash.png 2>/dev/null || cp assets/icon.png assets/splash.png
+            cp assets/splash.png assets/splash-dark.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19' --splashBackgroundColor '#0b0f19' --splashBackgroundColorDark '#0b0f19'
           fi
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity/<activity android:screenOrientation="fullSensor"/' android/app/src/main/AndroidManifest.xml
