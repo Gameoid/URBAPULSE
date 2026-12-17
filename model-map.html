@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbaPulse | 3D Live Model Map</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: #f8fafc;
+      background-color: #070d19;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 58px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9, 14, 26, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand {
+      color: #38bdf8;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      text-decoration: none;
+    }
+    .top-actions { display: flex; gap: 10px; }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: #38bdf8; color: #fff; background: rgba(56, 189, 248, 0.14); }
+
+    .page-body {
+      height: calc(100vh - 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .viewport-card {
+      position: relative;
+      width: min(1060px, 96vw);
+      height: min(650px, 84vh);
+      border-radius: 20px;
+      background: #0b111d;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #canvasWrap {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      cursor: grab;
+    }
+    #canvasWrap:active { cursor: grabbing; }
+
+    /* Top HUD inside 3D viewport */
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(11, 17, 29, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+    .chip.live { color: #4ade80; border-color: rgba(74, 222, 128, 0.5); }
+    .chip.wait { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); }
+    .chip.pump-on { color: #7dd3fc; border-color: #38bdf8; background: rgba(14, 165, 233, 0.24); }
+
+    /* Bottom bar inside 3D viewport */
+    .hud-bottom {
+      height: 54px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(11, 17, 29, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .dot-row { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.blue { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .dot.red  { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .bottom-btns { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="maps.html" class="brand">&larr; URBAPULSE</a>
+    <div class="top-actions">
+      <a href="world-map.html" class="btn">World Health Map</a>
+    </div>
+  </header>
+
+  <main class="page-body">
+    <div class="viewport-card">
+      <div class="hud-top">
+        <div class="hud-group">
+          <span id="syncChip" class="chip wait">Connecting...</span>
+          <span class="chip">Time: <strong id="vTime">05:00 AM</strong></span>
+          <span class="chip">AQI: <strong id="vAqi">--</strong></span>
+          <span id="vPump" class="chip">Sprinkler: OFF</span>
+        </div>
+        <div class="hud-group">
+          <span id="roadChip" class="chip">M:B • S:B • H:R</span>
+        </div>
+      </div>
+
+      <div id="canvasWrap"></div>
+
+      <div class="hud-bottom">
+        <div class="legend">
+          <span class="dot-row"><span class="dot blue"></span> Safe</span>
+          <span class="dot-row"><span class="dot red"></span> Harmful</span>
+          <span style="color:#64748b; font-weight:500;">Drag to rotate • Scroll to zoom</span>
+        </div>
+        <div class="bottom-btns">
+          <button id="topViewBtn" class="btn">Top View</button>
+          <button id="resetViewBtn" class="btn">Reset 3D View</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Classic Three.js + OrbitControls (works over file:// and https://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    // ================= 1. THREE.JS SCENE SETUP =================
+    const container = document.getElementById("canvasWrap");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b111d);
+
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 200);
+    const DEFAULT_CAM = { pos: [0, 18.5, 22.5], target: [0, 0.5, 0] };
+    camera.position.set(...DEFAULT_CAM.pos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.08;
+    controls.minDistance = 12;
+    controls.maxDistance = 42;
+    controls.target.set(...DEFAULT_CAM.target);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.62));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.95);
+    sun.position.set(14, 24, 16);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -16;
+    sun.shadow.camera.right = 16;
+    sun.shadow.camera.top = 16;
+    sun.shadow.camera.bottom = -16;
+    scene.add(sun);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.28);
+    rimLight.position.set(-14, 10, -14);
+    scene.add(rimLight);
+
+    // Helper for boxes
+    function addBox(w, h, d, color, x, y, z, shadow = true) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.05 })
+      );
+      mesh.position.set(x, y, z);
+      mesh.castShadow = shadow;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    // ================= 2. BUILD EXACT 3D PROTOTYPE =================
+    // Base Grass Board + Dark Platform Skirt
+    addBox(22, 0.6, 18.5, 0x2e7d32, 0, -0.3, 0, false);
+    addBox(22.3, 0.35, 18.8, 0x162033, 0, -0.75, 0, false);
+
+    // Top Brick Sidewalk
+    addBox(20.6, 0.14, 3.0, 0x6d5243, 0, 0.07, -6.9, false);
+
+    // Top Row 8 Buildings (exact colors & heights from Tinkercad model)
+    const topBuildings = [
+      { x: -8.6, w: 1.5, h: 1.7, d: 1.5, c: 0xa7c4a0 }, // Mint
+      { x: -6.7, w: 1.7, h: 3.1, d: 1.7, c: 0xdc2626 }, // Red
+      { x: -4.9, w: 1.2, h: 1.6, d: 1.3, c: 0x0ea5e9 }, // Cyan small
+      { x: -3.4, w: 1.6, h: 2.9, d: 1.6, c: 0x0284c7 }, // Cyan tall
+      { x: -1.2, w: 1.8, h: 3.6, d: 1.7, c: 0xeab308 }, // Yellow
+      { x:  0.9, w: 1.6, h: 2.3, d: 1.5, c: 0xe2cca4 }, // Cream
+      { x:  3.0, w: 1.9, h: 5.4, d: 1.8, c: 0x9db697 }, // Tall sage tower
+      { x:  5.2, w: 1.7, h: 2.5, d: 1.6, c: 0xe2cca4 }, // Cream
+      { x:  7.4, w: 1.9, h: 3.2, d: 1.7, c: 0xe2e8f0 }  // White/grey
+    ];
+    topBuildings.forEach(b => {
+      addBox(b.w, b.h, b.d, b.c, b.x, b.h / 2 + 0.14, -6.8);
+      // Small rooftop AC/solar detail
+      addBox(b.w * 0.5, 0.22, b.d * 0.5, 0x1e3a5f, b.x, b.h + 0.25, -6.8);
+    });
+
+    // MAIN ROAD (Horizontal)
+    addBox(20.6, 0.12, 3.6, 0x1f2630, 0, 0.06, -3.4, false);
+    // Yellow center median
+    addBox(20.2, 0.24, 0.42, 0xeab308, 0, 0.18, -3.4, false);
+    // White dashed lane markings on Main Road
+    for (let x = -9.2; x <= 9.2; x += 2.1) {
+      addBox(1.1, 0.02, 0.14, 0xf8fafc, x, 0.13, -4.35, false);
+      addBox(1.1, 0.02, 0.14, 0xf8fafc, x, 0.13, -2.45, false);
+    }
+
+    // Two 3D Orange Cars on Main Road
+    function addCar(x, z) {
+      addBox(2.2, 0.55, 1.05, 0xf97316, x, 0.42, z);
+      addBox(1.2, 0.45, 0.9, 0xea580c, x, 0.85, z);
+    }
+    addCar(-3.6, -4.35);
+    addCar(4.6, -2.45);
+
+    // SCHOOL ROAD (Left Vertical)
+    addBox(3.5, 0.12, 10.2, 0x1f2630, -3.1, 0.06, 3.5, false);
+    addBox(0.32, 0.16, 10.2, 0xe2e8f0, -4.95, 0.08, 3.5, false); // Sidewalk
+    addBox(0.38, 0.24, 9.6, 0xeab308, -3.1, 0.18, 3.5, false);   // Yellow median
+    for (let z = -0.8; z <= 8.0; z += 1.6) {
+      addBox(0.14, 0.02, 0.85, 0xf8fafc, -4.0, 0.13, z, false);
+      addBox(0.14, 0.02, 0.85, 0xf8fafc, -2.2, 0.13, z, false);
+    }
+
+    // HUT ROAD (Right Vertical)
+    addBox(3.5, 0.12, 10.2, 0x1f2630, 3.1, 0.06, 3.5, false);
+    addBox(0.32, 0.16, 10.2, 0xe2e8f0, 4.95, 0.08, 3.5, false);  // Sidewalk
+    addBox(0.38, 0.24, 9.6, 0xeab308, 3.1, 0.18, 3.5, false);    // Yellow median
+    for (let z = -0.8; z <= 8.0; z += 1.6) {
+      addBox(0.14, 0.02, 0.85, 0xf8fafc, 2.2, 0.13, z, false);
+      addBox(0.14, 0.02, 0.85, 0xf8fafc, 4.0, 0.13, z, false);
+    }
+
+    // LEFT ZONE: Dark Blue Shed + Large Red Pitched-Roof School
+    addBox(3.6, 1.3, 1.8, 0x1e3a5f, -7.8, 0.65, -0.5);
+    // School base walls
+    addBox(5.2, 2.2, 5.6, 0xb91c1c, -7.8, 1.1, 3.9);
+    // 3D Pitched Gable Roof
+    const roofGeo = new THREE.ConeGeometry(4.0, 1.9, 4);
+    const roofMesh = new THREE.Mesh(
+      roofGeo,
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })
+    );
+    roofMesh.rotation.y = Math.PI / 4;
+    roofMesh.scale.set(1.0, 1.0, 1.08);
+    roofMesh.position.set(-7.8, 3.15, 3.9);
+    roofMesh.castShadow = true;
+    scene.add(roofMesh);
+
+    // CENTER PARK: Two Tan Concrete Pads
+    addBox(2.2, 0.18, 2.4, 0xd9c89e, 0, 0.09, 2.7, false);
+    addBox(2.2, 0.18, 2.4, 0xd9c89e, 0, 0.09, 5.6, false);
+
+    // RIGHT ZONE: Beige Hut / Solar Complex
+    addBox(4.0, 1.9, 4.8, 0xc8a97e, 7.6, 0.95, 3.6);
+    addBox(1.5, 2.5, 2.6, 0xb59469, 6.2, 1.25, 2.9);
+    // Solar panels on roof
+    addBox(1.6, 0.16, 1.3, 0x1e3a5f, 8.1, 1.98, 2.4);
+    addBox(1.6, 0.16, 1.3, 0x1e3a5f, 8.1, 1.98, 4.8);
+    // Vertical billboard/solar tower
+    addBox(0.25, 1.5, 1.4, 0x334155, 6.6, 3.1, 2.3);
+
+    // Low-Poly 3D Faceted Pine Trees (exact match to prototype screenshot)
+    function addTree(x, z, scale = 1.0) {
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.95 * scale, 2.6 * scale, 6),
+        new THREE.MeshStandardMaterial({ color: 0x1e4d3b, roughness: 0.85, flatShading: true })
+      );
+      cone.position.set(x, 1.3 * scale, z);
+      cone.castShadow = true;
+      scene.add(cone);
+    }
+    // Center park tree
+    addTree(0, 0.1, 1.05);
+    // Front edge row of trees
+    [-9.6, -7.6, -5.6, -3.5, -1.4, 0.9, 3.1, 5.4, 7.5, 9.5].forEach(x => addTree(x, 8.2, 1.05));
+    // Back edge trees behind buildings
+    [-9.4, -7.7, -5.6, -2.3, 0.0, 4.2, 6.4, 8.8].forEach(x => addTree(x, -8.3, 0.95));
+    // Right edge tree
+    addTree(9.4, -0.4, 0.95);
+
+    // ================= 3. GLOWING 3D ROAD LED ORBS =================
+    const ledGeo = new THREE.SphereGeometry(0.26, 16, 16);
+    const roadMats = {
+      main:   new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.8 }),
+      school: new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.8 }),
+      hut:    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 2.0 })
+    };
+
+    // Main Road LEDs
+    for (let x = -8.6; x <= 8.6; x += 1.72) {
+      const orb = new THREE.Mesh(ledGeo, roadMats.main);
+      orb.position.set(x, 0.42, -3.4);
+      scene.add(orb);
+    }
+    // School Road LEDs
+    for (let z = -0.6; z <= 7.8; z += 1.2) {
+      const orb = new THREE.Mesh(ledGeo, roadMats.school);
+      orb.position.set(-3.1, 0.42, z);
+      scene.add(orb);
+    }
+    // Hut Road LEDs
+    for (let z = -0.6; z <= 7.8; z += 1.2) {
+      const orb = new THREE.Mesh(ledGeo, roadMats.hut);
+      orb.position.set(3.1, 0.42, z);
+      scene.add(orb);
+    }
+
+    // Subtle Misting Sprinkler Particles (visible when Pump = ON at 11:00 AM)
+    const mistCount = 120;
+    const mistPositions = new Float32Array(mistCount * 3);
+    for (let i = 0; i < mistCount; i++) {
+      mistPositions[i * 3]     = (Math.random() - 0.5) * 14;
+      mistPositions[i * 3 + 1] = 0.5 + Math.random() * 3.0;
+      mistPositions[i * 3 + 2] = -4.5 + Math.random() * 10;
+    }
+    const mistGeo = new THREE.BufferGeometry();
+    mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPositions, 3));
+    const mistPoints = new THREE.Points(
+      mistGeo,
+      new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.22, transparent: true, opacity: 0.7 })
+    );
+    mistPoints.visible = false;
+    scene.add(mistPoints);
+
+    // ================= 4. LIVE BLYNK CLOUD SYNC =================
+    const BLYNK_TOKEN = "CKoY_lFmYduxAk27b24SPN-6FG5K-Peq";
+    const BLYNK_URL   = "https://blr1.blynk.cloud/external/api/get";
+
+    const SCENES = {
+      0: { time: "05:00 AM", main: "blue", school: "blue", hut: "red",  pump: "OFF" },
+      1: { time: "11:00 AM", main: "red",  school: "red",  hut: "blue", pump: "ON"  },
+      2: { time: "05:00 PM", main: "red",  school: "blue", hut: "red",  pump: "OFF" },
+      3: { time: "11:00 PM", main: "blue", school: "red",  hut: "blue", pump: "OFF" }
+    };
+
+    let activeColors = { main: "blue", school: "blue", hut: "red" };
+
+    function setLedColor(mat, mode) {
+      if (mode === "red") {
+        mat.color.setHex(0xff3b3b);
+        mat.emissive.setHex(0xdc2626);
+      } else {
+        mat.color.setHex(0x38bdf8);
+        mat.emissive.setHex(0x0ea5e9);
+      }
+    }
+
+    function applyScene(idx, aqi, isLive) {
+      const s = SCENES[idx] || SCENES[0];
+      activeColors = { main: s.main, school: s.school, hut: s.hut };
+      setLedColor(roadMats.main, s.main);
+      setLedColor(roadMats.school, s.school);
+      setLedColor(roadMats.hut, s.hut);
+
+      mistPoints.visible = s.pump === "ON";
+
+      document.getElementById("vTime").textContent = s.time;
+      if (aqi !== null && !isNaN(aqi)) {
+        document.getElementById("vAqi").textContent = Math.round(aqi);
+      }
+
+      const pumpEl = document.getElementById("vPump");
+      pumpEl.textContent = "Sprinkler: " + s.pump;
+      pumpEl.className = s.pump === "ON" ? "chip pump-on" : "chip";
+
+      document.getElementById("roadChip").textContent =
+        `M:${s.main[0].toUpperCase()} • S:${s.school[0].toUpperCase()} • H:${s.hut[0].toUpperCase()}`;
+
+      const syncEl = document.getElementById("syncChip");
+      syncEl.textContent = isLive ? "LIVE SYNCED" : "WAITING FOR V3";
+      syncEl.className = isLive ? "chip live" : "chip wait";
+    }
+
+    async function pollBlynk() {
+      try {
+        const res = await fetch(`${BLYNK_URL}?token=${BLYNK_TOKEN}&v2&v3&_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const d = await res.json();
+        const aqi = d.v2 !== undefined ? Number(d.v2) : null;
+        const hasV3 = d.v3 !== undefined && d.v3 !== "" && !isNaN(Number(d.v3));
+        applyScene(hasV3 ? Number(d.v3) % 4 : 0, aqi, hasV3);
+      } catch {
+        const syncEl = document.getElementById("syncChip");
+        syncEl.textContent = "OFFLINE";
+        syncEl.className = "chip wait";
+      }
+    }
+
+    pollBlynk();
+    setInterval(pollBlynk, 1500);
+
+    // Camera Presets
+    document.getElementById("resetViewBtn").addEventListener("click", () => {
+      camera.position.set(...DEFAULT_CAM.pos);
+      controls.target.set(...DEFAULT_CAM.target);
+    });
+    document.getElementById("topViewBtn").addEventListener("click", () => {
+      camera.position.set(0, 29, 0.1);
+      controls.target.set(0, 0, 0);
+    });
+
+    // Resize handling
+    window.addEventListener("resize", () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Render Loop (smooth LED pulse + mist animation)
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Subtle pulse on red (harmful) LEDs
+      const redPulse = 1.5 + Math.sin(t * 5) * 0.7;
+      roadMats.main.emissiveIntensity   = activeColors.main   === "red" ? redPulse : 1.7;
+      roadMats.school.emissiveIntensity = activeColors.school === "red" ? redPulse : 1.7;
+      roadMats.hut.emissiveIntensity    = activeColors.hut    === "red" ? redPulse : 1.7;
+
+      // Animate mist drift when sprinkler is active
+      if (mistPoints.visible) {
+        const pos = mistGeo.attributes.position;
+        for (let i = 0; i < mistCount; i++) {
+          let y = pos.getY(i) - 0.03;
+          if (y < 0.3) y = 3.2;
+          pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
