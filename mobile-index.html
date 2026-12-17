@@ -1,124 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b0f19">
-    <meta name="description" content="URBAPULSE Mobile App — Solar-powered street cooling and Better Maps health-gradient navigation for Sector-17, Faridabad.">
-    <meta property="og:title" content="URBAPULSE | Mobile Control Center">
-    <meta property="og:description" content="Smart-street cooling, live air telemetry, and Better Maps navigation for Sector-17, Faridabad.">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="media/photos/og-banner.jpg">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="media/photos/og-banner.jpg">
-    <title>UrbaPulse | Mobile Control Center</title>
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        nav { height: 60px; padding: 0 16px; }
-        .m-header {
-            padding: 20px 16px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .m-header h1 {
-            font-size: 1.75rem;
-            margin: 0;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            line-height: 1.1;
-        }
-        .m-header p {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            margin: 0;
-            line-height: 1.45;
-        }
-        .m-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .m-actions a {
-            text-align: center;
-            justify-content: center;
-            padding: 10px 12px;
-            font-size: 0.875rem;
-        }
-        .m-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            padding: 0 16px 36px;
-        }
-        .m-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 16px 14px;
-            text-decoration: none;
-            color: inherit;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            box-shadow: var(--shadow-card);
-            transition: var(--transition);
-        }
-        .m-card:active { transform: scale(0.98); border-color: var(--accent); }
-        .m-card .icon-badge { width: 36px; height: 36px; margin-bottom: 6px; }
-        .m-card .icon-badge svg { width: 18px; height: 18px; }
-        .m-card h3 { margin: 0; font-size: 0.95rem; font-weight: 700; }
-        .m-card p { margin: 0; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.4; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbaPulse</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding-bottom: 24px; }
+
+    .m-wrap { padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+    .live-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      animation: fadeUp 0.35s ease both;
+    }
+    .live-left { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 700; color: #38bdf8; letter-spacing: 0.06em; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .live-vals { font-size: 0.78rem; font-weight: 700; color: #f8fafc; }
+
+    .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .m-card {
+      display: flex; flex-direction: column;
+      border-radius: 18px; overflow: hidden;
+      text-decoration: none; color: #fff;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+      transition: transform 0.16s ease, border-color 0.2s;
+      opacity: 0;
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .m-card:nth-child(1) { animation-delay: 0.05s; }
+    .m-card:nth-child(2) { animation-delay: 0.10s; }
+    .m-card:nth-child(3) { animation-delay: 0.15s; }
+    .m-card:nth-child(4) { animation-delay: 0.20s; }
+    .m-card:nth-child(5) { animation-delay: 0.25s; }
+    .m-card:nth-child(6) { animation-delay: 0.30s; }
+    .m-card:active { transform: scale(0.96); border-color: #38bdf8; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .vis {
+      height: 86px; display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .v-maps   { background: radial-gradient(circle at 50% 60%, rgba(34,197,94,0.18),  rgba(9,13,22,0.88)); }
+    .v-model  { background: radial-gradient(circle at 50% 60%, rgba(56,189,248,0.18), rgba(9,13,22,0.88)); }
+    .v-status { background: radial-gradient(circle at 50% 60%, rgba(14,165,233,0.2),  rgba(9,13,22,0.88)); }
+    .v-civic  { background: radial-gradient(circle at 50% 60%, rgba(249,115,22,0.18), rgba(9,13,22,0.88)); }
+    .v-docs   { background: radial-gradient(circle at 50% 60%, rgba(168,85,247,0.18), rgba(9,13,22,0.88)); }
+    .v-admin  { background: radial-gradient(circle at 50% 60%, rgba(234,179,8,0.16),  rgba(9,13,22,0.88)); }
+    .vis svg { width: 76%; height: 76%; }
+
+    .c-body { padding: 11px 12px; }
+    .c-body h3 { margin: 0; font-size: 0.92rem; font-weight: 700; }
+    .c-body p  { margin: 3px 0 0; font-size: 0.72rem; color: #94a3b8; }
+  </style>
 </head>
 <body>
-    <nav>
-        <a href="mobile-index.html" class="logo">URBAPULSE</a>
-        <span class="nav-meta" style="font-size: 0.75rem;">SEC-17 HUB</span>
-    </nav>
+  <nav>
+    <a href="mobile-index.html" class="logo">URBAPULSE</a>
+    <div class="nav-meta">SEC-17 HUB</div>
+  </nav>
 
-    <header class="m-header group-fade">
-        <div>
-            <h1>URBAPULSE</h1>
-            <p>Smart-street cooling, live air telemetry, and Better Maps navigation for Sector-17, Faridabad.</p>
-        </div>
-        <div class="m-actions">
-            <a href="mobile-maps.html" class="btn-primary">Better Maps</a>
-            <a href="mobile-status.html" class="btn-secondary">Live Telemetry</a>
-        </div>
-    </header>
+  <main class="m-wrap">
+    <div class="live-bar">
+      <div class="live-left"><span class="dot"></span> LIVE NODE</div>
+      <div class="live-vals" id="liveVals">Loading...</div>
+    </div>
 
-    <main class="m-grid group-fade">
-        <a href="mobile-maps.html" class="m-card">
-            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
-            <h3>Better Maps</h3>
-            <p>Health-Gradient routing by Distance, Heat & AQI.</p>
-        </a>
-        <a href="mobile-model.html" class="m-card">
-            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
-            <h3>Blueprint</h3>
-            <p>3D anatomy & Tinkercad twin of the prototype.</p>
-        </a>
-        <a href="mobile-status.html" class="m-card">
-            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
-            <h3>Node Analytics</h3>
-            <p>Live Blynk & Firebase Temp, Humidity & AQI.</p>
-        </a>
-        <a href="mobile-complain.html" class="m-card">
-            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-            <h3>Civic Action</h3>
-            <p>Report issues with camera & photo upload.</p>
-        </a>
-        <a href="mobile-about.html" class="m-card">
-            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
-            <h3>Docs</h3>
-            <p>Stevenson shielding & MVN-17 team.</p>
-        </a>
-        <a href="mobile-admin.html" class="m-card" style="border-style: dashed;">
-            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-            <h3>Admin Vault</h3>
-            <p>Review, resolve & export MCF tickets.</p>
-        </a>
-    </main>
+    <div class="m-grid">
+      <a href="mobile-maps.html" class="m-card">
+        <div class="vis v-maps">
+          <svg viewBox="0 0 180 90" fill="none">
+            <path d="M 30 68 C 70 64, 86 22, 150 22" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+            <path d="M 30 68 C 80 80, 122 58, 150 22" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="30" cy="68" r="6" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+            <circle cx="150" cy="22" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="c-body"><h3>Better Maps</h3><p>Safe vs harmful routes</p></div>
+      </a>
+
+      <a href="mobile-model.html" class="m-card">
+        <div class="vis v-model">
+          <svg viewBox="0 0 180 90" fill="none">
+            <g transform="translate(90,48) scale(1,0.56) rotate(-34) translate(-60,-42)">
+              <rect width="120" height="84" rx="8" fill="#14532d" stroke="#22c55e" stroke-opacity="0.45" stroke-width="2"/>
+              <rect x="6" y="16" width="108" height="16" fill="#1e293b"/>
+              <rect x="34" y="32" width="18" height="46" fill="#1e293b"/>
+              <rect x="70" y="32" width="18" height="46" fill="#1e293b"/>
+              <line x1="12" y1="24" x2="108" y2="24" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+              <line x1="43" y1="38" x2="43" y2="74" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+              <line x1="79" y1="38" x2="79" y2="74" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="c-body"><h3>3D Blueprint</h3><p>Live synced model</p></div>
+      </a>
+
+      <a href="mobile-status.html" class="m-card">
+        <div class="vis v-status">
+          <svg viewBox="0 0 180 90" fill="none">
+            <polyline points="20,68 50,52 76,58 104,30 132,40 160,20" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="104" cy="30" r="5" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+            <circle cx="160" cy="20" r="5" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="c-body"><h3>Node Analytics</h3><p>Live AQI &amp; temp</p></div>
+      </a>
+
+      <a href="mobile-complain.html" class="m-card">
+        <div class="vis v-civic">
+          <svg viewBox="0 0 180 90" fill="none">
+            <circle cx="90" cy="46" r="32" stroke="#f97316" stroke-opacity="0.25" stroke-width="2"/>
+            <path d="M90 22 C78 22 70 30 70 42 C70 57 90 72 90 72 C90 72 110 57 110 42 C110 30 102 22 90 22Z" fill="#f97316" fill-opacity="0.24" stroke="#fb923c" stroke-width="3"/>
+            <circle cx="90" cy="41" r="6" fill="#fb923c"/>
+          </svg>
+        </div>
+        <div class="c-body"><h3>Civic Action</h3><p>Report local issues</p></div>
+      </a>
+
+      <a href="mobile-about.html" class="m-card">
+        <div class="vis v-docs">
+          <svg viewBox="0 0 180 90" fill="none">
+            <rect x="28" y="26" width="42" height="36" rx="7" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/>
+            <rect x="110" y="26" width="42" height="36" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <line x1="70" y1="44" x2="110" y2="44" stroke="#c084fc" stroke-width="3" stroke-dasharray="5 4"/>
+          </svg>
+        </div>
+        <div class="c-body"><h3>Docs</h3><p>Hardware &amp; team</p></div>
+      </a>
+
+      <a href="mobile-admin.html" class="m-card">
+        <div class="vis v-admin">
+          <svg viewBox="0 0 180 90" fill="none">
+            <rect x="38" y="18" width="104" height="56" rx="9" fill="#111827" stroke="#eab308" stroke-opacity="0.7" stroke-width="2.5"/>
+            <line x1="52" y1="38" x2="114" y2="38" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+            <line x1="52" y1="54" x2="128" y2="54" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="c-body"><h3>Admin Vault</h3><p>Tickets &amp; exports</p></div>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v2&_=${Date.now()}`, { cache: "no-store" })
+      .then(r => r.json())
+      .then(d => {
+        const t = d.v0 !== undefined ? `${Number(d.v0).toFixed(1)}°C` : "--°C";
+        const a = d.v2 !== undefined ? `AQI ${Math.round(d.v2)}` : "AQI --";
+        document.getElementById("liveVals").textContent = `${t} • ${a}`;
+      }).catch(() => { document.getElementById("liveVals").textContent = "Offline"; });
+  </script>
 </body>
 </html>
