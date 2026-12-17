@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b0f19">
     <meta name="description" content="Interactive 3D Anatomy exploded-view assembly and Tinkercad digital twin of the URBAPULSE Sector-17 Faridabad prototype.">
-    <meta property="og:title" content="UrbaPulse | 3D Anatomy & Blueprint">
+    <meta property="og:title" content="UrbaPulse | 3D Anatomy &amp; Blueprint">
     <meta property="og:description" content="Explore the fully built Sector-17 3D prototype at 0%, explode its 5 layers, or trigger the 11:00 AM heatwave simulation.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="media/photos/og-banner.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="media/photos/og-banner.jpg">
-    <title>UrbaPulse | 3D Anatomy & Blueprint</title>
+    <title>UrbaPulse | 3D Anatomy &amp; Blueprint</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
         .page-top {
@@ -340,7 +340,7 @@
 <body>
     <nav>
         <a href="index.html" class="logo">URBAPULSE</a>
-        <div class="nav-meta">3D ANATOMY & PROTOTYPE BLUEPRINT</div>
+        <div class="nav-meta">3D ANATOMY &amp; PROTOTYPE BLUEPRINT</div>
     </nav>
 
     <main class="container">
@@ -363,8 +363,9 @@
                             <span class="hud-pill"><strong>SECTOR-17</strong> PROTOTYPE</span>
                             <span class="hud-pill mono" id="hud-mode">MODE: NORMAL FLOW</span>
                             <span class="hud-pill mono" id="hud-lcd">LCD #1: NORMAL ROUTE</span>
+                            <span class="hud-pill mono" id="hud-live">SYNC: --°C · -- AQI</span>
                         </div>
-                        <button type="button" class="layers-toggle-btn" id="layersToggleBtn" onclick="toggleInspector()">Layers & Specs</button>
+                        <button type="button" class="layers-toggle-btn" id="layersToggleBtn" onclick="toggleInspector()">Layers &amp; Specs</button>
                     </div>
 
                     <div class="inside-inspector" id="inside-inspector">
@@ -375,7 +376,7 @@
                             </div>
                             <button type="button" class="close-insp-btn" onclick="toggleInspector(false)" aria-label="Close inspector">×</button>
                         </div>
-                        <p class="inspector-desc" id="insp-desc">Mounted inside the navy solar bus-stand shelter: ESP32 streams DHT11 & MQ-6/135 telemetry while Arduino Nano drives road LEDs, LCD #1, buzzer, and misting relay.</p>
+                        <p class="inspector-desc" id="insp-desc">Mounted inside the navy solar bus-stand shelter: ESP32 streams DHT11 &amp; MQ-6/135 telemetry while Arduino Nano drives road LEDs, LCD #1, buzzer, and misting relay.</p>
                         <div class="spec-grid">
                             <div class="spec-box">
                                 <span class="spec-label">Pinout / Bus</span>
@@ -389,11 +390,11 @@
 
                         <div class="part-list">
                             <button class="part-btn" data-part="solar" onclick="selectPart('solar')">
-                                <div><strong>Solar Canopies & Rooftop Pods</strong><span>Bus-stand PV + 8 building nodes</span></div>
+                                <div><strong>Solar Canopies &amp; Rooftop Pods</strong><span>Bus-stand PV + 8 building nodes</span></div>
                                 <span class="layer-tag mono">L5</span>
                             </button>
                             <button class="part-btn active" data-part="iot" onclick="selectPart('iot')">
-                                <div><strong>IoT Core & Stevenson Shield</strong><span>ESP32, Nano, LCD #1 & Buzzer</span></div>
+                                <div><strong>IoT Core &amp; Stevenson Shield</strong><span>ESP32, Nano, LCD #1 &amp; Buzzer</span></div>
                                 <span class="layer-tag mono">L4</span>
                             </button>
                             <button class="part-btn" data-part="misters" onclick="selectPart('misters')">
@@ -401,7 +402,7 @@
                                 <span class="layer-tag mono">L3</span>
                             </button>
                             <button class="part-btn" data-part="city" onclick="selectPart('city')">
-                                <div><strong>Buildings, Hut, School & Trees</strong><span>Red Hut, Bus-Stand, School, Cars</span></div>
+                                <div><strong>Buildings, Hut, School &amp; Trees</strong><span>Red Hut, Bus-Stand, School, Cars</span></div>
                                 <span class="layer-tag mono">L2</span>
                             </button>
                             <button class="part-btn" data-part="roads" onclick="selectPart('roads')">
@@ -421,6 +422,7 @@
                         <span class="explode-readout mono" id="explode-val">0%</span>
                     </div>
                     <div class="control-actions">
+                        <button class="btn-ghost" id="btn-sync" onclick="toggleLiveSync()">Live Sync: ON</button>
                         <button class="btn-heat" id="btn-heat" onclick="toggleHeatwave()">11:00 AM Heatwave</button>
                         <button class="btn-ghost" onclick="resetCamera()">Reset View</button>
                     </div>
@@ -437,7 +439,7 @@
                     marginheight="0"
                     scrolling="no">
                 </iframe>
-                <span class="caption">Interactive 3D Digital Twin: Sector-17 Urban Grid & Sensor Node (Tinkercad)</span>
+                <span class="caption">Interactive 3D Digital Twin: Sector-17 Urban Grid &amp; Sensor Node (Tinkercad)</span>
             </div>
         </section>
     </main>
@@ -915,18 +917,85 @@
             document.getElementById('explode-val').textContent = `${val}%`;
         };
 
-        window.toggleHeatwave = function() {
-            heatwaveActive = !heatwaveActive;
+        const BLYNK_TOKEN = "CKoY_lFmYduxAk27b24SPN-6FG5K-Peq";
+        const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2`;
+        const FIREBASE_LATEST_URL = "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app/telemetry/latest.json";
+        let liveSyncEnabled = true;
+
+        function applyHardwareState(active, sourceLabel) {
+            heatwaveActive = active;
             const btn = document.getElementById('btn-heat');
             const hudMode = document.getElementById('hud-mode');
             const hudLcd = document.getElementById('hud-lcd');
-            btn.classList.toggle('active', heatwaveActive);
-            btn.textContent = heatwaveActive ? 'Stop Heatwave (11:00 AM)' : '11:00 AM Heatwave';
-            hudMode.textContent = heatwaveActive ? 'MODE: 11:00 AM HEATWAVE' : 'MODE: NORMAL FLOW';
-            hudMode.classList.toggle('heat-on', heatwaveActive);
-            hudLcd.textContent = heatwaveActive ? 'LCD #1: TAKE: HUT ROAD' : 'LCD #1: NORMAL ROUTE';
-            hudLcd.classList.toggle('heat-on', heatwaveActive);
+            btn.classList.toggle('active', active);
+            btn.textContent = active ? 'Stop Heatwave (11:00 AM)' : '11:00 AM Heatwave';
+            hudMode.textContent = active ? `MODE: ${sourceLabel || 'ALERT · MISTER ON'}` : 'MODE: NORMAL FLOW';
+            hudMode.classList.toggle('heat-on', active);
+            hudLcd.textContent = active ? 'LCD #1: TAKE: HUT ROAD' : 'LCD #1: NORMAL ROUTE';
+            hudLcd.classList.toggle('heat-on', active);
+        }
+
+        async function pollHardwareTelemetry() {
+            if (!liveSyncEnabled) return;
+            const livePill = document.getElementById('hud-live');
+            let temp = NaN, aqi = NaN, source = 'BLYNK';
+            try {
+                const res = await fetch(BLYNK_URL + "&_=" + Date.now(), { cache: "no-store" });
+                if (!res.ok) throw new Error("Blynk HTTP " + res.status);
+                const d = await res.json();
+                temp = parseFloat(d.v0);
+                aqi = parseInt(d.v2, 10);
+            } catch (e) {
+                try {
+                    const fbRes = await fetch(FIREBASE_LATEST_URL + "?t=" + Date.now(), { cache: "no-store" });
+                    if (!fbRes.ok) throw new Error("Firebase HTTP " + fbRes.status);
+                    const fb = await fbRes.json();
+                    if (fb) {
+                        temp = parseFloat(fb.temp);
+                        aqi = parseInt(fb.aqi, 10);
+                        source = 'CLOUD';
+                    }
+                } catch (_) {
+                    if (livePill) livePill.textContent = 'SYNC: OFFLINE';
+                    return;
+                }
+            }
+            if (!isNaN(temp) || !isNaN(aqi)) {
+                const alertOn = (!isNaN(temp) && temp >= 38) || (!isNaN(aqi) && aqi > 150);
+                const tStr = !isNaN(temp) ? temp.toFixed(1) + '°C' : '--°C';
+                const aStr = !isNaN(aqi) ? aqi + ' AQI' : '-- AQI';
+                if (livePill) {
+                    livePill.textContent = `${source}: ${tStr} · ${aStr} · MISTER ${alertOn ? 'ON' : 'OFF'}`;
+                    livePill.classList.toggle('heat-on', alertOn);
+                }
+                applyHardwareState(alertOn, alertOn ? 'LIVE ALERT · MISTER ON' : 'NORMAL FLOW');
+            }
+        }
+
+        window.toggleLiveSync = function() {
+            liveSyncEnabled = !liveSyncEnabled;
+            const syncBtn = document.getElementById('btn-sync');
+            syncBtn.textContent = liveSyncEnabled ? 'Live Sync: ON' : 'Live Sync: OFF';
+            if (liveSyncEnabled) {
+                pollHardwareTelemetry();
+            } else {
+                const livePill = document.getElementById('hud-live');
+                if (livePill) livePill.textContent = 'SYNC: MANUAL';
+            }
         };
+
+        window.toggleHeatwave = function() {
+            if (liveSyncEnabled) {
+                liveSyncEnabled = false;
+                document.getElementById('btn-sync').textContent = 'Live Sync: OFF';
+                const livePill = document.getElementById('hud-live');
+                if (livePill) livePill.textContent = 'SYNC: MANUAL';
+            }
+            applyHardwareState(!heatwaveActive, '11:00 AM HEATWAVE');
+        };
+
+        pollHardwareTelemetry();
+        setInterval(pollHardwareTelemetry, 4000);
 
         window.resetCamera = function() {
             if (!camera || !controls) return;
