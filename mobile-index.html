@@ -9,85 +9,62 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent !important;
+      touch-action: manipulation;
       user-select: none;
     }
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       background-color: #070c17;
-      transition: opacity 0.18s ease;
     }
-    body.page-exit { opacity: 0.18; }
 
     .m-wrap { padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 14px; }
 
     .live-bar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 14px; border-radius: 14px;
-      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(12px);
+      background: #0f172a;
       border: 1px solid rgba(56, 189, 248, 0.3);
-      animation: fadeUp 0.3s ease both;
     }
     .live-left { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 700; color: #38bdf8; letter-spacing: 0.06em; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .live-right { display: flex; align-items: center; gap: 10px; }
     .live-vals { font-size: 0.78rem; font-weight: 700; color: #f8fafc; }
+    .bell-btn {
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8; width: 30px; height: 30px; border-radius: 9px;
+      display: grid; place-items: center; cursor: pointer; font-size: 0.9rem;
+    }
+    .bell-btn:active { transform: scale(0.9); }
 
     .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+    /* Zero backdrop-filter = silky 60fps on Moto E22s */
     .m-card {
-      position: relative;
       display: flex; flex-direction: column;
       border-radius: 18px; overflow: hidden;
       text-decoration: none; color: #fff;
-      background: rgba(15, 23, 42, 0.8);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-      outline: none;
-      transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
-      opacity: 0;
-      animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      background: #10192b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      will-change: transform;
+      transition: transform 0.08s ease-out, background-color 0.08s ease-out, border-color 0.08s ease-out;
     }
-    .m-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0);
-      pointer-events: none;
-      transition: background 0.15s ease;
-    }
-    .m-card:active, .m-card.pressed {
-      transform: scale(0.955);
-      border-color: rgba(56, 189, 248, 0.7);
-      background: rgba(15, 23, 42, 0.8) !important;
-    }
-    .m-card:active::after, .m-card.pressed::after {
-      background: rgba(3, 8, 18, 0.38);
-    }
-
-    .m-card:nth-child(1) { animation-delay: 0.04s; }
-    .m-card:nth-child(2) { animation-delay: 0.08s; }
-    .m-card:nth-child(3) { animation-delay: 0.12s; }
-    .m-card:nth-child(4) { animation-delay: 0.16s; }
-    .m-card:nth-child(5) { animation-delay: 0.20s; }
-    .m-card:nth-child(6) { animation-delay: 0.24s; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
+    .m-card:active {
+      transform: scale(0.96);
+      background: #0a101d;
+      border-color: #38bdf8;
     }
 
     .vis {
       height: 86px; display: flex; align-items: center; justify-content: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
-    .v-maps   { background: radial-gradient(circle at 50% 60%, rgba(34,197,94,0.18),  rgba(9,13,22,0.88)); }
-    .v-model  { background: radial-gradient(circle at 50% 60%, rgba(56,189,248,0.18), rgba(9,13,22,0.88)); }
-    .v-status { background: radial-gradient(circle at 50% 60%, rgba(14,165,233,0.2),  rgba(9,13,22,0.88)); }
-    .v-civic  { background: radial-gradient(circle at 50% 60%, rgba(249,115,22,0.18), rgba(9,13,22,0.88)); }
-    .v-docs   { background: radial-gradient(circle at 50% 60%, rgba(168,85,247,0.18), rgba(9,13,22,0.88)); }
-    .v-admin  { background: radial-gradient(circle at 50% 60%, rgba(234,179,8,0.16),  rgba(9,13,22,0.88)); }
+    .v-maps   { background: linear-gradient(145deg, #0b1e1b, #090e19); }
+    .v-model  { background: linear-gradient(145deg, #0c1f2e, #090e19); }
+    .v-status { background: linear-gradient(145deg, #0c2233, #090e19); }
+    .v-civic  { background: linear-gradient(145deg, #241610, #090e19); }
+    .v-docs   { background: linear-gradient(145deg, #1d142c, #090e19); }
+    .v-admin  { background: linear-gradient(145deg, #231d0e, #090e19); }
     .vis svg { width: 76%; height: 76%; }
 
     .c-body { padding: 11px 12px; }
@@ -104,7 +81,10 @@
   <main class="m-wrap">
     <div class="live-bar">
       <div class="live-left"><span class="dot"></span> LIVE NODE</div>
-      <div class="live-vals" id="liveVals">Loading...</div>
+      <div class="live-right">
+        <div class="live-vals" id="liveVals">Loading...</div>
+        <button type="button" class="bell-btn" id="testNotifBtn" title="Send Locality Alert">🔔</button>
+      </div>
     </div>
 
     <div class="m-grid">
@@ -185,21 +165,6 @@
 
   <script src="js/notifications.js"></script>
   <script>
-    document.querySelectorAll('.m-card').forEach(card => {
-      card.addEventListener('click', e => {
-        e.preventDefault();
-        const target = card.getAttribute('href');
-        card.classList.add('pressed');
-        document.body.classList.add('page-exit');
-        setTimeout(() => { window.location.href = target; }, 165);
-      });
-    });
-
-    window.addEventListener('pageshow', () => {
-      document.body.classList.remove('page-exit');
-      document.querySelectorAll('.m-card.pressed').forEach(c => c.classList.remove('pressed'));
-    });
-
     fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v2&_=${Date.now()}`, { cache: "no-store" })
       .then(r => r.json())
       .then(d => {
@@ -208,8 +173,13 @@
         document.getElementById("liveVals").textContent = `${t} • ${a}`;
       }).catch(() => { document.getElementById("liveVals").textContent = "Offline"; });
 
-    // Trigger Locality Health Analysis Notification if phone Location is ON
-    if (window.UrbaNotify) UrbaNotify.pushLocalityAnalysis();
+    // Auto-push locality/node alert on open + manual bell trigger
+    if (window.UrbaNotify) {
+      UrbaNotify.pushLocalityAnalysis(false);
+      document.getElementById("testNotifBtn").addEventListener("click", () => {
+        UrbaNotify.pushLocalityAnalysis(true);
+      });
+    }
   </script>
 </body>
 </html>
