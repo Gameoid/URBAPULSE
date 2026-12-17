@@ -1,81 +1,414 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
 :root {
-    --bg: #0b0f19;
-    --surface: rgba(21, 27, 40, 0.7); /* Keeping this semi-transparent for the glass effect */
-    --accent: #00d2ff;
-    --danger: #ff4b2b;
-    --success: #27ae60;
-    --text-main: #ffffff;
-    --text-muted: #8b9bb4;
-    --border: rgba(255, 255, 255, 0.15); /* Slightly boosted border for visibility */
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Rich navy-cyan-indigo design system */
+    --bg-deep: hsl(222, 42%, 8%);
+    --bg: hsl(222, 38%, 10%);
+    --surface: hsla(218, 38%, 16%, 0.72);
+    --surface-elevated: hsla(216, 38%, 20%, 0.84);
+    --surface-glass: hsla(220, 42%, 11%, 0.82);
+
+    --accent: hsl(191, 100%, 52%);
+    --accent-2: hsl(208, 95%, 58%);
+    --accent-soft: hsla(191, 100%, 52%, 0.14);
+    --accent-border: hsla(191, 100%, 58%, 0.42);
+
+    --danger: hsl(10, 92%, 60%);
+    --danger-soft: hsla(10, 92%, 60%, 0.14);
+    --success: hsl(152, 72%, 50%);
+    --success-soft: hsla(152, 72%, 50%, 0.14);
+
+    --text-main: hsl(210, 40%, 98%);
+    --text-muted: hsl(214, 28%, 76%);
+
+    --border: hsla(196, 75%, 72%, 0.20);
+    --border-strong: hsla(196, 85%, 74%, 0.36);
+
+    /* Hue-tinted shadows */
+    --shadow-card: 0 14px 36px hsla(222, 70%, 4%, 0.48), inset 0 1px 0 hsla(195, 100%, 88%, 0.10);
+    --shadow-accent: 0 10px 28px hsla(195, 100%, 45%, 0.30);
+    --shadow-danger: 0 10px 24px hsla(10, 90%, 45%, 0.24);
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out), background 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+
+    --nav-h: 72px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
 }
 
-* {
+*, *::before, *::after {
     box-sizing: border-box;
     -webkit-font-smoothing: antialiased;
 }
 
-body {
+html, body {
     margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    max-width: 100%;
     background-color: var(--bg);
-    
-    /* Removed the linear-gradient overlay as requested */
-    background-image: url('../media/photos/BG.png');
-    
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    
     color: var(--text-main);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.55;
 }
 
-/* ... keep the rest of your card and nav styles the same ... */
+/* Desktop India-themed smart-city blueprint background (media/photos/BG.png) */
+body {
+    min-height: 100svh;
+    position: relative;
+    background-attachment: fixed;
+    background-image:
+        linear-gradient(
+            180deg,
+            hsla(222, 46%, 10%, 0.42) 0%,
+            hsla(220, 44%, 9%, 0.28) 65%,
+            hsla(222, 46%, 8%, 0.55) 100%
+        ),
+        url('../media/photos/BG.png');
+    background-size: cover, cover;
+    background-position: center, center bottom;
+    background-repeat: no-repeat, no-repeat;
+}
 
+/* Mobile portrait background (save 9:16 crop as media/photos/BG-mobile.png) */
+@media (max-width: 768px) {
+    body {
+        background-attachment: scroll;
+        background-image:
+            linear-gradient(
+                180deg,
+                hsla(222, 46%, 10%, 0.42) 0%,
+                hsla(220, 44%, 9%, 0.28) 65%,
+                hsla(222, 46%, 8%, 0.55) 100%
+            ),
+            url('../media/photos/BG-mobile.png');
+        background-size: cover, cover;
+        background-position: center, center bottom;
+        background-repeat: no-repeat, no-repeat;
+    }
+}
+
+/* Keep crisp focus ring */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* Slashed zeros & tabular numbers */
+.mono, code, .metric-value, .route-time, .pin-box {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+code {
+    background: hsla(216, 40%, 18%, 0.9);
+    border: 1px solid var(--border-strong);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--accent);
+    font-size: 0.9rem;
+}
+
+/* Fade overlapping elements together as a single group */
+.group-fade {
+    animation: groupFadeIn 0.4s var(--ease-out) both;
+    will-change: opacity, transform;
+}
+
+@keyframes groupFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .group-fade, .dot, .pulse-dot { animation: none !important; }
+    * { transition-duration: 0.01ms !important; }
+}
+
+/* Layout & Nav */
 .container {
-    max-width: 1200px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: 0 40px;
+    padding: 0 clamp(18px, 4vw, 40px);
 }
 
 nav {
-    height: 80px;
+    height: var(--nav-h);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
     border-bottom: 1px solid var(--border);
-    padding: 0 40px;
-    /* Keeping the blur on nav for a premium glass feel */
-    backdrop-filter: blur(15px); 
-    background: rgba(11, 15, 25, 0.4);
+    padding: 0 clamp(16px, 4vw, 40px);
+    background: linear-gradient(180deg, hsla(220, 44%, 13%, 0.88), hsla(220, 44%, 10%, 0.78));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 .logo {
-    font-weight: 700;
-    font-size: 1.2rem;
-    letter-spacing: 2px;
-    color: var(--accent);
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.14em;
+    background: linear-gradient(90deg, hsl(188, 100%, 62%), hsl(208, 100%, 72%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     text-decoration: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
+.nav-meta {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Buttons always on one line */
+button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn, .tab-btn {
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, hsl(188, 100%, 54%) 0%, hsl(206, 98%, 56%) 100%);
+    color: hsl(222, 52%, 8%);
+    border: 1px solid hsla(190, 100%, 82%, 0.55);
+    padding: 13px 22px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--shadow-accent), inset 0 1px 0 hsla(0, 0%, 100%, 0.45);
+    transition: var(--transition);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, hsl(188, 100%, 60%) 0%, hsl(206, 98%, 62%) 100%);
+    box-shadow: 0 14px 32px hsla(195, 100%, 48%, 0.42), inset 0 1px 0 hsla(0, 0%, 100%, 0.55);
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, hsla(200, 75%, 58%, 0.16) 0%, hsla(218, 65%, 55%, 0.14) 100%);
+    color: hsl(202, 100%, 92%);
+    border: 1px solid hsla(194, 92%, 68%, 0.42);
+    padding: 13px 22px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 22px hsla(220, 65%, 4%, 0.35), inset 0 1px 0 hsla(195, 100%, 90%, 0.16);
+    transition: var(--transition);
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: linear-gradient(135deg, hsla(194, 100%, 54%, 0.26) 0%, hsla(212, 90%, 58%, 0.22) 100%);
+    box-shadow: 0 10px 26px hsla(195, 100%, 45%, 0.22);
+}
+
+/* Glassmorphic Cards */
 .card {
-    background: var(--surface);
-    backdrop-filter: blur(20px); /* Increased blur to help text readability over the clear BG */
+    background: linear-gradient(155deg, hsla(216, 42%, 18%, 0.78) 0%, hsla(220, 40%, 12%, 0.72) 100%);
     border: 1px solid var(--border);
-    padding: 32px;
-    border-radius: 12px;
+    padding: 28px;
+    border-radius: var(--radius-md);
     text-decoration: none;
     color: inherit;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-card);
     transition: var(--transition);
     display: flex;
     flex-direction: column;
 }
 
 .card:hover {
+    border-color: var(--accent-border);
+    transform: translateY(-4px);
+    background: linear-gradient(155deg, hsla(210, 48%, 22%, 0.88) 0%, hsla(218, 42%, 14%, 0.84) 100%);
+    box-shadow: var(--shadow-card), var(--shadow-accent);
+}
+
+.card h3 {
+    margin: 0 0 8px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.card p {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* SVG Icon containers */
+.icon-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, hsla(191, 100%, 54%, 0.22) 0%, hsla(212, 92%, 58%, 0.14) 100%);
+    border: 1px solid var(--accent-border);
+    color: hsl(191, 100%, 64%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 hsla(195, 100%, 92%, 0.2);
+}
+
+.icon-badge svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Hanging quote */
+.motto-quote {
+    margin: 0 auto;
+    padding: 0;
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    font-weight: 600;
+    color: var(--accent);
+    hanging-punctuation: first last;
+    text-indent: -0.42em;
+    line-height: 1.5;
+}
+
+/* Highlight Pill */
+.highlight-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--danger-soft);
+    border: 1px solid hsla(10, 92%, 60%, 0.42);
+    color: hsl(10, 95%, 74%);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.highlight-pill--safe {
+    background: var(--success-soft);
+    border-color: hsla(152, 72%, 50%, 0.42);
+    color: hsl(152, 80%, 68%);
+}
+
+/* Segmented Tabs */
+.tab-bar {
+    display: inline-flex;
+    gap: 6px;
+    padding: 5px;
+    background: hsla(220, 44%, 10%, 0.8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(8px);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, hsl(188, 100%, 54%) 0%, hsl(206, 98%, 56%) 100%);
+    color: hsl(222, 52%, 8%);
+    box-shadow: var(--shadow-accent);
+}
+
+/* Modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: hsla(222, 55%, 5%, 0.82);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 500;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 480px;
+    background: linear-gradient(160deg, hsla(218, 40%, 16%, 0.96), hsla(222, 42%, 11%, 0.96));
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-card), var(--shadow-accent);
+}
+
+/* Form Elements */
+input, select, textarea {
+    width: 100%;
+    padding: 14px 16px;
+    background: hsla(222, 44%, 9%, 0.85);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+    transition: var(--transition);
+}
+
+input::placeholder, textarea::placeholder {
+    color: hsl(214, 22%, 58%);
+}
+
+input:focus, select:focus, textarea:focus {
     border-color: var(--accent);
-    transform: translateY(-5px);
-    background: rgba(0, 210, 255, 0.08);
+    background: hsla(218, 40%, 13%, 0.95);
+    box-shadow: 0 0 0 3px hsla(191, 100%, 52%, 0.18);
 }

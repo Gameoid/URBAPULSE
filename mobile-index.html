@@ -2,80 +2,122 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>UrbaPulse | City Resilience Engine</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="URBAPULSE Mobile App — Solar-powered street cooling and Better Maps health-gradient navigation for Sector-17, Faridabad.">
+    <meta property="og:title" content="URBAPULSE | Mobile Control Center">
+    <meta property="og:description" content="Smart-street cooling, live air telemetry, and Better Maps navigation for Sector-17, Faridabad.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="media/photos/og-banner.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="media/photos/og-banner.jpg">
+    <title>UrbaPulse | Mobile Control Center</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        nav { padding: 14px 16px; }
-        .m-hub { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.8px; text-transform: uppercase; }
-        .m-hero { text-align: center; padding: 28px 18px 20px; }
-        .m-hero h1 { font-size: 1.75rem; margin: 0 0 8px; line-height: 1.2; }
-        .m-hero p { font-size: 0.8rem; color: var(--text-muted); max-width: 330px; margin: 0 auto; line-height: 1.45; }
+        nav { height: 60px; padding: 0 16px; }
+        .m-header {
+            padding: 20px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .m-header h1 {
+            font-size: 1.75rem;
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+        }
+        .m-header p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.45;
+        }
+        .m-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .m-actions a {
+            text-align: center;
+            justify-content: center;
+            padding: 10px 12px;
+            font-size: 0.875rem;
+        }
         .m-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 12px;
-            padding: 8px 14px 28px;
+            padding: 0 16px 36px;
         }
         .m-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             padding: 16px 14px;
             text-decoration: none;
             color: inherit;
             display: flex;
             flex-direction: column;
             gap: 6px;
-            transition: transform 0.15s ease, border-color 0.2s ease;
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
         }
-        .m-card:active { transform: scale(0.97); border-color: var(--accent); }
-        .m-icon { font-size: 1.15rem; margin-bottom: 4px; }
-        .m-card h3 { margin: 0; font-size: 0.9rem; font-weight: 700; }
-        .m-card p { margin: 0; font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+        .m-card:active { transform: scale(0.98); border-color: var(--accent); }
+        .m-card .icon-badge { width: 36px; height: 36px; margin-bottom: 6px; }
+        .m-card .icon-badge svg { width: 18px; height: 18px; }
+        .m-card h3 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+        .m-card p { margin: 0; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.4; }
     </style>
 </head>
 <body>
     <nav>
-        <a href="mobile-index.html" class="logo" style="text-decoration: none;">URBAPULSE</a>
-        <span class="m-hub">SEC-17 FARIDABAD HUB</span>
+        <a href="mobile-index.html" class="logo">URBAPULSE</a>
+        <span class="nav-meta" style="font-size: 0.75rem;">SEC-17 HUB</span>
     </nav>
 
-    <section class="m-hero">
-        <h1>City Resilience Engine</h1>
-        <p>Advancing urban thermal management through high-albedo infrastructure and real-time IoT sensory networks.</p>
-    </section>
+    <header class="m-header group-fade">
+        <div>
+            <h1>URBAPULSE</h1>
+            <p>Smart-street cooling, live air telemetry, and Better Maps navigation for Sector-17, Faridabad.</p>
+        </div>
+        <div class="m-actions">
+            <a href="mobile-maps.html" class="btn-primary">Better Maps</a>
+            <a href="mobile-status.html" class="btn-secondary">Live Telemetry</a>
+        </div>
+    </header>
 
-    <main class="m-grid">
+    <main class="m-grid group-fade">
         <a href="mobile-maps.html" class="m-card">
-            <span class="m-icon">🗺️</span>
+            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
             <h3>Better Maps</h3>
-            <p>Access the Health-Gradient navigation system for optimized thermal routing.</p>
+            <p>Health-Gradient routing by Distance, Heat & AQI.</p>
         </a>
         <a href="mobile-model.html" class="m-card">
-            <span class="m-icon">📦</span>
-            <h3>Project Blueprint</h3>
-            <p>Detailed schematic of the physical Urban Grid prototype and Infrastructure nodes.</p>
+            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+            <h3>Blueprint</h3>
+            <p>3D anatomy & Tinkercad twin of the prototype.</p>
         </a>
         <a href="mobile-status.html" class="m-card">
-            <span class="m-icon">📊</span>
+            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
             <h3>Node Analytics</h3>
-            <p>Live telemetry from ESP32 sensor grid: AQI, Temperature, and CO₂.</p>
+            <p>Live Blynk & Firebase Temp, Humidity & AQI.</p>
         </a>
         <a href="mobile-complain.html" class="m-card">
-            <span class="m-icon">⚠️</span>
+            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
             <h3>Civic Action</h3>
-            <p>Public reporting interface for anomalous thermal readings and pollution hotspots.</p>
+            <p>Report issues with camera & photo upload.</p>
         </a>
         <a href="mobile-about.html" class="m-card">
-            <span class="m-icon">ℹ️</span>
-            <h3>Documentation</h3>
-            <p>Technical specifications of the Stevenson Screen and Project Architects info.</p>
+            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <h3>Docs</h3>
+            <p>Stevenson shielding & MVN-17 team.</p>
         </a>
-        <a href="mobile-admin.html" class="m-card">
-            <span class="m-icon">🔒</span>
-            <h3>Admin Portal</h3>
-            <p>Restricted access for Municipal Corporation of Faridabad authorities.</p>
+        <a href="mobile-admin.html" class="m-card" style="border-style: dashed;">
+            <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <h3>Admin Vault</h3>
+            <p>Review, resolve & export MCF tickets.</p>
         </a>
     </main>
 </body>
