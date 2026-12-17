@@ -183,8 +183,8 @@
     </div>
   </main>
 
+  <script src="js/notifications.js"></script>
   <script>
-    // Smooth dark-shade press + fade navigation (prevents white flash on tap)
     document.querySelectorAll('.m-card').forEach(card => {
       card.addEventListener('click', e => {
         e.preventDefault();
@@ -195,7 +195,6 @@
       });
     });
 
-    // Reset fade if user hits Android Back button
     window.addEventListener('pageshow', () => {
       document.body.classList.remove('page-exit');
       document.querySelectorAll('.m-card.pressed').forEach(c => c.classList.remove('pressed'));
@@ -208,6 +207,9 @@
         const a = d.v2 !== undefined ? `AQI ${Math.round(d.v2)}` : "AQI --";
         document.getElementById("liveVals").textContent = `${t} • ${a}`;
       }).catch(() => { document.getElementById("liveVals").textContent = "Offline"; });
+
+    // Trigger Locality Health Analysis Notification if phone Location is ON
+    if (window.UrbaNotify) UrbaNotify.pushLocalityAnalysis();
   </script>
 </body>
 </html>
