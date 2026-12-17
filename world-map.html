@@ -3,10 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0f19" />
-  <meta property="og:image" content="media/photos/og-banner.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="media/photos/og-banner.jpg" />
   <title>UrbaPulse | World Health Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -174,36 +170,7 @@
     #map {
       flex: 1;
       height: 100%;
-      background: #0b1120;
     }
-
-    /* Dark mode filter applied ONLY to Google Dark tiles (keeps routes & markers vivid) */
-    .dark-google-tiles {
-      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
-    }
-
-    /* Dark-themed Leaflet UI controls */
-    .leaflet-control-zoom a,
-    .leaflet-control-layers,
-    .leaflet-popup-content-wrapper,
-    .leaflet-popup-tip {
-      background: #0f172a !important;
-      color: #e2e8f0 !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
-    }
-    .leaflet-control-zoom a:hover {
-      background: #1e293b !important;
-      color: #38bdf8 !important;
-    }
-    .leaflet-control-layers-expanded {
-      padding: 8px 12px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    }
-    .leaflet-control-attribution {
-      background: rgba(11, 17, 32, 0.78) !important;
-      color: #94a3b8 !important;
-    }
-    .leaflet-control-attribution a { color: #38bdf8 !important; }
 
     @media (max-width: 780px) {
       .layout { flex-direction: column; }
@@ -213,7 +180,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a href="maps.html" class="brand">← URBAPULSE</a>
+    <a href="maps.html" class="brand">&larr; URBAPULSE</a>
     <a href="model-map.html" class="top-btn">Virtual Model Map</a>
   </header>
 
@@ -233,7 +200,7 @@
         <div id="toSug" class="suggestions"></div>
       </div>
 
-      <button id="routeBtn" class="go-btn">Show Harmful & Safe Routes</button>
+      <button id="routeBtn" class="go-btn">Show Harmful &amp; Safe Routes</button>
       <div id="statusMsg" class="status-msg"></div>
 
       <div id="harmCard" class="route-card harm">
@@ -255,29 +222,19 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     // Google Maps tile layers (zero API key required)
-    const googleDark = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
-      maxZoom: 20,
-      subdomains: ["0", "1", "2", "3"],
-      attribution: "© Google Maps",
-      className: "dark-google-tiles"
-    });
     const googleStreets = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
-      maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "© Google Maps"
+      maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "&copy; Google Maps"
     });
     const googleHybrid = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
-      maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "© Google Maps"
+      maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "&copy; Google Maps"
     });
 
     const map = L.map("map", {
       center: [28.4089, 77.3178], // Faridabad default focus
       zoom: 12,
-      layers: [googleDark]
+      layers: [googleStreets]
     });
-    L.control.layers({
-      "Google Dark": googleDark,
-      "Google Street": googleStreets,
-      "Google Satellite": googleHybrid
-    }).addTo(map);
+    L.control.layers({ "Google Street": googleStreets, "Google Satellite": googleHybrid }).addTo(map);
 
     const routeGroup = L.layerGroup().addTo(map);
 
@@ -419,7 +376,7 @@
         }
 
         const harmLine = L.geoJSON(harmfulRoute.geometry, {
-          style: { color: "#ef4444", weight: 7, opacity: 0.9 }
+          style: { color: "#ef4444", weight: 7, opacity: 0.85 }
         }).bindPopup("<b>Harmful Route</b><br>Higher AQI & traffic exposure").addTo(routeGroup);
 
         const safeLine = L.geoJSON(safeRoute.geometry, {
