@@ -102,8 +102,18 @@ jobs:
           npm install
           npx cap add android
           mkdir -p assets
-          cp media/photos/logo.png assets/icon-only.png
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19'
+          if [ -f media/photos/logo.png ]; then
+            cp media/photos/logo.png assets/icon-only.png
+          elif [ -f media/photos/logo.jpg ]; then
+            convert media/photos/logo.jpg assets/icon-only.png 2>/dev/null || cp media/photos/logo.jpg assets/icon-only.jpg
+          elif [ -f media/photos/logo.jpeg ]; then
+            convert media/photos/logo.jpeg assets/icon-only.png 2>/dev/null || cp media/photos/logo.jpeg assets/icon-only.jpg
+          else
+            echo "Warning: No logo found in media/photos/logo.{png,jpg,jpeg}"
+          fi
+          if [ -f assets/icon-only.png ] || [ -f assets/icon-only.jpg ]; then
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19'
+          fi
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity/<activity android:screenOrientation="fullSensor"/' android/app/src/main/AndroidManifest.xml
 
