@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta property="og:title" content="UrbaPulse | Better Maps" />
+  <meta property="og:image" content="media/photos/og-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="media/photos/og-banner.jpg" />
   <title>UrbaPulse | Better Maps</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
@@ -12,19 +17,11 @@
       min-height: 100vh;
       font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
       color: #f8fafc;
-      background-color: #090d16;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.16), transparent 55%),
-        linear-gradient(180deg, rgba(9, 13, 22, 0.72), rgba(9, 13, 22, 0.9)),
-        url('BG.png');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
     }
 
     .topbar {
-      height: 64px;
-      padding: 0 28px;
+      height: 60px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -35,32 +32,32 @@
     .brand {
       color: #38bdf8;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       letter-spacing: 0.14em;
       text-decoration: none;
     }
     .top-links {
       display: flex;
-      gap: 22px;
+      gap: 14px;
       align-items: center;
     }
     .top-links a {
       color: #94a3b8;
       text-decoration: none;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       font-weight: 600;
       transition: color 0.2s;
     }
     .top-links a:hover, .top-links a.active { color: #ffffff; }
 
     .hub-container {
-      min-height: calc(100vh - 64px);
+      min-height: calc(100vh - 60px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 32px 20px;
-      gap: 32px;
+      padding: 24px 16px 36px;
+      gap: 24px;
     }
 
     .hub-header {
@@ -76,7 +73,7 @@
       gap: 8px;
       padding: 5px 14px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -96,7 +93,7 @@
 
     .hub-header h1 {
       margin: 0;
-      font-size: clamp(2rem, 4vw, 2.9rem);
+      font-size: clamp(1.9rem, 7vw, 2.5rem);
       font-weight: 800;
       letter-spacing: -0.02em;
       background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
@@ -106,10 +103,10 @@
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(280px, 370px));
-      gap: 24px;
+      grid-template-columns: 1fr;
+      gap: 18px;
       width: 100%;
-      max-width: 780px;
+      max-width: 380px;
       justify-content: center;
     }
 
@@ -127,15 +124,14 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .portal-card:hover {
-      transform: translateY(-6px);
+    .portal-card:active {
+      transform: scale(0.98);
       border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 26px 60px rgba(14, 165, 233, 0.22);
     }
 
     .card-visual {
       position: relative;
-      height: 175px;
+      height: 155px;
       background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.16), rgba(9, 13, 22, 0.92));
       display: flex;
       align-items: center;
@@ -149,10 +145,6 @@
     .card-visual svg {
       width: 82%;
       height: 82%;
-      transition: transform 0.35s ease;
-    }
-    .portal-card:hover .card-visual svg {
-      transform: scale(1.06);
     }
 
     .tag-pill {
@@ -161,7 +153,7 @@
       left: 14px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -172,19 +164,19 @@
     .tag-pill.live { color: #4ade80; border-color: rgba(74, 222, 128, 0.4); }
 
     .card-footer {
-      padding: 18px 22px;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .card-title {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
     .arrow-chip {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       display: grid;
       place-items: center;
@@ -192,26 +184,16 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #38bdf8;
       font-size: 1rem;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .portal-card:hover .arrow-chip {
-      background: #0ea5e9;
-      color: #fff;
-      transform: translateX(3px);
-    }
-
-    @media (max-width: 680px) {
-      .cards-grid { grid-template-columns: 1fr; max-width: 360px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a href="index.html" class="brand">URBAPULSE</a>
+    <a href="mobile-index.html" class="brand">URBAPULSE</a>
     <nav class="top-links">
-      <a href="index.html">Home</a>
-      <a href="status.html">Status</a>
-      <a href="maps.html" class="active">Better Maps</a>
+      <a href="mobile-index.html">Home</a>
+      <a href="mobile-status.html">Status</a>
+      <a href="mobile-maps.html" class="active">Maps</a>
     </nav>
   </header>
 
@@ -225,11 +207,9 @@
     </div>
 
     <div class="cards-grid">
-      <!-- Card 1: 3D Virtual Model Map -->
       <a href="model-map.html" class="portal-card">
         <div class="card-visual">
           <span class="tag-pill live">3D Live Sync</span>
-          <!-- Mini Isometric Model Preview -->
           <svg viewBox="0 0 260 150" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(130,78) scale(1,0.56) rotate(-35) translate(-95,-70)">
               <rect x="0" y="0" width="190" height="140" rx="10" fill="#14532d" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2"/>
@@ -238,7 +218,6 @@
               <rect x="112" y="54" width="28" height="78" fill="#1e293b"/>
               <rect x="12" y="64" width="34" height="46" rx="3" fill="#dc2626"/>
               <rect x="148" y="68" width="32" height="42" rx="3" fill="#d4b483"/>
-              <!-- Glowing Road LEDs -->
               <line x1="16" y1="40" x2="174" y2="40" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
               <line x1="68" y1="62" x2="68" y2="124" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
               <line x1="126" y1="62" x2="126" y2="124" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
@@ -247,24 +226,20 @@
         </div>
         <div class="card-footer">
           <span class="card-title">Virtual Model Map</span>
-          <span class="arrow-chip">&rarr;</span>
+          <span class="arrow-chip">→</span>
         </div>
       </a>
 
-      <!-- Card 2: World Health Map -->
       <a href="world-map.html" class="portal-card">
         <div class="card-visual world-bg">
           <span class="tag-pill">Google Overlay</span>
-          <!-- Mini Dual-Route Preview -->
           <svg viewBox="0 0 260 150" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g stroke="#334155" stroke-width="1" opacity="0.45">
               <line x1="20" y1="35" x2="240" y2="35"/><line x1="20" y1="75" x2="240" y2="75"/>
               <line x1="20" y1="115" x2="240" y2="115"/><line x1="70" y1="15" x2="70" y2="135"/>
               <line x1="130" y1="15" x2="130" y2="135"/><line x1="190" y1="15" x2="190" y2="135"/>
             </g>
-            <!-- Harmful Route (Red) -->
             <path d="M 48 112 C 95 105, 118 42, 212 42" stroke="#ef4444" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
-            <!-- Safe Route (Green) -->
             <path d="M 48 112 C 110 128, 170 98, 212 42" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
             <circle cx="48" cy="112" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
             <circle cx="212" cy="42" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2.5"/>
@@ -272,14 +247,13 @@
         </div>
         <div class="card-footer">
           <span class="card-title">World Health Map</span>
-          <span class="arrow-chip">&rarr;</span>
+          <span class="arrow-chip">→</span>
         </div>
       </a>
     </div>
   </main>
 
   <script>
-    // Subtle live AQI badge from Blynk Cloud
     fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v2&_=${Date.now()}`, { cache: "no-store" })
       .then(r => r.json())
       .then(d => {
