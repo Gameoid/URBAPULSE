@@ -1,35 +1,36 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
 :root {
-    /* Single-hue navy-cyan design system */
-    --bg-deep: hsl(220, 42%, 6%);
-    --bg: hsl(220, 40%, 7%);
-    --surface: hsl(218, 34%, 11%);
-    --surface-elevated: hsl(216, 32%, 14%);
-    --surface-glass: hsla(218, 36%, 10%, 0.90);
+    /* Rich navy-cyan-indigo design system */
+    --bg-deep: hsl(222, 42%, 8%);
+    --bg: hsl(222, 38%, 10%);
+    --surface: hsla(218, 38%, 16%, 0.72);
+    --surface-elevated: hsla(216, 38%, 20%, 0.84);
+    --surface-glass: hsla(220, 42%, 11%, 0.82);
 
-    --accent: hsl(191, 100%, 50%);
-    --accent-soft: hsla(191, 100%, 50%, 0.12);
-    --accent-border: hsla(191, 100%, 50%, 0.35);
+    --accent: hsl(191, 100%, 52%);
+    --accent-2: hsl(208, 95%, 58%);
+    --accent-soft: hsla(191, 100%, 52%, 0.14);
+    --accent-border: hsla(191, 100%, 58%, 0.42);
 
     --danger: hsl(10, 92%, 60%);
-    --danger-soft: hsla(10, 92%, 60%, 0.12);
-    --success: hsl(152, 72%, 48%);
-    --success-soft: hsla(152, 72%, 48%, 0.12);
+    --danger-soft: hsla(10, 92%, 60%, 0.14);
+    --success: hsl(152, 72%, 50%);
+    --success-soft: hsla(152, 72%, 50%, 0.14);
 
     --text-main: hsl(210, 40%, 98%);
-    --text-muted: hsl(214, 24%, 70%);
+    --text-muted: hsl(214, 28%, 76%);
 
-    --border: hsla(195, 65%, 65%, 0.16);
-    --border-strong: hsla(195, 65%, 65%, 0.30);
+    --border: hsla(196, 75%, 72%, 0.20);
+    --border-strong: hsla(196, 85%, 74%, 0.36);
 
     /* Hue-tinted shadows */
-    --shadow-card: 0 12px 32px hsla(220, 65%, 3%, 0.55), 0 0 0 1px var(--border);
-    --shadow-accent: 0 10px 28px hsla(191, 100%, 40%, 0.18);
-    --shadow-danger: 0 10px 24px hsla(10, 90%, 45%, 0.18);
+    --shadow-card: 0 14px 36px hsla(222, 70%, 4%, 0.48), inset 0 1px 0 hsla(195, 100%, 88%, 0.10);
+    --shadow-accent: 0 10px 28px hsla(195, 100%, 45%, 0.30);
+    --shadow-danger: 0 10px 24px hsla(10, 90%, 45%, 0.24);
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out), background-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+    --transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out), background 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
 
     --nav-h: 72px;
     --radius-sm: 8px;
@@ -55,32 +56,38 @@ html, body {
     line-height: 1.55;
 }
 
-/* Pure CSS/SVG smart-city blueprint grid + eased single-hue radial glow */
+/* Layered atmospheric gradients + crisp dual-scale blueprint grid */
 body {
     min-height: 100svh;
     position: relative;
+    background-attachment: fixed;
     background-image:
         radial-gradient(
-            ellipse 85% 50% at 50% -5%,
-            hsla(191, 100%, 50%, 0.16) 0%,
-            hsla(191, 100%, 50%, 0.06) 38%,
-            hsla(191, 100%, 50%, 0.015) 70%,
-            transparent 100%
+            ellipse 70% 48% at 15% 0%,
+            hsla(192, 100%, 52%, 0.26) 0%,
+            hsla(192, 100%, 48%, 0.08) 42%,
+            transparent 74%
         ),
         radial-gradient(
-            ellipse 55% 40% at 88% 85%,
-            hsla(191, 100%, 50%, 0.08) 0%,
-            hsla(191, 100%, 50%, 0.02) 50%,
-            transparent 100%
+            ellipse 65% 50% at 88% 12%,
+            hsla(222, 92%, 62%, 0.22) 0%,
+            hsla(222, 85%, 52%, 0.07) 46%,
+            transparent 76%
         ),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M64 0H0v64' fill='none' stroke='rgba(0,210,255,0.065)' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='1.5' fill='rgba(0,210,255,0.18)'/%3E%3C/svg%3E"),
+        radial-gradient(
+            ellipse 60% 45% at 72% 95%,
+            hsla(176, 85%, 45%, 0.18) 0%,
+            hsla(176, 80%, 40%, 0.05) 45%,
+            transparent 75%
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cpath d='M32 0v128M64 0v128M96 0v128M0 32h128M0 64h128M0 96h128' fill='none' stroke='rgba(125,211,252,0.08)' stroke-width='1'/%3E%3Cpath d='M128 0H0v128' fill='none' stroke='rgba(56,189,248,0.18)' stroke-width='1.1'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(56,189,248,0.42)'/%3E%3C/svg%3E"),
         linear-gradient(
-            180deg,
-            hsl(220, 42%, 6%) 0%,
-            hsl(219, 40%, 7.5%) 50%,
-            hsl(220, 42%, 6%) 100%
+            145deg,
+            hsl(224, 46%, 11%) 0%,
+            hsl(219, 44%, 13%) 48%,
+            hsl(208, 46%, 11%) 100%
         );
-    background-size: 100% 100%, 100% 100%, 64px 64px, 100% 100%;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 128px 128px, 100% 100%;
 }
 
 /* Keep crisp focus ring */
@@ -98,8 +105,8 @@ body {
 }
 
 code {
-    background: var(--surface-elevated);
-    border: 1px solid var(--border);
+    background: hsla(216, 40%, 18%, 0.9);
+    border: 1px solid var(--border-strong);
     padding: 4px 10px;
     border-radius: var(--radius-sm);
     color: var(--accent);
@@ -137,8 +144,9 @@ nav {
     gap: 16px;
     border-bottom: 1px solid var(--border);
     padding: 0 clamp(16px, 4vw, 40px);
-    background: var(--surface-glass);
-    backdrop-filter: blur(12px);
+    background: linear-gradient(180deg, hsla(220, 44%, 13%, 0.88), hsla(220, 44%, 10%, 0.78));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -148,7 +156,10 @@ nav {
     font-weight: 800;
     font-size: 1.15rem;
     letter-spacing: 0.14em;
-    color: var(--accent);
+    background: linear-gradient(90deg, hsl(188, 100%, 62%), hsl(208, 100%, 72%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     text-decoration: none;
     white-space: nowrap;
     display: inline-flex;
@@ -176,23 +187,24 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: var(--accent);
-    color: hsl(220, 45%, 8%);
-    border: none;
+    background: linear-gradient(135deg, hsl(188, 100%, 54%) 0%, hsl(206, 98%, 56%) 100%);
+    color: hsl(222, 52%, 8%);
+    border: 1px solid hsla(190, 100%, 82%, 0.55);
     padding: 13px 22px;
     border-radius: var(--radius-sm);
     font-size: 0.9375rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: var(--shadow-accent);
+    box-shadow: var(--shadow-accent), inset 0 1px 0 hsla(0, 0%, 100%, 0.45);
     transition: var(--transition);
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    background: hsl(191, 100%, 58%);
+    background: linear-gradient(135deg, hsl(188, 100%, 60%) 0%, hsl(206, 98%, 62%) 100%);
+    box-shadow: 0 14px 32px hsla(195, 100%, 48%, 0.42), inset 0 1px 0 hsla(0, 0%, 100%, 0.55);
 }
 
 .btn-secondary {
@@ -200,31 +212,38 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: var(--surface-elevated);
-    color: var(--text-main);
-    border: 1px solid var(--border-strong);
+    background: linear-gradient(135deg, hsla(200, 75%, 58%, 0.16) 0%, hsla(218, 65%, 55%, 0.14) 100%);
+    color: hsl(202, 100%, 92%);
+    border: 1px solid hsla(194, 92%, 68%, 0.42);
     padding: 13px 22px;
     border-radius: var(--radius-sm);
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 22px hsla(220, 65%, 4%, 0.35), inset 0 1px 0 hsla(195, 100%, 90%, 0.16);
     transition: var(--transition);
 }
 
 .btn-secondary:hover {
+    transform: translateY(-2px);
     border-color: var(--accent);
-    background: var(--accent-soft);
+    background: linear-gradient(135deg, hsla(194, 100%, 54%, 0.26) 0%, hsla(212, 90%, 58%, 0.22) 100%);
+    box-shadow: 0 10px 26px hsla(195, 100%, 45%, 0.22);
 }
 
-/* Cards */
+/* Glassmorphic Cards */
 .card {
-    background: var(--surface);
+    background: linear-gradient(155deg, hsla(216, 42%, 18%, 0.78) 0%, hsla(220, 40%, 12%, 0.72) 100%);
     border: 1px solid var(--border);
     padding: 28px;
     border-radius: var(--radius-md);
     text-decoration: none;
     color: inherit;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     box-shadow: var(--shadow-card);
     transition: var(--transition);
     display: flex;
@@ -234,7 +253,7 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
 .card:hover {
     border-color: var(--accent-border);
     transform: translateY(-4px);
-    background: var(--surface-elevated);
+    background: linear-gradient(155deg, hsla(210, 48%, 22%, 0.88) 0%, hsla(218, 42%, 14%, 0.84) 100%);
     box-shadow: var(--shadow-card), var(--shadow-accent);
 }
 
@@ -257,14 +276,15 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
     width: 42px;
     height: 42px;
     border-radius: 10px;
-    background: var(--accent-soft);
+    background: linear-gradient(135deg, hsla(191, 100%, 54%, 0.22) 0%, hsla(212, 92%, 58%, 0.14) 100%);
     border: 1px solid var(--accent-border);
-    color: var(--accent);
+    color: hsl(191, 100%, 64%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 16px;
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 hsla(195, 100%, 92%, 0.2);
 }
 
 .icon-badge svg {
@@ -297,8 +317,8 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
     padding: 6px 14px;
     border-radius: 999px;
     background: var(--danger-soft);
-    border: 1px solid hsla(10, 92%, 60%, 0.4);
-    color: hsl(10, 95%, 72%);
+    border: 1px solid hsla(10, 92%, 60%, 0.42);
+    color: hsl(10, 95%, 74%);
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -307,8 +327,8 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
 
 .highlight-pill--safe {
     background: var(--success-soft);
-    border-color: hsla(152, 72%, 48%, 0.4);
-    color: hsl(152, 80%, 66%);
+    border-color: hsla(152, 72%, 50%, 0.42);
+    color: hsl(152, 80%, 68%);
 }
 
 /* Segmented Tabs */
@@ -316,9 +336,10 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
     display: inline-flex;
     gap: 6px;
     padding: 5px;
-    background: var(--bg-deep);
+    background: hsla(220, 44%, 10%, 0.8);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
+    backdrop-filter: blur(8px);
 }
 
 .tab-btn {
@@ -334,8 +355,8 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
 }
 
 .tab-btn.active {
-    background: var(--accent);
-    color: hsl(220, 45%, 8%);
+    background: linear-gradient(135deg, hsl(188, 100%, 54%) 0%, hsl(206, 98%, 56%) 100%);
+    color: hsl(222, 52%, 8%);
     box-shadow: var(--shadow-accent);
 }
 
@@ -343,8 +364,8 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: hsla(220, 50%, 4%, 0.82);
-    backdrop-filter: blur(8px);
+    background: hsla(222, 55%, 5%, 0.82);
+    backdrop-filter: blur(10px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -359,7 +380,7 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
 .modal-box {
     width: 100%;
     max-width: 480px;
-    background: var(--surface);
+    background: linear-gradient(160deg, hsla(218, 40%, 16%, 0.96), hsla(222, 42%, 11%, 0.96));
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
     padding: 28px;
@@ -370,7 +391,7 @@ button, .btn, .btn-primary, .btn-secondary, .submit-btn, .nav-btn, .resolve-btn,
 input, select, textarea {
     width: 100%;
     padding: 14px 16px;
-    background: var(--bg-deep);
+    background: hsla(222, 44%, 9%, 0.85);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     color: var(--text-main);
@@ -381,11 +402,11 @@ input, select, textarea {
 }
 
 input::placeholder, textarea::placeholder {
-    color: hsl(214, 20%, 54%);
+    color: hsl(214, 22%, 58%);
 }
 
 input:focus, select:focus, textarea:focus {
     border-color: var(--accent);
-    background: var(--surface);
-    box-shadow: 0 0 0 3px hsla(191, 100%, 50%, 0.16);
+    background: hsla(218, 40%, 13%, 0.95);
+    box-shadow: 0 0 0 3px hsla(191, 100%, 52%, 0.18);
 }
