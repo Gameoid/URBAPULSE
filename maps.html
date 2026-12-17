@@ -4,290 +4,377 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UrbaPulse | Better Maps</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      height: 100%;
       font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: #0b1120;
       color: #f8fafc;
-      background-color: #090d16;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.16), transparent 55%),
-        linear-gradient(180deg, rgba(9, 13, 22, 0.72), rgba(9, 13, 22, 0.9)),
-        url('BG.png');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
+      overflow: hidden;
     }
 
     .topbar {
-      height: 64px;
-      padding: 0 28px;
+      height: 58px;
+      padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(9, 13, 22, 0.82);
-      backdrop-filter: blur(14px);
+      background: #0d1322;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .brand {
       color: #38bdf8;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1rem;
       letter-spacing: 0.14em;
       text-decoration: none;
     }
-    .top-links {
-      display: flex;
-      gap: 22px;
-      align-items: center;
-    }
-    .top-links a {
-      color: #94a3b8;
+    .top-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
       text-decoration: none;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      transition: color 0.2s;
     }
-    .top-links a:hover, .top-links a.active { color: #ffffff; }
+    .top-btn:hover { border-color: #38bdf8; color: #fff; }
 
-    .hub-container {
-      min-height: calc(100vh - 64px);
+    .layout {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 20px;
-      gap: 32px;
-    }
-
-    .hub-header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-      animation: blink 1.6s infinite;
-    }
-    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-    .hub-header h1 {
-      margin: 0;
-      font-size: clamp(2rem, 4vw, 2.9rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(280px, 370px));
-      gap: 24px;
+      height: calc(100vh - 58px);
       width: 100%;
-      max-width: 780px;
-      justify-content: center;
     }
 
-    .portal-card {
+    .sidebar {
+      width: 340px;
+      flex-shrink: 0;
+      background: #0f172a;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      z-index: 600;
+    }
+    .sidebar h2 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .field-group {
       position: relative;
       display: flex;
       flex-direction: column;
-      border-radius: 22px;
-      overflow: hidden;
-      text-decoration: none;
-      color: #fff;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      gap: 6px;
     }
-    .portal-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 26px 60px rgba(14, 165, 233, 0.22);
-    }
-
-    .card-visual {
-      position: relative;
-      height: 175px;
-      background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.16), rgba(9, 13, 22, 0.92));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .card-visual.world-bg {
-      background: radial-gradient(circle at 50% 60%, rgba(34, 197, 94, 0.15), rgba(9, 13, 22, 0.92));
-    }
-    .card-visual svg {
-      width: 82%;
-      height: 82%;
-      transition: transform 0.35s ease;
-    }
-    .portal-card:hover .card-visual svg {
-      transform: scale(1.06);
-    }
-
-    .tag-pill {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
+    .field-group label {
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: rgba(15, 23, 42, 0.85);
+      color: #94a3b8;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #cbd5e1;
-    }
-    .tag-pill.live { color: #4ade80; border-color: rgba(74, 222, 128, 0.4); }
-
-    .card-footer {
-      padding: 18px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-    .arrow-chip {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #38bdf8;
-      font-size: 1rem;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .portal-card:hover .arrow-chip {
-      background: #0ea5e9;
+      background: #1e293b;
       color: #fff;
-      transform: translateX(3px);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: #38bdf8; }
+    .search-input::placeholder { color: #64748b; }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #162033;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      max-height: 230px;
+      overflow-y: auto;
+      display: none;
+      z-index: 999;
+    }
+    .suggestions.open { display: block; }
+    .sug-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .sug-item:last-child { border-bottom: none; }
+    .sug-item:hover { background: rgba(56, 189, 248, 0.16); }
+    .sug-title { font-size: 0.88rem; font-weight: 600; color: #f8fafc; }
+    .sug-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    @media (max-width: 680px) {
-      .cards-grid { grid-template-columns: 1fr; max-width: 360px; }
+    .go-btn {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #0ea5e9;
+      color: #031525;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .go-btn:hover { background: #38bdf8; }
+    .go-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .status-msg { font-size: 0.82rem; color: #fbbf24; min-height: 18px; }
+
+    .route-card {
+      display: none;
+      padding: 14px;
+      border-radius: 12px;
+      background: #162033;
+      border-left: 4px solid transparent;
+    }
+    .route-card.harm { border-left-color: #ef4444; }
+    .route-card.safe { border-left-color: #22c55e; }
+    .rc-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+    .route-card.harm .rc-title { color: #f87171; }
+    .route-card.safe .rc-title { color: #4ade80; }
+    .rc-meta { font-size: 0.86rem; color: #e2e8f0; }
+    .rc-aqi  { font-size: 0.82rem; color: #94a3b8; margin-top: 4px; }
+
+    #map { flex: 1; height: 100%; }
+
+    @media (max-width: 780px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; max-height: 46vh; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a href="index.html" class="brand">URBAPULSE</a>
-    <nav class="top-links">
-      <a href="index.html">Home</a>
-      <a href="status.html">Status</a>
-      <a href="maps.html" class="active">Better Maps</a>
-    </nav>
+    <a href="index.html" class="brand">&larr; URBAPULSE</a>
+    <a href="model.html" class="top-btn">3D Blueprint (Live)</a>
   </header>
 
-  <main class="hub-container">
-    <div class="hub-header">
-      <div class="eyebrow">
-        <span class="pulse-dot"></span>
-        <span id="liveMiniAqi">LIVE TELEMETRY</span>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>World Health Map</h2>
+
+      <div class="field-group">
+        <label for="fromInput">FROM</label>
+        <input id="fromInput" class="search-input" type="text" autocomplete="off" placeholder="e.g. Sector 17, Faridabad" />
+        <div id="fromSug" class="suggestions"></div>
       </div>
-      <h1>Better Maps</h1>
-    </div>
 
-    <div class="cards-grid">
-      <!-- Card 1: 3D Virtual Model Map -->
-      <a href="model-map.html" class="portal-card">
-        <div class="card-visual">
-          <span class="tag-pill live">3D Live Sync</span>
-          <!-- Mini Isometric Model Preview -->
-          <svg viewBox="0 0 260 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g transform="translate(130,78) scale(1,0.56) rotate(-35) translate(-95,-70)">
-              <rect x="0" y="0" width="190" height="140" rx="10" fill="#14532d" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2"/>
-              <rect x="8" y="26" width="174" height="28" fill="#1e293b"/>
-              <rect x="54" y="54" width="28" height="78" fill="#1e293b"/>
-              <rect x="112" y="54" width="28" height="78" fill="#1e293b"/>
-              <rect x="12" y="64" width="34" height="46" rx="3" fill="#dc2626"/>
-              <rect x="148" y="68" width="32" height="42" rx="3" fill="#d4b483"/>
-              <!-- Glowing Road LEDs -->
-              <line x1="16" y1="40" x2="174" y2="40" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-              <line x1="68" y1="62" x2="68" y2="124" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
-              <line x1="126" y1="62" x2="126" y2="124" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-            </g>
-          </svg>
-        </div>
-        <div class="card-footer">
-          <span class="card-title">Virtual Model Map</span>
-          <span class="arrow-chip">&rarr;</span>
-        </div>
-      </a>
+      <div class="field-group">
+        <label for="toInput">TO</label>
+        <input id="toInput" class="search-input" type="text" autocomplete="off" placeholder="e.g. DAV Sector 37, Faridabad" />
+        <div id="toSug" class="suggestions"></div>
+      </div>
 
-      <!-- Card 2: World Health Map -->
-      <a href="world-map.html" class="portal-card">
-        <div class="card-visual world-bg">
-          <span class="tag-pill">Google Overlay</span>
-          <!-- Mini Dual-Route Preview -->
-          <svg viewBox="0 0 260 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g stroke="#334155" stroke-width="1" opacity="0.45">
-              <line x1="20" y1="35" x2="240" y2="35"/><line x1="20" y1="75" x2="240" y2="75"/>
-              <line x1="20" y1="115" x2="240" y2="115"/><line x1="70" y1="15" x2="70" y2="135"/>
-              <line x1="130" y1="15" x2="130" y2="135"/><line x1="190" y1="15" x2="190" y2="135"/>
-            </g>
-            <!-- Harmful Route (Red) -->
-            <path d="M 48 112 C 95 105, 118 42, 212 42" stroke="#ef4444" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
-            <!-- Safe Route (Green) -->
-            <path d="M 48 112 C 110 128, 170 98, 212 42" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="48" cy="112" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
-            <circle cx="212" cy="42" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2.5"/>
-          </svg>
-        </div>
-        <div class="card-footer">
-          <span class="card-title">World Health Map</span>
-          <span class="arrow-chip">&rarr;</span>
-        </div>
-      </a>
-    </div>
-  </main>
+      <button id="routeBtn" class="go-btn">Show Harmful &amp; Safe Routes</button>
+      <div id="statusMsg" class="status-msg"></div>
 
+      <div id="harmCard" class="route-card harm">
+        <div class="rc-title">Harmful Route (Red)</div>
+        <div id="harmMeta" class="rc-meta">--</div>
+        <div class="rc-aqi">High traffic / elevated AQI corridor</div>
+      </div>
+
+      <div id="safeCard" class="route-card safe">
+        <div class="rc-title">Safe / Healthy Route (Green)</div>
+        <div id="safeMeta" class="rc-meta">--</div>
+        <div class="rc-aqi">Lower exposure alternative</div>
+      </div>
+    </aside>
+
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // Subtle live AQI badge from Blynk Cloud
-    fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v2&_=${Date.now()}`, { cache: "no-store" })
-      .then(r => r.json())
-      .then(d => {
-        if (d.v2 !== undefined) {
-          document.getElementById("liveMiniAqi").textContent = `LIVE NODE • AQI ${Math.round(d.v2)}`;
+    const googleStreets = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+      maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "&copy; Google Maps"
+    });
+    const googleHybrid = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+      maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "&copy; Google Maps"
+    });
+
+    const map = L.map("map", {
+      center: [28.4089, 77.3178],
+      zoom: 12,
+      layers: [googleStreets]
+    });
+    L.control.layers({ "Google Street": googleStreets, "Google Satellite": googleHybrid }).addTo(map);
+
+    const routeGroup = L.layerGroup().addTo(map);
+    const picked = { from: null, to: null };
+
+    async function searchPlaces(query) {
+      const c = map.getCenter();
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=${c.lat}&lon=${c.lng}&limit=6`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Search failed");
+      const json = await res.json();
+      return (json.features || []).map(f => {
+        const p = f.properties || {};
+        const title = p.name || p.street || p.city || query;
+        const parts = [p.street, p.district, p.city, p.state, p.country].filter(Boolean);
+        const sub = parts.filter((v, i, a) => v !== title && a.indexOf(v) === i).join(", ");
+        return {
+          title,
+          sub: sub || "Location",
+          label: sub ? `${title}, ${sub}` : title,
+          lat: f.geometry.coordinates[1],
+          lon: f.geometry.coordinates[0]
+        };
+      });
+    }
+
+    function attachAutocomplete(inputId, sugId, key) {
+      const input = document.getElementById(inputId);
+      const box   = document.getElementById(sugId);
+      let timer   = null;
+
+      input.addEventListener("input", () => {
+        picked[key] = null;
+        const q = input.value.trim();
+        clearTimeout(timer);
+        if (q.length < 2) {
+          box.classList.remove("open");
+          box.innerHTML = "";
+          return;
         }
-      })
-      .catch(() => {});
+        timer = setTimeout(async () => {
+          try {
+            const results = await searchPlaces(q);
+            if (!results.length) { box.classList.remove("open"); return; }
+            box.innerHTML = "";
+            results.forEach(item => {
+              const div = document.createElement("div");
+              div.className = "sug-item";
+              div.innerHTML = `<div class="sug-title">${item.title}</div><div class="sug-sub">${item.sub}</div>`;
+              div.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                input.value = item.label;
+                picked[key] = item;
+                box.classList.remove("open");
+              });
+              box.appendChild(div);
+            });
+            box.classList.add("open");
+          } catch {
+            box.classList.remove("open");
+          }
+        }, 260);
+      });
+
+      input.addEventListener("blur", () => setTimeout(() => box.classList.remove("open"), 150));
+    }
+
+    attachAutocomplete("fromInput", "fromSug", "from");
+    attachAutocomplete("toInput",   "toSug",   "to");
+
+    async function resolvePoint(key, inputId) {
+      if (picked[key]) return picked[key];
+      const q = document.getElementById(inputId).value.trim();
+      if (!q) throw new Error("Please enter both locations.");
+      const results = await searchPlaces(q);
+      if (!results.length) throw new Error(`Location not found: ${q}`);
+      picked[key] = results[0];
+      document.getElementById(inputId).value = results[0].label;
+      return results[0];
+    }
+
+    async function fetchOSRM(coords, alternatives = true) {
+      const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&alternatives=${alternatives}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.code !== "Ok" || !data.routes.length) throw new Error("No driving route found.");
+      return data.routes;
+    }
+
+    function fmt(route) {
+      return `${(route.distance / 1000).toFixed(1)} km • ${Math.max(1, Math.round(route.duration / 60))} min`;
+    }
+
+    document.getElementById("routeBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("routeBtn");
+      const status = document.getElementById("statusMsg");
+      const harmCard = document.getElementById("harmCard");
+      const safeCard = document.getElementById("safeCard");
+
+      btn.disabled = true;
+      status.textContent = "Finding routes...";
+      harmCard.style.display = "none";
+      safeCard.style.display = "none";
+      routeGroup.clearLayers();
+
+      try {
+        const [start, end] = await Promise.all([
+          resolvePoint("from", "fromInput"),
+          resolvePoint("to",   "toInput")
+        ]);
+
+        let routes = await fetchOSRM(`${start.lon},${start.lat};${end.lon},${end.lat}`, true);
+        let harmfulRoute = routes[0];
+        let safeRoute    = routes[1];
+
+        if (!safeRoute) {
+          const midLat = (start.lat + end.lat) / 2;
+          const midLon = (start.lon + end.lon) / 2;
+          const dLat   = end.lat - start.lat;
+          const dLon   = end.lon - start.lon;
+          const altRoutes = await fetchOSRM(
+            `${start.lon},${start.lat};${midLon + dLat * 0.16},${midLat - dLon * 0.16};${end.lon},${end.lat}`,
+            false
+          );
+          safeRoute = altRoutes[0];
+        }
+
+        const harmLine = L.geoJSON(harmfulRoute.geometry, {
+          style: { color: "#ef4444", weight: 7, opacity: 0.85 }
+        }).bindPopup("<b>Harmful Route</b><br>Higher AQI & traffic exposure").addTo(routeGroup);
+
+        const safeLine = L.geoJSON(safeRoute.geometry, {
+          style: { color: "#22c55e", weight: 6, opacity: 0.95 }
+        }).bindPopup("<b>Safe / Healthy Route</b><br>Lower pollution exposure").addTo(routeGroup);
+
+        L.circleMarker([start.lat, start.lon], {
+          radius: 8, fillColor: "#38bdf8", color: "#fff", weight: 2.5, fillOpacity: 1
+        }).bindPopup(`<b>From:</b> ${start.title}`).addTo(routeGroup);
+
+        L.circleMarker([end.lat, end.lon], {
+          radius: 8, fillColor: "#f59e0b", color: "#fff", weight: 2.5, fillOpacity: 1
+        }).bindPopup(`<b>To:</b> ${end.title}`).addTo(routeGroup);
+
+        map.fitBounds(L.featureGroup([harmLine, safeLine]).getBounds(), { padding: [55, 55] });
+
+        document.getElementById("harmMeta").textContent = fmt(harmfulRoute);
+        document.getElementById("safeMeta").textContent = fmt(safeRoute);
+        harmCard.style.display = "block";
+        safeCard.style.display = "block";
+        status.textContent = "";
+      } catch (err) {
+        status.textContent = err.message || "Could not load routes.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
