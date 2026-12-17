@@ -219,7 +219,7 @@
     <div id="panel-anatomy" class="tab-panel active group-fade">
         <div class="schematic-container" id="canvas-stage">
             <div class="hud-top">
-                <span class="hud-pill mono" id="hud-mode">NORMAL FLOW</span>
+                <span class="hud-pill mono" id="hud-mode">SYNC: --°C</span>
                 <button type="button" class="layers-toggle-btn" id="layersToggleBtn" onclick="toggleInspector()">Layers</button>
             </div>
 
@@ -231,7 +231,7 @@
                     </div>
                     <button type="button" class="close-insp-btn" onclick="toggleInspector(false)" aria-label="Close">×</button>
                 </div>
-                <p class="inspector-desc" id="insp-desc">Mounted inside the navy bus-stand shelter: ESP32 streams DHT11 & MQ-6/135 telemetry while Nano drives road LEDs, LCD #1, and misters.</p>
+                <p class="inspector-desc" id="insp-desc">Mounted inside the navy bus-stand shelter: ESP32 streams DHT11 &amp; MQ-6/135 telemetry while Nano drives road LEDs, LCD #1, and misters.</p>
                 <div class="spec-grid">
                     <div class="spec-box">
                         <span class="spec-label">Pinout</span>
@@ -260,8 +260,9 @@
                 <input type="range" id="explode-slider" min="0" max="100" value="0" oninput="setExplode(this.value)">
                 <span class="mono" id="explode-val" style="font-size:0.8rem;font-weight:700;color:var(--accent);min-width:38px;text-align:right;">0%</span>
             </div>
-            <div class="btn-row">
+            <div class="btn-row" style="grid-template-columns: 1fr auto auto;">
                 <button class="btn-heat" id="btn-heat" onclick="toggleHeatwave()">11:00 AM Heatwave</button>
+                <button class="btn-ghost" id="btn-sync" onclick="toggleLiveSync()">Sync: ON</button>
                 <button class="btn-ghost" onclick="resetCamera()">Reset</button>
             </div>
             <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted); text-align: center;">0% = Fully Built · Tap any 3D part or <strong>Layers</strong> to inspect</p>
@@ -623,15 +624,70 @@
             document.getElementById('explode-val').textContent = `${val}%`;
         };
 
-        window.toggleHeatwave = function() {
-            heatwaveActive = !heatwaveActive;
+        const BLYNK_TOKEN = "CKoY_lFmYduxAk27b24SPN-6FG5K-Peq";
+        const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2`;
+        const FIREBASE_LATEST_URL = "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app/telemetry/latest.json";
+        let liveSyncEnabled = true;
+
+        function applyHardwareState(active, label) {
+            heatwaveActive = active;
             const btn = document.getElementById('btn-heat');
             const hudMode = document.getElementById('hud-mode');
-            btn.classList.toggle('active', heatwaveActive);
-            btn.textContent = heatwaveActive ? 'Stop Heatwave' : '11:00 AM Heatwave';
-            hudMode.textContent = heatwaveActive ? '11:00 AM HEATWAVE' : 'NORMAL FLOW';
-            hudMode.classList.toggle('heat-on', heatwaveActive);
+            btn.classList.toggle('active', active);
+            btn.textContent = active ? 'Stop Heatwave' : '11:00 AM Heatwave';
+            hudMode.textContent = label || (active ? 'ALERT · MISTER ON' : 'NORMAL FLOW');
+            hudMode.classList.toggle('heat-on', active);
+        }
+
+        async function pollHardwareTelemetry() {
+            if (!liveSyncEnabled) return;
+            const hudMode = document.getElementById('hud-mode');
+            let temp = NaN, aqi = NaN;
+            try {
+                const res = await fetch(BLYNK_URL + "&_=" + Date.now(), { cache: "no-store" });
+                if (!res.ok) throw new Error("Blynk HTTP " + res.status);
+                const d = await res.json();
+                temp = parseFloat(d.v0);
+                aqi = parseInt(d.v2, 10);
+            } catch (e) {
+                try {
+                    const fbRes = await fetch(FIREBASE_LATEST_URL + "?t=" + Date.now(), { cache: "no-store" });
+                    if (!fbRes.ok) throw new Error("Firebase HTTP " + fbRes.status);
+                    const fb = await fbRes.json();
+                    if (fb) {
+                        temp = parseFloat(fb.temp);
+                        aqi = parseInt(fb.aqi, 10);
+                    }
+                } catch (_) {
+                    if (hudMode) hudMode.textContent = 'SYNC: OFFLINE';
+                    return;
+                }
+            }
+            if (!isNaN(temp) || !isNaN(aqi)) {
+                const alertOn = (!isNaN(temp) && temp >= 38) || (!isNaN(aqi) && aqi > 150);
+                const tStr = !isNaN(temp) ? temp.toFixed(1) + '°C' : '--°C';
+                const aStr = !isNaN(aqi) ? aqi + ' AQI' : '--';
+                applyHardwareState(alertOn, `${tStr} · ${aStr} · ${alertOn ? 'ON' : 'OFF'}`);
+            }
+        }
+
+        window.toggleLiveSync = function() {
+            liveSyncEnabled = !liveSyncEnabled;
+            document.getElementById('btn-sync').textContent = liveSyncEnabled ? 'Sync: ON' : 'Sync: OFF';
+            if (liveSyncEnabled) pollHardwareTelemetry();
+            else document.getElementById('hud-mode').textContent = 'MANUAL MODE';
         };
+
+        window.toggleHeatwave = function() {
+            if (liveSyncEnabled) {
+                liveSyncEnabled = false;
+                document.getElementById('btn-sync').textContent = 'Sync: OFF';
+            }
+            applyHardwareState(!heatwaveActive, !heatwaveActive ? '11:00 AM HEATWAVE' : 'NORMAL FLOW');
+        };
+
+        pollHardwareTelemetry();
+        setInterval(pollHardwareTelemetry, 4000);
 
         window.resetCamera = function() {
             if (!camera || !controls) return;
