@@ -170,19 +170,14 @@
     }
     .card:hover .go-chip { background: #0ea5e9; color: #fff; transform: translateX(3px); }
 
-    /* ===== EARTH ATLAS-STYLE INTERACTIVE SPOTLIGHT TOUR ===== */
+    /* ===== EARTH ATLAS-STYLE INTERACTIVE SPOTLIGHT TOUR (JS-glided) ===== */
     .tour-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      display: none;
     }
-    .tour-overlay.is-open {
-      opacity: 1;
-      visibility: visible;
-    }
+    .tour-overlay.is-open { display: block; }
 
     .tour-highlight {
       position: fixed;
@@ -193,20 +188,14 @@
       border-radius: 18px;
       border: 2px solid #38bdf8;
       box-shadow:
-        0 0 0 9999px rgba(4, 8, 16, 0.74),
+        0 0 0 9999px rgba(4, 8, 16, 0.76),
         0 0 0 5px rgba(56, 189, 248, 0.18),
         0 0 32px rgba(56, 189, 248, 0.45);
       pointer-events: none;
-      transition:
-        top 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-        left 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-        width 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.35s ease;
     }
     .tour-overlay.centered .tour-highlight {
       border-color: transparent;
-      box-shadow: 0 0 0 9999px rgba(4, 8, 16, 0.78);
+      box-shadow: 0 0 0 9999px rgba(4, 8, 16, 0.8);
     }
 
     .tour-callout {
@@ -215,14 +204,11 @@
       left: 0px;
       width: min(390px, calc(100vw - 28px));
       background: #0b1220;
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.48);
       border-radius: 18px;
       padding: 20px 22px 18px;
       color: #f8fafc;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
-      transition:
-        top 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-        left 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
     }
 
     .tour-callout-top {
@@ -246,7 +232,6 @@
       line-height: 1;
       cursor: pointer;
       padding: 0 4px;
-      transition: color 0.18s;
     }
     .tour-x:hover { color: #ffffff; }
 
@@ -280,7 +265,6 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.18s, border-color 0.18s;
     }
     .tool-btn:hover { background: #1e293b; border-color: #38bdf8; }
     .guide-next-btn {
@@ -292,7 +276,6 @@
       font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
-      transition: background 0.18s;
     }
     .guide-next-btn:hover { background: #38bdf8; }
     .is-hidden { display: none !important; }
@@ -439,7 +422,6 @@
     </section>
   </main>
 
-  <!-- Interactive Spotlight Tour Overlay (Earth Atlas layout) -->
   <div id="tourOverlay" class="tour-overlay" aria-hidden="true">
     <div id="tourHighlight" class="tour-highlight"></div>
     <div id="tourCallout" class="tour-callout" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
@@ -476,22 +458,22 @@
       {
         target: null,
         title: "Welcome to UrbaPulse",
-        body: "Don't just take the fastest route — take the healthiest one. Take a quick guided tour across the main tools."
+        body: "Don't just take the fastest route — take the healthiest one. Take a quick tour across the main tools."
       },
       {
         target: "#cardMaps",
         title: "Better Maps",
-        body: "Compare cleaner green routes against polluted red roads anywhere on the map before you travel."
+        body: "Compare cleaner green routes against polluted red roads before you travel."
       },
       {
         target: "#cardStatus",
         title: "Air & Heat Data",
-        body: "Check real-time temperature, humidity, and AQI streamed straight from our solar-shielded street node."
+        body: "Check real-time temperature, humidity, and AQI streamed from our street node."
       },
       {
         target: "#cardModel",
         title: "3D City Model",
-        body: "Spin and zoom around our smart-city prototype to inspect road alerts, sensors, and cooling zones live."
+        body: "Spin and zoom around our smart-city prototype to inspect road alerts and cooling zones live."
       },
       {
         target: "#cardReport",
@@ -500,7 +482,7 @@
       }
     ];
 
-    const TOUR_KEY = "urbapulse_atlas_tour_v1";
+    const TOUR_KEY = "urbapulse_atlas_tour_v2";
     const overlay = document.getElementById("tourOverlay");
     const highlight = document.getElementById("tourHighlight");
     const callout = document.getElementById("tourCallout");
@@ -513,65 +495,49 @@
     const nextBtn = document.getElementById("tourNextBtn");
 
     let currentStep = 0;
+    let rafId = null;
+    const state = {
+      hTop: window.innerHeight / 2, hLeft: window.innerWidth / 2, hW: 0, hH: 0,
+      cTop: window.innerHeight / 2 - 95, cLeft: window.innerWidth / 2 - 190
+    };
 
-    function showCentered() {
-      overlay.classList.add("centered");
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const cw = callout.offsetWidth || 390;
-      const ch = callout.offsetHeight || 190;
-
-      highlight.style.width = "0px";
-      highlight.style.height = "0px";
-      highlight.style.top = `${Math.round(vh / 2)}px`;
-      highlight.style.left = `${Math.round(vw / 2)}px`;
-
-      callout.style.left = `${Math.round((vw - cw) / 2)}px`;
-      callout.style.top = `${Math.round((vh - ch) / 2)}px`;
+    function applyState() {
+      highlight.style.top = `${state.hTop}px`;
+      highlight.style.left = `${state.hLeft}px`;
+      highlight.style.width = `${state.hW}px`;
+      highlight.style.height = `${state.hH}px`;
+      callout.style.top = `${state.cTop}px`;
+      callout.style.left = `${state.cLeft}px`;
     }
 
-    function moveToElement(el) {
-      overlay.classList.remove("centered");
-      const pad = 8;
-      const rect = el.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+    function animateTo(goal, duration = 560) {
+      if (rafId) cancelAnimationFrame(rafId);
+      const from = { ...state };
+      const start = performance.now();
+      const ease = (t) => 1 - Math.pow(1 - t, 3);
 
-      // Scroll smoothly ONLY if offscreen, and pre-compute its final viewport Y
-      const absTop = rect.top + window.scrollY;
-      let targetScrollY = window.scrollY;
-      if (rect.top < 24 || rect.bottom > vh - 24) {
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-        targetScrollY = Math.max(0, Math.min(maxScroll, absTop - (vh - rect.height) / 2));
-        window.scrollTo({ top: targetScrollY, behavior: "smooth" });
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const k = ease(p);
+        state.hTop  = from.hTop  + (goal.hTop  - from.hTop)  * k;
+        state.hLeft = from.hLeft + (goal.hLeft - from.hLeft) * k;
+        state.hW    = from.hW    + (goal.hW    - from.hW)    * k;
+        state.hH    = from.hH    + (goal.hH    - from.hH)    * k;
+        state.cTop  = from.cTop  + (goal.cTop  - from.cTop)  * k;
+        state.cLeft = from.cLeft + (goal.cLeft - from.cLeft) * k;
+        applyState();
+        if (p < 1) rafId = requestAnimationFrame(frame);
       }
-      const deltaY = window.scrollY - targetScrollY;
-      const finalTop = rect.top + deltaY;
-      const finalBottom = rect.bottom + deltaY;
-
-      highlight.style.top = `${Math.round(finalTop - pad)}px`;
-      highlight.style.left = `${Math.round(rect.left - pad)}px`;
-      highlight.style.width = `${Math.round(rect.width + pad * 2)}px`;
-      highlight.style.height = `${Math.round(rect.height + pad * 2)}px`;
-
-      const cw = callout.offsetWidth || 390;
-      const ch = callout.offsetHeight || 190;
-      const gap = 18;
-
-      let cy = finalBottom + pad + gap;
-      if (cy + ch > vh - 16) cy = finalTop - pad - gap - ch;
-      if (cy < 16) cy = Math.max(16, (vh - ch) / 2);
-
-      let cx = rect.left + rect.width / 2 - cw / 2;
-      cx = Math.max(16, Math.min(cx, vw - cw - 16));
-
-      callout.style.left = `${Math.round(cx)}px`;
-      callout.style.top = `${Math.round(cy)}px`;
+      rafId = requestAnimationFrame(frame);
     }
 
     function renderStep(idx) {
       currentStep = Math.max(0, Math.min(idx, TOUR_STEPS.length - 1));
       const s = TOUR_STEPS[currentStep];
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cw = callout.offsetWidth || Math.min(vw - 28, 390);
+      const ch = callout.offsetHeight || 190;
 
       stepLabel.textContent = `STEP ${currentStep + 1} OF ${TOUR_STEPS.length}`;
       titleEl.textContent = s.title;
@@ -580,20 +546,56 @@
       nextBtn.innerHTML = currentStep === TOUR_STEPS.length - 1 ? "Finish ✓" : "Next →";
 
       if (!s.target) {
-        showCentered();
+        overlay.classList.add("centered");
+        animateTo({
+          hTop: vh / 2, hLeft: vw / 2, hW: 0, hH: 0,
+          cTop: (vh - ch) / 2, cLeft: (vw - cw) / 2
+        });
         return;
       }
+
       const el = document.querySelector(s.target);
-      if (el) moveToElement(el);
+      if (!el) return;
+      overlay.classList.remove("centered");
+
+      const pad = 8;
+      const rect = el.getBoundingClientRect();
+      const absTop = rect.top + window.scrollY;
+      let targetScrollY = window.scrollY;
+      if (rect.top < 20 || rect.bottom > vh - 20) {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+        targetScrollY = Math.max(0, Math.min(maxScroll, absTop - (vh - rect.height) / 2));
+        window.scrollTo({ top: targetScrollY, behavior: "smooth" });
+      }
+      const deltaY = window.scrollY - targetScrollY;
+      const fTop = rect.top + deltaY;
+      const fBottom = rect.bottom + deltaY;
+
+      let cTop = fBottom + pad + 16;
+      if (cTop + ch > vh - 14) cTop = fTop - pad - 16 - ch;
+      if (cTop < 14) cTop = Math.max(14, (vh - ch) / 2);
+
+      const cLeft = Math.max(14, Math.min(rect.left + rect.width / 2 - cw / 2, vw - cw - 14));
+
+      animateTo({
+        hTop: Math.max(4, fTop - pad),
+        hLeft: Math.max(4, rect.left - pad),
+        hW: Math.min(vw - 8, rect.width + pad * 2),
+        hH: rect.height + pad * 2,
+        cTop,
+        cLeft
+      });
     }
 
     function openTour() {
-      overlay.classList.add("is-open");
+      overlay.classList.add("is-open", "centered");
       overlay.setAttribute("aria-hidden", "false");
+      applyState();
       renderStep(0);
     }
 
     function closeTour() {
+      if (rafId) cancelAnimationFrame(rafId);
       overlay.classList.remove("is-open");
       overlay.setAttribute("aria-hidden", "true");
       try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
@@ -606,12 +608,9 @@
       if (currentStep >= TOUR_STEPS.length - 1) closeTour();
       else renderStep(currentStep + 1);
     });
-
     window.addEventListener("resize", () => {
-      if (!overlay.classList.contains("is-open")) return;
-      renderStep(currentStep);
+      if (overlay.classList.contains("is-open")) renderStep(currentStep);
     });
-
     document.addEventListener("keydown", (e) => {
       const open = overlay.classList.contains("is-open");
       if (!open && e.key.toLowerCase() === "g") { openTour(); return; }
