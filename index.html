@@ -184,7 +184,6 @@
       pointer-events: auto;
     }
 
-    /* Fullscreen dim used only on centered Welcome step */
     .tour-dim {
       position: fixed;
       inset: 0;
@@ -194,10 +193,9 @@
     }
     .tour-layer.is-centered .tour-dim { opacity: 1; }
 
-    /* Moving cutout spotlight ring */
     .tour-spot {
       position: fixed;
-      border-radius: 14px;
+      border-radius: 18px;
       border: 2px solid #38bdf8;
       box-shadow:
         0 0 0 9999px rgba(4, 8, 16, 0.76),
@@ -209,12 +207,10 @@
         left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
         width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
         height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        border-radius 0.35s ease,
         opacity 0.28s ease;
     }
     .tour-layer.has-target .tour-spot { opacity: 1; }
 
-    /* Floating guide card that glides beside each spotlight */
     .tour-card {
       position: fixed;
       width: min(360px, calc(100vw - 28px));
@@ -485,7 +481,6 @@
   </div>
 
   <script>
-    // Live Blynk cloud reading
     fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v2&_=${Date.now()}`, { cache: "no-store" })
       .then(r => r.json())
       .then(d => {
@@ -498,7 +493,7 @@
         document.getElementById("liveBanner").textContent = "SEC-17 FARIDABAD HUB";
       });
 
-    // Interactive Earth-Atlas-style Spotlight Guide (5 steps)
+    // Interactive Spotlight Guide — jumps smoothly onto the main cards (5 steps)
     const TOUR_STEPS = [
       {
         target: null,
@@ -506,13 +501,13 @@
         body: "Don't just take the fastest route — take the healthiest one. Take a quick tour to see where every tool lives."
       },
       {
-        target: "#ctaMaps",
-        title: "Open Better Maps",
+        target: "#cardMaps",
+        title: "Better Maps",
         body: "Compare cleaner green routes against polluted red roads anywhere on the map before you travel."
       },
       {
-        target: "#ctaLive",
-        title: "Live Air & Heat Data",
+        target: "#cardStatus",
+        title: "Air & Heat Data",
         body: "Check real-time temperature, humidity, and AQI streamed straight from our solar-shielded street node."
       },
       {
@@ -527,7 +522,7 @@
       }
     ];
 
-    const TOUR_KEY = "urbapulse_interactive_tour_v1";
+    const TOUR_KEY = "urbapulse_interactive_tour_v2";
     const layer = document.getElementById("tourLayer");
     const spot = document.getElementById("tourSpot");
     const card = document.getElementById("tourCard");
@@ -551,18 +546,11 @@
     function positionSpotlight(el) {
       const pad = 8;
       const r = el.getBoundingClientRect();
-      const sTop = Math.max(4, r.top - pad);
-      const sLeft = Math.max(4, r.left - pad);
-      const sWidth = Math.min(window.innerWidth - 8, r.width + pad * 2);
-      const sHeight = r.height + pad * 2;
+      spot.style.top = `${Math.max(4, r.top - pad)}px`;
+      spot.style.left = `${Math.max(4, r.left - pad)}px`;
+      spot.style.width = `${Math.min(window.innerWidth - 8, r.width + pad * 2)}px`;
+      spot.style.height = `${r.height + pad * 2}px`;
 
-      spot.style.top = `${sTop}px`;
-      spot.style.left = `${sLeft}px`;
-      spot.style.width = `${sWidth}px`;
-      spot.style.height = `${sHeight}px`;
-      spot.style.borderRadius = el.classList.contains("card") ? "18px" : "12px";
-
-      // Place tooltip card cleanly beside/below/above spotlight
       card.classList.remove("centered");
       const cardW = card.offsetWidth || 350;
       const cardH = card.offsetHeight || 190;
@@ -612,7 +600,6 @@
       layer.classList.add("has-target");
 
       el.scrollIntoView({ behavior: "smooth", block: "center" });
-      // Position immediately, then refine after smooth scroll settles
       positionSpotlight(el);
       setTimeout(() => { if (isOpen && TOUR_STEPS[stepIdx] === s) positionSpotlight(el); }, 260);
     }
