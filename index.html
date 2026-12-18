@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta property="og:title" content="UrbaPulse | Smart-City Hub" />
+  <meta property="og:image" content="media/photos/og-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="media/photos/og-banner.jpg" />
   <title>UrbaPulse | Control Center</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
@@ -13,6 +18,29 @@
       min-height: 100%;
       overflow-x: hidden;
       overflow-y: auto;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .guide-trigger {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .guide-trigger:hover {
+      background: rgba(56, 189, 248, 0.24);
+      color: #fff;
+      transform: translateY(-1px);
     }
 
     .wrap {
@@ -55,7 +83,7 @@
       box-shadow: 0 0 8px #22c55e;
       animation: blink 1.6s infinite;
     }
-    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     .hero h1 {
       margin: 0;
@@ -64,10 +92,15 @@
       letter-spacing: -0.02em;
       color: #ffffff;
     }
+    .hero-sub {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
     .hero-cta {
       display: flex;
       gap: 10px;
-      margin-top: 2px;
+      margin-top: 4px;
     }
     .cta-primary, .cta-secondary {
       padding: 8px 18px;
@@ -76,8 +109,9 @@
       font-size: 0.84rem;
       font-weight: 700;
       transition: transform 0.2s, background 0.2s;
+      cursor: pointer;
     }
-    .cta-primary { background: #0ea5e9; color: #031525; }
+    .cta-primary { background: #0ea5e9; color: #031525; border: none; }
     .cta-primary:hover { background: #38bdf8; transform: translateY(-2px); }
     .cta-secondary {
       background: rgba(15, 23, 42, 0.75);
@@ -171,6 +205,133 @@
     }
     .card:hover .go-chip { background: #0ea5e9; color: #fff; transform: translateX(3px); }
 
+    /* ===== 4-Step Guide Modal (Earth-Atlas style) ===== */
+    .guide-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 9, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .guide-backdrop.open { display: flex; }
+
+    .guide-modal {
+      width: min(460px, 100%);
+      border-radius: 22px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      padding: 24px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: guidePop 0.22s ease-out;
+    }
+    @keyframes guidePop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .guide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .guide-step-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+    .guide-skip {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .guide-skip:hover { color: #fff; }
+
+    .guide-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .guide-modal h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .guide-modal p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .guide-tip {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 0.82rem;
+      color: #bae6fd;
+    }
+
+    .guide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .guide-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .g-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: width 0.2s, background 0.2s;
+    }
+    .g-dot.active {
+      width: 22px;
+      background: #38bdf8;
+    }
+    .guide-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .g-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+    .g-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .g-btn.primary {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: #031525;
+    }
+    .g-btn.primary:hover { background: #38bdf8; }
+
     @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
   </style>
@@ -178,7 +339,10 @@
 <body>
   <nav>
     <a href="index.html" class="logo">URBAPULSE</a>
-    <div class="nav-meta">SEC-17 FARIDABAD HUB</div>
+    <div class="nav-actions">
+      <div class="nav-meta">SEC-17 FARIDABAD HUB</div>
+      <button type="button" class="guide-trigger" id="openGuideBtn">? Guide</button>
+    </div>
   </nav>
 
   <main class="wrap">
@@ -188,9 +352,10 @@
         <span id="liveBanner">NODE ONLINE • LOADING AQI...</span>
       </div>
       <h1>UrbaPulse Control Center</h1>
+      <p class="hero-sub">Pick the healthier route, explore the 3D city model, and check live air & heat data.</p>
       <div class="hero-cta">
-        <a href="maps.html" class="cta-primary">Open Better Maps</a>
-        <a href="status.html" class="cta-secondary">Live Node Telemetry</a>
+        <a href="maps.html" class="cta-primary">Find Safer Route</a>
+        <a href="status.html" class="cta-secondary">Live Air & Heat</a>
       </div>
     </section>
 
@@ -198,7 +363,7 @@
       <!-- 1. Better Maps -->
       <a href="maps.html" class="card">
         <div class="card-vis vis-maps">
-          <span class="badge">Google Overlay</span>
+          <span class="badge">Route Finder</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g stroke="#334155" stroke-width="1" opacity="0.45">
               <line x1="20" y1="30" x2="220" y2="30"/><line x1="20" y1="65" x2="220" y2="65"/>
@@ -212,15 +377,15 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Better Maps</h3><p>Safe vs. harmful world routes</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Better Maps</h3><p>Compare cleaner vs. polluted roads</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 2. Project Blueprint -->
+      <!-- 2. 3D City Model -->
       <a href="model.html" class="card">
         <div class="card-vis vis-model">
-          <span class="badge live">3D Live Sync</span>
+          <span class="badge live">Interactive 3D</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(120,68) scale(1,0.56) rotate(-34) translate(-85,-60)">
               <rect x="0" y="0" width="170" height="120" rx="10" fill="#14532d" stroke="#22c55e" stroke-opacity="0.4" stroke-width="2"/>
@@ -236,15 +401,15 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Project Blueprint</h3><p>Live 3D model &amp; anatomy</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>3D City Model</h3><p>Shaded corridors, sensors & parts</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 3. Node Analytics -->
+      <!-- 3. Air & Heat Data -->
       <a href="status.html" class="card">
         <div class="card-vis vis-status">
-          <span class="badge live">Live Telemetry</span>
+          <span class="badge live">Real-Time</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g stroke="#334155" stroke-width="1" opacity="0.4">
               <line x1="24" y1="35" x2="216" y2="35"/><line x1="24" y1="68" x2="216" y2="68"/>
@@ -257,15 +422,15 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Node Analytics</h3><p>Live AQI, temp &amp; humidity</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Air & Heat Data</h3><p>Live AQI, temperature & humidity</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 4. Civic Action -->
+      <!-- 4. Report an Issue -->
       <a href="complain.html" class="card">
         <div class="card-vis vis-civic">
-          <span class="badge">Civic Desk</span>
+          <span class="badge">Citizen Desk</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="120" cy="68" r="46" stroke="#f97316" stroke-opacity="0.22" stroke-width="2"/>
             <circle cx="120" cy="68" r="30" stroke="#f97316" stroke-opacity="0.45" stroke-width="2"/>
@@ -274,15 +439,15 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Civic Action</h3><p>Report local pollution spots</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Report an Issue</h3><p>Flag smoke, heat or broken misters</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 5. Documentation -->
+      <!-- 5. How It Works -->
       <a href="about.html" class="card">
         <div class="card-vis vis-docs">
-          <span class="badge">Architecture</span>
+          <span class="badge">Project Info</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="40" y="42" width="54" height="46" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/>
             <rect x="146" y="42" width="54" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
@@ -294,15 +459,15 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Documentation</h3><p>Dual-board stack &amp; shielding</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>How It Works</h3><p>Simple guide, wiring & team info</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 6. Admin Portal -->
+      <!-- 6. Admin Panel -->
       <a href="admin.html" class="card">
         <div class="card-vis vis-admin">
-          <span class="badge">Control</span>
+          <span class="badge">Staff Only</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="52" y="28" width="136" height="78" rx="10" fill="#111827" stroke="#eab308" stroke-opacity="0.65" stroke-width="2.5"/>
             <circle cx="68" cy="42" r="3.5" fill="#ef4444"/><circle cx="80" cy="42" r="3.5" fill="#eab308"/><circle cx="92" cy="42" r="3.5" fill="#22c55e"/>
@@ -312,14 +477,36 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Admin Portal</h3><p>Manage alerts &amp; reports</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Admin Panel</h3><p>Review & resolve user reports</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
     </section>
   </main>
 
+  <!-- 4-Step Quick Guide Modal -->
+  <div class="guide-backdrop" id="guideBackdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-modal">
+      <div class="guide-top">
+        <span class="guide-step-label" id="guideStepLabel">Step 1 of 4</span>
+        <button type="button" class="guide-skip" id="guideSkipBtn">Skip</button>
+      </div>
+      <div class="guide-icon" id="guideIcon">🗺️</div>
+      <h2 id="guideTitle">Find a Cleaner Route</h2>
+      <p id="guideDesc"></p>
+      <div class="guide-tip" id="guideTip"></div>
+      <div class="guide-footer">
+        <div class="guide-dots" id="guideDots"></div>
+        <div class="guide-btns">
+          <button type="button" class="g-btn" id="guideBackBtn">Back</button>
+          <button type="button" class="g-btn primary" id="guideNextBtn">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // Live Blynk readout
     fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v2&_=${Date.now()}`, { cache: "no-store" })
       .then(r => r.json())
       .then(d => {
@@ -331,6 +518,83 @@
       .catch(() => {
         document.getElementById("liveBanner").textContent = "SEC-17 FARIDABAD HUB";
       });
+
+    // 4-Step Quick Guide (3 practical steps + 1 welcome/thanks step)
+    const GUIDE_STEPS = [
+      {
+        icon: "🗺️",
+        title: "1. Find a Cleaner Route",
+        desc: "Open Better Maps and enter your start and destination to see two paths side by side — the red road shows higher pollution/traffic, and the green road is the healthier option.",
+        tip: "Tip: Use the map layer button to switch between Street and Satellite view."
+      },
+      {
+        icon: "🏙️",
+        title: "2. Explore the 3D City Model",
+        desc: "Open 3D City Model to spin, zoom, and inspect our Sector-17 smart city — see how shaded corridors, road LEDs, water misters, and sensors work together.",
+        tip: "Tip: Click any building or sensor to read what it does."
+      },
+      {
+        icon: "📊",
+        title: "3. Check Live Data or Report Issues",
+        desc: "Tap Air & Heat Data for real-time temperature, humidity, and AQI readings. Spot garbage burning or a broken mister? Use Report an Issue to send it straight to the Admin Panel.",
+        tip: "Tip: Check How It Works for the full wiring and sensor overview."
+      },
+      {
+        icon: "✨",
+        title: "Thanks for Exploring UrbaPulse!",
+        desc: "You're all set — feel free to tap around and test every feature. Need a recap anytime? Just click \"? Guide\" in the top corner.",
+        tip: "Built by Aditya Prakash & Vaibhav • MVN-17, Faridabad"
+      }
+    ];
+
+    const backdrop = document.getElementById("guideBackdrop");
+    const stepLabel = document.getElementById("guideStepLabel");
+    const iconEl = document.getElementById("guideIcon");
+    const titleEl = document.getElementById("guideTitle");
+    const descEl = document.getElementById("guideDesc");
+    const tipEl = document.getElementById("guideTip");
+    const dotsEl = document.getElementById("guideDots");
+    const backBtn = document.getElementById("guideBackBtn");
+    const nextBtn = document.getElementById("guideNextBtn");
+    let stepIdx = 0;
+
+    function renderStep() {
+      const s = GUIDE_STEPS[stepIdx];
+      stepLabel.textContent = `Step ${stepIdx + 1} of ${GUIDE_STEPS.length}`;
+      iconEl.textContent = s.icon;
+      titleEl.textContent = s.title;
+      descEl.textContent = s.desc;
+      tipEl.textContent = s.tip;
+      backBtn.style.visibility = stepIdx === 0 ? "hidden" : "visible";
+      nextBtn.textContent = stepIdx === GUIDE_STEPS.length - 1 ? "Done" : "Next";
+      dotsEl.innerHTML = GUIDE_STEPS.map((_, i) =>
+        `<span class="g-dot${i === stepIdx ? " active" : ""}"></span>`
+      ).join("");
+    }
+
+    function openGuide() {
+      stepIdx = 0;
+      renderStep();
+      backdrop.classList.add("open");
+    }
+
+    function closeGuide() {
+      backdrop.classList.remove("open");
+      localStorage.setItem("up_guide_seen", "1");
+    }
+
+    document.getElementById("openGuideBtn").addEventListener("click", openGuide);
+    document.getElementById("guideSkipBtn").addEventListener("click", closeGuide);
+    backBtn.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; renderStep(); } });
+    nextBtn.addEventListener("click", () => {
+      if (stepIdx < GUIDE_STEPS.length - 1) { stepIdx++; renderStep(); }
+      else closeGuide();
+    });
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeGuide(); });
+
+    if (!localStorage.getItem("up_guide_seen")) {
+      openGuide();
+    }
   </script>
 </body>
 </html>
