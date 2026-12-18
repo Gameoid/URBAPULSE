@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070c17" />
+  <meta property="og:title" content="UrbaPulse" />
+  <meta property="og:image" content="media/photos/og-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="media/photos/og-banner.jpg" />
   <title>UrbaPulse</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
@@ -16,6 +21,19 @@
       margin: 0; padding: 0;
       background-color: #070c17;
     }
+
+    .m-nav-right { display: flex; align-items: center; gap: 8px; }
+    .m-guide-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .m-guide-btn:active { transform: scale(0.92); }
 
     .m-wrap { padding: 14px 14px 28px; display: flex; flex-direction: column; gap: 14px; }
 
@@ -69,13 +87,63 @@
 
     .c-body { padding: 11px 12px; }
     .c-body h3 { margin: 0; font-size: 0.92rem; font-weight: 700; color: #fff; }
-    .c-body p  { margin: 3px 0 0; font-size: 0.72rem; color: #94a3b8; }
+    .c-body p  { margin: 3px 0 0; font-size: 0.71rem; color: #94a3b8; line-height: 1.3; }
+
+    /* ===== Lightweight 4-Step Guide Modal (zero blur for smooth 60fps) ===== */
+    .guide-backdrop {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(5, 9, 18, 0.88);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .guide-backdrop.open { display: flex; }
+
+    .guide-modal {
+      width: 100%; max-width: 380px;
+      border-radius: 20px; background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 20px 18px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .guide-top { display: flex; justify-content: space-between; align-items: center; }
+    .guide-step-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #38bdf8; }
+    .guide-skip { background: none; border: none; color: #94a3b8; font-size: 0.78rem; font-weight: 600; padding: 4px; }
+    .guide-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 1.45rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .guide-modal h2 { margin: 0; font-size: 1.16rem; font-weight: 800; color: #fff; }
+    .guide-modal p { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #cbd5e1; user-select: text; }
+    .guide-tip {
+      padding: 9px 11px; border-radius: 11px;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 0.78rem; color: #bae6fd;
+    }
+    .guide-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .guide-dots { display: flex; gap: 5px; }
+    .g-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); }
+    .g-dot.active { width: 18px; background: #38bdf8; }
+    .guide-btns { display: flex; gap: 8px; }
+    .g-btn {
+      padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1e293b; color: #e2e8f0;
+    }
+    .g-btn.primary { background: #0ea5e9; border-color: #0ea5e9; color: #031525; }
+    .g-btn:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
   <nav>
     <a href="mobile-index.html" class="logo">URBAPULSE</a>
-    <div class="nav-meta">SEC-17 HUB</div>
+    <div class="m-nav-right">
+      <div class="nav-meta">SEC-17</div>
+      <button type="button" class="m-guide-btn" id="openGuideBtn">? Guide</button>
+    </div>
   </nav>
 
   <main class="m-wrap">
@@ -97,7 +165,7 @@
             <circle cx="150" cy="22" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Better Maps</h3><p>Safe vs harmful routes</p></div>
+        <div class="c-body"><h3>Better Maps</h3><p>Clean vs polluted routes</p></div>
       </a>
 
       <a href="mobile-model.html" class="m-card">
@@ -114,7 +182,7 @@
             </g>
           </svg>
         </div>
-        <div class="c-body"><h3>3D Blueprint</h3><p>Live synced model</p></div>
+        <div class="c-body"><h3>3D City Model</h3><p>Corridors & sensors</p></div>
       </a>
 
       <a href="mobile-status.html" class="m-card">
@@ -125,7 +193,7 @@
             <circle cx="160" cy="20" r="5" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Node Analytics</h3><p>Live AQI &amp; temp</p></div>
+        <div class="c-body"><h3>Air & Heat</h3><p>Live AQI & temp</p></div>
       </a>
 
       <a href="mobile-complain.html" class="m-card">
@@ -136,7 +204,7 @@
             <circle cx="90" cy="41" r="6" fill="#fb923c"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Civic Action</h3><p>Report local issues</p></div>
+        <div class="c-body"><h3>Report Issue</h3><p>Smoke, heat & misters</p></div>
       </a>
 
       <a href="mobile-about.html" class="m-card">
@@ -147,7 +215,7 @@
             <line x1="70" y1="44" x2="110" y2="44" stroke="#c084fc" stroke-width="3" stroke-dasharray="5 4"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Docs</h3><p>Hardware &amp; team</p></div>
+        <div class="c-body"><h3>How It Works</h3><p>Model, parts & team</p></div>
       </a>
 
       <a href="mobile-admin.html" class="m-card">
@@ -158,10 +226,31 @@
             <line x1="52" y1="54" x2="128" y2="54" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Admin Vault</h3><p>Tickets &amp; exports</p></div>
+        <div class="c-body"><h3>Admin Panel</h3><p>Review & resolve</p></div>
       </a>
     </div>
   </main>
+
+  <!-- 4-Step Quick Guide Modal -->
+  <div class="guide-backdrop" id="guideBackdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-modal">
+      <div class="guide-top">
+        <span class="guide-step-label" id="guideStepLabel">Step 1 of 4</span>
+        <button type="button" class="guide-skip" id="guideSkipBtn">Skip</button>
+      </div>
+      <div class="guide-icon" id="guideIcon">🗺️</div>
+      <h2 id="guideTitle">1. Find a Cleaner Route</h2>
+      <p id="guideDesc"></p>
+      <div class="guide-tip" id="guideTip"></div>
+      <div class="guide-footer">
+        <div class="guide-dots" id="guideDots"></div>
+        <div class="guide-btns">
+          <button type="button" class="g-btn" id="guideBackBtn">Back</button>
+          <button type="button" class="g-btn primary" id="guideNextBtn">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="js/notifications.js"></script>
   <script>
@@ -179,6 +268,75 @@
       document.getElementById("testNotifBtn").addEventListener("click", () => {
         UrbaNotify.pushLocalityAnalysis(true);
       });
+    }
+
+    // 4-Step Quick Guide (3 practical steps + 1 welcome/thanks step)
+    const GUIDE_STEPS = [
+      {
+        icon: "🗺️",
+        title: "1. Find a Cleaner Route",
+        desc: "Open Better Maps to compare routes — green means cleaner air and cooler roads, red means higher pollution.",
+        tip: "Tip: Tap the layer icon to switch between Dark, Street & Satellite."
+      },
+      {
+        icon: "🏙️",
+        title: "2. Explore the 3D City Model",
+        desc: "Open 3D City Model to spin and zoom our Sector-17 model. Tap parts to see how shaded corridors, LEDs & misters work.",
+        tip: "Tip: Drag with one finger to rotate, pinch to zoom."
+      },
+      {
+        icon: "📊",
+        title: "3. Live Data & Reporting",
+        desc: "Check Air & Heat for live AQI & temp. See smoke or a broken mister? Use Report Issue to alert the Admin Panel.",
+        tip: "Tip: Tap How It Works for wiring and project details."
+      },
+      {
+        icon: "✨",
+        title: "Thanks for Using UrbaPulse!",
+        desc: "Enjoy exploring our smart-city app. You can reopen this quick guide anytime by tapping \"? Guide\" at the top.",
+        tip: "Aditya Prakash & Vaibhav • MVN-17, Faridabad"
+      }
+    ];
+
+    const backdrop = document.getElementById("guideBackdrop");
+    const stepLabel = document.getElementById("guideStepLabel");
+    const iconEl = document.getElementById("guideIcon");
+    const titleEl = document.getElementById("guideTitle");
+    const descEl = document.getElementById("guideDesc");
+    const tipEl = document.getElementById("guideTip");
+    const dotsEl = document.getElementById("guideDots");
+    const backBtn = document.getElementById("guideBackBtn");
+    const nextBtn = document.getElementById("guideNextBtn");
+    let stepIdx = 0;
+
+    function renderStep() {
+      const s = GUIDE_STEPS[stepIdx];
+      stepLabel.textContent = `Step ${stepIdx + 1} of ${GUIDE_STEPS.length}`;
+      iconEl.textContent = s.icon;
+      titleEl.textContent = s.title;
+      descEl.textContent = s.desc;
+      tipEl.textContent = s.tip;
+      backBtn.style.visibility = stepIdx === 0 ? "hidden" : "visible";
+      nextBtn.textContent = stepIdx === GUIDE_STEPS.length - 1 ? "Done" : "Next";
+      dotsEl.innerHTML = GUIDE_STEPS.map((_, i) =>
+        `<span class="g-dot${i === stepIdx ? " active" : ""}"></span>`
+      ).join("");
+    }
+
+    function openGuide() { stepIdx = 0; renderStep(); backdrop.classList.add("open"); }
+    function closeGuide() { backdrop.classList.remove("open"); localStorage.setItem("up_guide_seen", "1"); }
+
+    document.getElementById("openGuideBtn").addEventListener("click", openGuide);
+    document.getElementById("guideSkipBtn").addEventListener("click", closeGuide);
+    backBtn.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; renderStep(); } });
+    nextBtn.addEventListener("click", () => {
+      if (stepIdx < GUIDE_STEPS.length - 1) { stepIdx++; renderStep(); }
+      else closeGuide();
+    });
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeGuide(); });
+
+    if (!localStorage.getItem("up_guide_seen")) {
+      openGuide();
     }
   </script>
 </body>
