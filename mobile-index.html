@@ -335,7 +335,7 @@
       });
     }
 
-    // Interactive Mobile Spotlight Guide (5 steps)
+    // Interactive Mobile Spotlight Guide — jumps smoothly onto main cards (5 steps)
     const TOUR_STEPS = [
       {
         target: null,
@@ -343,14 +343,14 @@
         body: "Don't just take the fastest route — take the healthiest one. Tap Next for a quick tour."
       },
       {
-        target: "#mLiveBar",
-        title: "Live Air & Heat Bar",
-        body: "See real-time temperature and AQI right here. Tap the bell icon to trigger an instant locality alert."
-      },
-      {
         target: "#mCardMaps",
         title: "Better Maps",
         body: "Compare cleaner green routes against polluted red roads before you step out."
+      },
+      {
+        target: "#mCardStatus",
+        title: "Air & Heat Data",
+        body: "Check real-time temperature, humidity, and AQI streamed straight from our street node."
       },
       {
         target: "#mCardModel",
@@ -364,7 +364,7 @@
       }
     ];
 
-    const TOUR_KEY = "urbapulse_mobile_tour_v1";
+    const TOUR_KEY = "urbapulse_mobile_tour_v2";
     const layer = document.getElementById("tourLayer");
     const spot = document.getElementById("tourSpot");
     const card = document.getElementById("tourCard");
