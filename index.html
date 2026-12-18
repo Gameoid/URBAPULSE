@@ -170,66 +170,65 @@
     }
     .card:hover .go-chip { background: #0ea5e9; color: #fff; transform: translateX(3px); }
 
-    /* ===== INTERACTIVE SPOTLIGHT GUIDE ===== */
+    /* ===== FLUID SPOTLIGHT GUIDE ===== */
     .tour-layer {
       position: fixed;
       inset: 0;
       z-index: 9999;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.35s ease;
     }
     .tour-layer.active {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .tour-dim {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 8, 16, 0.78);
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
-    .tour-layer.is-centered .tour-dim { opacity: 1; }
-
     .tour-spot {
       position: fixed;
+      top: 0;
+      left: 0;
+      width: 120px;
+      height: 80px;
       border-radius: 18px;
       border: 2px solid #38bdf8;
       box-shadow:
         0 0 0 9999px rgba(4, 8, 16, 0.76),
-        0 0 28px rgba(56, 189, 248, 0.55);
+        0 0 26px rgba(56, 189, 248, 0.55);
       pointer-events: none;
-      opacity: 0;
+      will-change: transform, width, height, opacity;
       transition:
-        top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.28s ease;
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.38s ease;
     }
-    .tour-layer.has-target .tour-spot { opacity: 1; }
+    .tour-layer.is-centered .tour-spot {
+      border-color: transparent;
+      box-shadow: 0 0 0 9999px rgba(4, 8, 16, 0.78);
+    }
 
     .tour-card {
       position: fixed;
-      width: min(360px, calc(100vw - 28px));
+      top: 0;
+      left: 0;
+      width: min(370px, calc(100vw - 28px));
       background: #0b1220;
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.48);
       border-radius: 18px;
       padding: 20px 20px 16px;
       color: #f8fafc;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      transition:
-        top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      will-change: transform;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tour-card.centered {
-      top: 50% !important;
-      left: 50% !important;
-      transform: translate(-50%, -50%) !important;
-      width: min(410px, calc(100vw - 28px));
+
+    .tour-copy {
+      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-copy.swapping {
+      opacity: 0;
+      transform: translateY(6px);
     }
 
     .tour-top {
@@ -286,9 +285,9 @@
       height: 7px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
-      transition: width 0.25s ease, background 0.25s ease;
+      transition: width 0.3s ease, background 0.3s ease;
     }
-    .tour-dot.active { width: 20px; background: #38bdf8; }
+    .tour-dot.active { width: 22px; background: #38bdf8; }
 
     .tour-btns { display: flex; gap: 8px; }
     .tour-btn {
@@ -335,7 +334,6 @@
     </section>
 
     <section class="grid">
-      <!-- 1. Better Maps -->
       <a href="maps.html" id="cardMaps" class="card">
         <div class="card-vis vis-maps">
           <span class="badge">Maps</span>
@@ -357,7 +355,6 @@
         </div>
       </a>
 
-      <!-- 2. 3D City Model -->
       <a href="model.html" id="cardModel" class="card">
         <div class="card-vis vis-model">
           <span class="badge live">3D Live</span>
@@ -381,7 +378,6 @@
         </div>
       </a>
 
-      <!-- 3. Air & Heat Data -->
       <a href="status.html" id="cardStatus" class="card">
         <div class="card-vis vis-status">
           <span class="badge live">Live Data</span>
@@ -402,7 +398,6 @@
         </div>
       </a>
 
-      <!-- 4. Report an Issue -->
       <a href="complain.html" id="cardReport" class="card">
         <div class="card-vis vis-civic">
           <span class="badge">Report</span>
@@ -419,7 +414,6 @@
         </div>
       </a>
 
-      <!-- 5. How It Works -->
       <a href="about.html" id="cardAbout" class="card">
         <div class="card-vis vis-docs">
           <span class="badge">System</span>
@@ -439,7 +433,6 @@
         </div>
       </a>
 
-      <!-- 6. Admin Panel -->
       <a href="admin.html" id="cardAdmin" class="card">
         <div class="card-vis vis-admin">
           <span class="badge">Control</span>
@@ -459,17 +452,17 @@
     </section>
   </main>
 
-  <!-- Interactive Spotlight Guide Overlay -->
   <div class="tour-layer" id="tourLayer" aria-hidden="true">
-    <div class="tour-dim"></div>
     <div class="tour-spot" id="tourSpot"></div>
-    <div class="tour-card centered" id="tourCard" role="dialog" aria-live="polite">
+    <div class="tour-card" id="tourCard" role="dialog" aria-live="polite">
       <div class="tour-top">
         <span class="tour-step-tag" id="tourStepTag">Step 1 of 5</span>
         <button class="tour-skip" id="tourSkip" type="button">Skip</button>
       </div>
-      <h3 id="tourTitle">Welcome to UrbaPulse</h3>
-      <p id="tourBody"></p>
+      <div class="tour-copy" id="tourCopy">
+        <h3 id="tourTitle">Welcome to UrbaPulse</h3>
+        <p id="tourBody"></p>
+      </div>
       <div class="tour-foot">
         <div class="tour-dots" id="tourDots"></div>
         <div class="tour-btns">
@@ -493,7 +486,6 @@
         document.getElementById("liveBanner").textContent = "SEC-17 FARIDABAD HUB";
       });
 
-    // Interactive Spotlight Guide — jumps smoothly onto the main cards (5 steps)
     const TOUR_STEPS = [
       {
         target: null,
@@ -522,10 +514,11 @@
       }
     ];
 
-    const TOUR_KEY = "urbapulse_interactive_tour_v2";
+    const TOUR_KEY = "urbapulse_interactive_tour_v3";
     const layer = document.getElementById("tourLayer");
     const spot = document.getElementById("tourSpot");
     const card = document.getElementById("tourCard");
+    const copy = document.getElementById("tourCopy");
     const stepTag = document.getElementById("tourStepTag");
     const titleEl = document.getElementById("tourTitle");
     const bodyEl = document.getElementById("tourBody");
@@ -536,6 +529,7 @@
 
     let stepIdx = 0;
     let isOpen = false;
+    let scrollTrackRaf = null;
 
     TOUR_STEPS.forEach(() => {
       const d = document.createElement("span");
@@ -543,33 +537,60 @@
       dotsEl.appendChild(d);
     });
 
-    function positionSpotlight(el) {
+    function placeAtCenter() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cw = card.offsetWidth || 370;
+      const ch = card.offsetHeight || 190;
+
+      // Collapse spotlight silently in the exact screen center so it expands outward smoothly on Step 2
+      spot.style.width = "0px";
+      spot.style.height = "0px";
+      spot.style.transform = `translate3d(${vw / 2}px, ${vh / 2}px, 0)`;
+
+      card.style.transform = `translate3d(${Math.round((vw - cw) / 2)}px, ${Math.round((vh - ch) / 2)}px, 0)`;
+    }
+
+    function placeOnElement(el) {
       const pad = 8;
       const r = el.getBoundingClientRect();
-      spot.style.top = `${Math.max(4, r.top - pad)}px`;
-      spot.style.left = `${Math.max(4, r.left - pad)}px`;
-      spot.style.width = `${Math.min(window.innerWidth - 8, r.width + pad * 2)}px`;
-      spot.style.height = `${r.height + pad * 2}px`;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
 
-      card.classList.remove("centered");
-      const cardW = card.offsetWidth || 350;
-      const cardH = card.offsetHeight || 190;
+      const sx = Math.max(4, r.left - pad);
+      const sy = Math.max(4, r.top - pad);
+      const sw = Math.min(vw - 8, r.width + pad * 2);
+      const sh = r.height + pad * 2;
+
+      spot.style.width = `${Math.round(sw)}px`;
+      spot.style.height = `${Math.round(sh)}px`;
+      spot.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0)`;
+
+      const cw = card.offsetWidth || 370;
+      const ch = card.offsetHeight || 190;
       const gap = 16;
 
-      let top = r.bottom + pad + gap;
-      if (top + cardH > window.innerHeight - 14) {
-        top = r.top - pad - gap - cardH;
-      }
-      if (top < 14) {
-        top = Math.max(14, (window.innerHeight - cardH) / 2);
-      }
+      let cy = r.bottom + pad + gap;
+      if (cy + ch > vh - 14) cy = r.top - pad - gap - ch;
+      if (cy < 14) cy = Math.max(14, (vh - ch) / 2);
 
-      let left = r.left + r.width / 2 - cardW / 2;
-      left = Math.max(14, Math.min(left, window.innerWidth - cardW - 14));
+      let cx = r.left + r.width / 2 - cw / 2;
+      cx = Math.max(14, Math.min(cx, vw - cw - 14));
 
-      card.style.top = `${top}px`;
-      card.style.left = `${left}px`;
-      card.style.transform = "translate(0, 0)";
+      card.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`;
+    }
+
+    function trackDuringScroll(el, durationMs = 520) {
+      if (scrollTrackRaf) cancelAnimationFrame(scrollTrackRaf);
+      const start = performance.now();
+      const tick = (now) => {
+        if (!isOpen) return;
+        placeOnElement(el);
+        if (now - start < durationMs) {
+          scrollTrackRaf = requestAnimationFrame(tick);
+        }
+      };
+      scrollTrackRaf = requestAnimationFrame(tick);
     }
 
     function renderStep(idx) {
@@ -577,19 +598,23 @@
       const s = TOUR_STEPS[stepIdx];
 
       stepTag.textContent = `Step ${stepIdx + 1} of ${TOUR_STEPS.length}`;
-      titleEl.textContent = s.title;
-      bodyEl.textContent = s.body;
       prevBtn.disabled = stepIdx === 0;
       nextBtn.textContent = stepIdx === TOUR_STEPS.length - 1 ? "Start Exploring" : "Next";
-
       Array.from(dotsEl.children).forEach((dot, i) => {
         dot.classList.toggle("active", i === stepIdx);
       });
 
+      // Soft text swap while card glides
+      copy.classList.add("swapping");
+      setTimeout(() => {
+        titleEl.textContent = s.title;
+        bodyEl.textContent = s.body;
+        copy.classList.remove("swapping");
+      }, 110);
+
       if (!s.target) {
-        layer.classList.remove("has-target");
         layer.classList.add("is-centered");
-        card.classList.add("centered");
+        placeAtCenter();
         return;
       }
 
@@ -597,23 +622,24 @@
       if (!el) return;
 
       layer.classList.remove("is-centered");
-      layer.classList.add("has-target");
-
       el.scrollIntoView({ behavior: "smooth", block: "center" });
-      positionSpotlight(el);
-      setTimeout(() => { if (isOpen && TOUR_STEPS[stepIdx] === s) positionSpotlight(el); }, 260);
+      trackDuringScroll(el, 540);
     }
 
     function openTour() {
       isOpen = true;
-      layer.classList.add("active");
+      layer.classList.add("active", "is-centered");
       layer.setAttribute("aria-hidden", "false");
-      renderStep(0);
+      titleEl.textContent = TOUR_STEPS[0].title;
+      bodyEl.textContent = TOUR_STEPS[0].body;
+      placeAtCenter();
+      requestAnimationFrame(() => renderStep(0));
     }
 
     function closeTour() {
       isOpen = false;
-      layer.classList.remove("active", "has-target", "is-centered");
+      if (scrollTrackRaf) cancelAnimationFrame(scrollTrackRaf);
+      layer.classList.remove("active", "is-centered");
       layer.setAttribute("aria-hidden", "true");
       try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
     }
@@ -628,9 +654,10 @@
     window.addEventListener("resize", () => {
       if (!isOpen) return;
       const t = TOUR_STEPS[stepIdx].target;
-      if (t) {
+      if (!t) placeAtCenter();
+      else {
         const el = document.querySelector(t);
-        if (el) positionSpotlight(el);
+        if (el) placeOnElement(el);
       }
     });
 
@@ -639,7 +666,7 @@
       const t = TOUR_STEPS[stepIdx].target;
       if (t) {
         const el = document.querySelector(t);
-        if (el) positionSpotlight(el);
+        if (el) placeOnElement(el);
       }
     }, { passive: true });
 
