@@ -3,11 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070c17" />
-  <meta property="og:title" content="UrbaPulse" />
-  <meta property="og:image" content="media/photos/og-banner.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="media/photos/og-banner.jpg" />
   <title>UrbaPulse</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
@@ -18,27 +13,25 @@
       user-select: none;
     }
     html, body {
-      margin: 0; padding: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      margin: 0;
+      padding: 0;
       background-color: #070c17;
     }
 
-    .m-wrap { flex: 1; padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .m-wrap { padding: 14px 14px 32px; display: flex; flex-direction: column; gap: 14px; }
 
     .live-bar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 14px; border-radius: 14px;
-      background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: #0b1220;
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
     .live-left { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 700; color: #38bdf8; letter-spacing: 0.06em; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
     .live-right { display: flex; align-items: center; gap: 10px; }
     .live-vals { font-size: 0.78rem; font-weight: 700; color: #f8fafc; }
     .bell-btn {
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4);
       color: #38bdf8; width: 30px; height: 30px; border-radius: 9px;
       display: grid; place-items: center; cursor: pointer; font-size: 0.9rem;
     }
@@ -51,9 +44,9 @@
       display: flex; flex-direction: column;
       border-radius: 18px; overflow: hidden;
       text-decoration: none; color: #fff;
-      background: #0f182a;
+      background: #0e1627;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
       will-change: transform;
       transition: transform 0.08s ease-out, background-color 0.08s ease-out, border-color 0.08s ease-out;
     }
@@ -65,7 +58,7 @@
 
     .vis {
       height: 86px; display: flex; align-items: center; justify-content: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
     .v-maps   { background: linear-gradient(145deg, #0b1e1b, #090e19); }
     .v-model  { background: linear-gradient(145deg, #0c1f2e, #090e19); }
@@ -77,66 +70,139 @@
 
     .c-body { padding: 11px 12px; }
     .c-body h3 { margin: 0; font-size: 0.92rem; font-weight: 700; color: #fff; }
-    .c-body p  { margin: 3px 0 0; font-size: 0.71rem; color: #94a3b8; line-height: 1.3; }
+    .c-body p  { margin: 3px 0 0; font-size: 0.72rem; color: #94a3b8; }
 
-    /* Bottom Footer Bar */
-    .m-footer {
-      width: 100%;
-      padding: 12px 14px;
-      background: #090d16;
-      border-top: 1px solid rgba(255, 255, 255, 0.09);
-      text-align: center;
-      font-size: 0.72rem;
+    /* ===== INTERACTIVE SPOTLIGHT GUIDE (Mobile 60fps, no blur) ===== */
+    .tour-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .tour-layer.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tour-dim {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 16, 0.8);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .tour-layer.is-centered .tour-dim { opacity: 1; }
+
+    .tour-spot {
+      position: fixed;
+      border-radius: 16px;
+      border: 2px solid #38bdf8;
+      box-shadow:
+        0 0 0 9999px rgba(4, 8, 16, 0.78),
+        0 0 22px rgba(56, 189, 248, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transition:
+        top 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.25s ease;
+    }
+    .tour-layer.has-target .tour-spot { opacity: 1; }
+
+    .tour-card {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      width: auto;
+      max-width: 380px;
+      margin: 0 auto;
+      background: #0b1220;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 18px 18px 15px;
+      color: #f8fafc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+      transition:
+        top 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-card.centered {
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+    }
+
+    .tour-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tour-step-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+    .tour-skip {
+      background: transparent;
+      border: none;
       color: #94a3b8;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 6px;
+      cursor: pointer;
     }
-    .m-footer strong { color: #38bdf8; letter-spacing: 0.06em; }
+    .tour-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .tour-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: #cbd5e1;
+    }
+    .tour-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 8px;
+    }
+    .tour-dots { display: flex; gap: 6px; align-items: center; }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: width 0.22s ease, background 0.22s ease;
+    }
+    .tour-dot.active { width: 18px; background: #38bdf8; }
 
-    /* ===== Solid 5-Step Guide Modal (zero blur for smooth 60fps) ===== */
-    .guide-backdrop {
-      position: fixed; inset: 0; z-index: 9999;
-      background: rgba(5, 9, 18, 0.94);
-      display: none; align-items: center; justify-content: center;
-      padding: 18px;
-    }
-    .guide-backdrop.open { display: flex; }
-
-    .guide-modal {
-      width: 100%; max-width: 380px;
-      border-radius: 20px; background: #0b1220;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 20px 18px 16px;
-      display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
-    }
-    .guide-top { display: flex; justify-content: space-between; align-items: center; }
-    .guide-step-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #38bdf8; }
-    .guide-skip { background: none; border: none; color: #94a3b8; font-size: 0.78rem; font-weight: 600; padding: 4px; }
-    .guide-icon {
-      width: 48px; height: 48px; border-radius: 14px;
-      display: grid; place-items: center; font-size: 1.45rem;
-      background: #10243d;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .guide-modal h2 { margin: 0; font-size: 1.16rem; font-weight: 800; color: #fff; }
-    .guide-modal p { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #cbd5e1; user-select: text; }
-    .guide-tip {
-      padding: 9px 11px; border-radius: 11px;
-      background: #0f2238;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      font-size: 0.78rem; color: #bae6fd;
-    }
-    .guide-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
-    .guide-dots { display: flex; gap: 5px; }
-    .g-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); }
-    .g-dot.active { width: 18px; background: #38bdf8; }
-    .guide-btns { display: flex; gap: 8px; }
-    .g-btn {
-      padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
+    .tour-btns { display: flex; gap: 8px; }
+    .tour-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #1e293b; color: #e2e8f0;
+      background: #131c31;
+      color: #e2e8f0;
+      cursor: pointer;
     }
-    .g-btn.primary { background: #0ea5e9; border-color: #0ea5e9; color: #031525; }
-    .g-btn:active { transform: scale(0.95); }
+    .tour-btn.primary {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: #031525;
+    }
+    .tour-btn:disabled { opacity: 0.35; }
   </style>
 </head>
 <body>
@@ -146,7 +212,7 @@
   </nav>
 
   <main class="m-wrap">
-    <div class="live-bar">
+    <div class="live-bar" id="mLiveBar">
       <div class="live-left"><span class="dot"></span> LIVE NODE</div>
       <div class="live-right">
         <div class="live-vals" id="liveVals">Loading...</div>
@@ -155,7 +221,7 @@
     </div>
 
     <div class="m-grid">
-      <a href="mobile-maps.html" class="m-card">
+      <a href="mobile-maps.html" id="mCardMaps" class="m-card">
         <div class="vis v-maps">
           <svg viewBox="0 0 180 90" fill="none">
             <path d="M 30 68 C 70 64, 86 22, 150 22" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
@@ -164,10 +230,10 @@
             <circle cx="150" cy="22" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Better Maps</h3><p>Clean vs polluted routes</p></div>
+        <div class="c-body"><h3>Better Maps</h3><p>Cleaner vs polluted routes</p></div>
       </a>
 
-      <a href="mobile-model.html" class="m-card">
+      <a href="mobile-model.html" id="mCardModel" class="m-card">
         <div class="vis v-model">
           <svg viewBox="0 0 180 90" fill="none">
             <g transform="translate(90,48) scale(1,0.56) rotate(-34) translate(-60,-42)">
@@ -181,10 +247,10 @@
             </g>
           </svg>
         </div>
-        <div class="c-body"><h3>3D City Model</h3><p>Corridors & sensors</p></div>
+        <div class="c-body"><h3>3D City Model</h3><p>Spin & inspect live</p></div>
       </a>
 
-      <a href="mobile-status.html" class="m-card">
+      <a href="mobile-status.html" id="mCardStatus" class="m-card">
         <div class="vis v-status">
           <svg viewBox="0 0 180 90" fill="none">
             <polyline points="20,68 50,52 76,58 104,30 132,40 160,20" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -192,10 +258,10 @@
             <circle cx="160" cy="20" r="5" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Air & Heat</h3><p>Live AQI & temp</p></div>
+        <div class="c-body"><h3>Air & Heat Data</h3><p>Live AQI & temp</p></div>
       </a>
 
-      <a href="mobile-complain.html" class="m-card">
+      <a href="mobile-complain.html" id="mCardReport" class="m-card">
         <div class="vis v-civic">
           <svg viewBox="0 0 180 90" fill="none">
             <circle cx="90" cy="46" r="32" stroke="#f97316" stroke-opacity="0.25" stroke-width="2"/>
@@ -203,10 +269,10 @@
             <circle cx="90" cy="41" r="6" fill="#fb923c"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Report Issue</h3><p>Smoke, heat & misters</p></div>
+        <div class="c-body"><h3>Report an Issue</h3><p>Flag pollution spots</p></div>
       </a>
 
-      <a href="mobile-about.html" class="m-card">
+      <a href="mobile-about.html" id="mCardAbout" class="m-card">
         <div class="vis v-docs">
           <svg viewBox="0 0 180 90" fill="none">
             <rect x="28" y="26" width="42" height="36" rx="7" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/>
@@ -214,10 +280,10 @@
             <line x1="70" y1="44" x2="110" y2="44" stroke="#c084fc" stroke-width="3" stroke-dasharray="5 4"/>
           </svg>
         </div>
-        <div class="c-body"><h3>How It Works</h3><p>Model, parts & team</p></div>
+        <div class="c-body"><h3>How It Works</h3><p>Hardware & team</p></div>
       </a>
 
-      <a href="mobile-admin.html" class="m-card">
+      <a href="mobile-admin.html" id="mCardAdmin" class="m-card">
         <div class="vis v-admin">
           <svg viewBox="0 0 180 90" fill="none">
             <rect x="38" y="18" width="104" height="56" rx="9" fill="#111827" stroke="#eab308" stroke-opacity="0.7" stroke-width="2.5"/>
@@ -225,31 +291,27 @@
             <line x1="52" y1="54" x2="128" y2="54" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="c-body"><h3>Admin Panel</h3><p>Review & resolve</p></div>
+        <div class="c-body"><h3>Admin Panel</h3><p>Alerts & exports</p></div>
       </a>
     </div>
   </main>
 
-  <footer class="m-footer">
-    <strong>URBAPULSE</strong> · Aditya Prakash & Vaibhav · MVN-17, Faridabad
-  </footer>
-
-  <!-- 5-Step Quick Guide Modal (Welcome + 3 Steps + Thanks) -->
-  <div class="guide-backdrop" id="guideBackdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-    <div class="guide-modal">
-      <div class="guide-top">
-        <span class="guide-step-label" id="guideStepLabel">Step 1 of 5</span>
-        <button type="button" class="guide-skip" id="guideSkipBtn">Skip</button>
+  <!-- Interactive Spotlight Guide Overlay -->
+  <div class="tour-layer" id="tourLayer" aria-hidden="true">
+    <div class="tour-dim"></div>
+    <div class="tour-spot" id="tourSpot"></div>
+    <div class="tour-card centered" id="tourCard" role="dialog" aria-live="polite">
+      <div class="tour-top">
+        <span class="tour-step-tag" id="tourStepTag">Step 1 of 5</span>
+        <button class="tour-skip" id="tourSkip" type="button">Skip</button>
       </div>
-      <div class="guide-icon" id="guideIcon">👋</div>
-      <h2 id="guideTitle">Welcome to UrbaPulse!</h2>
-      <p id="guideDesc"></p>
-      <div class="guide-tip" id="guideTip"></div>
-      <div class="guide-footer">
-        <div class="guide-dots" id="guideDots"></div>
-        <div class="guide-btns">
-          <button type="button" class="g-btn" id="guideBackBtn">Back</button>
-          <button type="button" class="g-btn primary" id="guideNextBtn">Next</button>
+      <h3 id="tourTitle">Welcome to UrbaPulse</h3>
+      <p id="tourBody"></p>
+      <div class="tour-foot">
+        <div class="tour-dots" id="tourDots"></div>
+        <div class="tour-btns">
+          <button class="tour-btn" id="tourPrev" type="button">Back</button>
+          <button class="tour-btn primary" id="tourNext" type="button">Next</button>
         </div>
       </div>
     </div>
@@ -273,78 +335,152 @@
       });
     }
 
-    // 5-Step Quick Guide: Welcome + 3 usable steps + Thanks
-    const GUIDE_STEPS = [
+    // Interactive Mobile Spotlight Guide (5 steps)
+    const TOUR_STEPS = [
       {
-        icon: "👋",
-        title: "Welcome to UrbaPulse!",
-        desc: "Don't just take the fastest route — take the healthiest one. Here's a quick tour of the app.",
-        tip: "Built for cooler, cleaner travel in Sector-17, Faridabad."
+        target: null,
+        title: "Welcome to UrbaPulse",
+        body: "Don't just take the fastest route — take the healthiest one. Tap Next for a quick tour."
       },
       {
-        icon: "🗺️",
-        title: "1. Find a Cleaner Route",
-        desc: "Open Better Maps to compare routes — green means cleaner air and cooler roads, red means higher pollution.",
-        tip: "Tip: Tap the layer icon for Dark, Street & Satellite views."
+        target: "#mLiveBar",
+        title: "Live Air & Heat Bar",
+        body: "See real-time temperature and AQI right here. Tap the bell icon to trigger an instant locality alert."
       },
       {
-        icon: "🏙️",
-        title: "2. Explore the 3D City Model",
-        desc: "Open 3D City Model to spin and zoom our Sector-17 model. Tap parts to see how shaded corridors, LEDs & misters work.",
-        tip: "Tip: Drag with one finger to rotate, pinch to zoom."
+        target: "#mCardMaps",
+        title: "Better Maps",
+        body: "Compare cleaner green routes against polluted red roads before you step out."
       },
       {
-        icon: "📊",
-        title: "3. Live Data & Reporting",
-        desc: "Check Air & Heat for live AQI & temp. See smoke or a broken mister? Use Report Issue to alert the Admin Panel.",
-        tip: "Tip: Tap How It Works for wiring and project details."
+        target: "#mCardModel",
+        title: "3D City Model",
+        body: "Spin and inspect the smart-city prototype with live road alerts and cooling zones."
       },
       {
-        icon: "✨",
-        title: "Thanks for Using UrbaPulse!",
-        desc: "Enjoy exploring our smart-city app. Tap any card to get started!",
-        tip: "Aditya Prakash & Vaibhav • MVN-17, Faridabad"
+        target: "#mCardReport",
+        title: "Report an Issue — You're Ready!",
+        body: "Flag smoke or bad air spots directly. Thanks for exploring UrbaPulse!"
       }
     ];
 
-    const backdrop = document.getElementById("guideBackdrop");
-    const stepLabel = document.getElementById("guideStepLabel");
-    const iconEl = document.getElementById("guideIcon");
-    const titleEl = document.getElementById("guideTitle");
-    const descEl = document.getElementById("guideDesc");
-    const tipEl = document.getElementById("guideTip");
-    const dotsEl = document.getElementById("guideDots");
-    const backBtn = document.getElementById("guideBackBtn");
-    const nextBtn = document.getElementById("guideNextBtn");
-    let stepIdx = 0;
+    const TOUR_KEY = "urbapulse_mobile_tour_v1";
+    const layer = document.getElementById("tourLayer");
+    const spot = document.getElementById("tourSpot");
+    const card = document.getElementById("tourCard");
+    const stepTag = document.getElementById("tourStepTag");
+    const titleEl = document.getElementById("tourTitle");
+    const bodyEl = document.getElementById("tourBody");
+    const dotsEl = document.getElementById("tourDots");
+    const prevBtn = document.getElementById("tourPrev");
+    const nextBtn = document.getElementById("tourNext");
+    const skipBtn = document.getElementById("tourSkip");
 
-    function renderStep() {
-      const s = GUIDE_STEPS[stepIdx];
-      stepLabel.textContent = `Step ${stepIdx + 1} of ${GUIDE_STEPS.length}`;
-      iconEl.textContent = s.icon;
-      titleEl.textContent = s.title;
-      descEl.textContent = s.desc;
-      tipEl.textContent = s.tip;
-      backBtn.style.visibility = stepIdx === 0 ? "hidden" : "visible";
-      nextBtn.textContent = stepIdx === GUIDE_STEPS.length - 1 ? "Done" : "Next";
-      dotsEl.innerHTML = GUIDE_STEPS.map((_, i) =>
-        `<span class="g-dot${i === stepIdx ? " active" : ""}"></span>`
-      ).join("");
+    let stepIdx = 0;
+    let isOpen = false;
+
+    TOUR_STEPS.forEach(() => {
+      const d = document.createElement("span");
+      d.className = "tour-dot";
+      dotsEl.appendChild(d);
+    });
+
+    function positionSpotlight(el) {
+      const pad = 6;
+      const r = el.getBoundingClientRect();
+      spot.style.top = `${Math.max(4, r.top - pad)}px`;
+      spot.style.left = `${Math.max(4, r.left - pad)}px`;
+      spot.style.width = `${Math.min(window.innerWidth - 8, r.width + pad * 2)}px`;
+      spot.style.height = `${r.height + pad * 2}px`;
+
+      card.classList.remove("centered");
+      const cardH = card.offsetHeight || 180;
+      const gap = 14;
+
+      let top = r.bottom + pad + gap;
+      if (top + cardH > window.innerHeight - 14) {
+        top = r.top - pad - gap - cardH;
+      }
+      if (top < 14) {
+        top = Math.max(14, (window.innerHeight - cardH) / 2);
+      }
+      card.style.top = `${top}px`;
+      card.style.transform = "translateY(0)";
     }
 
-    function openGuide() { stepIdx = 0; renderStep(); backdrop.classList.add("open"); }
-    function closeGuide() { backdrop.classList.remove("open"); localStorage.setItem("up_guide_seen", "1"); }
+    function renderStep(idx) {
+      stepIdx = Math.max(0, Math.min(idx, TOUR_STEPS.length - 1));
+      const s = TOUR_STEPS[stepIdx];
 
-    document.getElementById("guideSkipBtn").addEventListener("click", closeGuide);
-    backBtn.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; renderStep(); } });
+      stepTag.textContent = `Step ${stepIdx + 1} of ${TOUR_STEPS.length}`;
+      titleEl.textContent = s.title;
+      bodyEl.textContent = s.body;
+      prevBtn.disabled = stepIdx === 0;
+      nextBtn.textContent = stepIdx === TOUR_STEPS.length - 1 ? "Start Exploring" : "Next";
+
+      Array.from(dotsEl.children).forEach((dot, i) => {
+        dot.classList.toggle("active", i === stepIdx);
+      });
+
+      if (!s.target) {
+        layer.classList.remove("has-target");
+        layer.classList.add("is-centered");
+        card.classList.add("centered");
+        return;
+      }
+
+      const el = document.querySelector(s.target);
+      if (!el) return;
+
+      layer.classList.remove("is-centered");
+      layer.classList.add("has-target");
+
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      positionSpotlight(el);
+      setTimeout(() => { if (isOpen && TOUR_STEPS[stepIdx] === s) positionSpotlight(el); }, 260);
+    }
+
+    function openTour() {
+      isOpen = true;
+      layer.classList.add("active");
+      layer.setAttribute("aria-hidden", "false");
+      renderStep(0);
+    }
+
+    function closeTour() {
+      isOpen = false;
+      layer.classList.remove("active", "has-target", "is-centered");
+      layer.setAttribute("aria-hidden", "true");
+      try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+    }
+
+    prevBtn.addEventListener("click", () => renderStep(stepIdx - 1));
     nextBtn.addEventListener("click", () => {
-      if (stepIdx < GUIDE_STEPS.length - 1) { stepIdx++; renderStep(); }
-      else closeGuide();
+      if (stepIdx >= TOUR_STEPS.length - 1) closeTour();
+      else renderStep(stepIdx + 1);
     });
-    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeGuide(); });
+    skipBtn.addEventListener("click", closeTour);
 
-    if (!localStorage.getItem("up_guide_seen")) {
-      openGuide();
+    window.addEventListener("resize", () => {
+      if (!isOpen) return;
+      const t = TOUR_STEPS[stepIdx].target;
+      if (t) {
+        const el = document.querySelector(t);
+        if (el) positionSpotlight(el);
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      if (!isOpen) return;
+      const t = TOUR_STEPS[stepIdx].target;
+      if (t) {
+        const el = document.querySelector(t);
+        if (el) positionSpotlight(el);
+      }
+    }, { passive: true });
+
+    if (!localStorage.getItem(TOUR_KEY)) {
+      setTimeout(openTour, 350);
     }
   </script>
 </body>
