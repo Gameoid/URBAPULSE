@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070c17" />
+  <title>UrbaPulse | Digital Showcase Menu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #070c17;
+      color: #f8fafc;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Subtle animated blueprint background */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(34, 197, 94, 0.11), transparent 44%),
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+    }
+
+    /* Persistent thin top bar (like a digital menu screen header) */
+    .hud-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      height: 68px; padding: 0 36px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(180deg, rgba(7, 12, 23, 0.92), rgba(7, 12, 23, 0));
+    }
+    .brand-row {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 800; font-size: 1.2rem; letter-spacing: 0.16em; color: #38bdf8;
+    }
+    .brand-row img {
+      width: 34px; height: 34px; border-radius: 8px; object-fit: contain;
+    }
+    .hud-right { display: flex; align-items: center; gap: 14px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 15px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.82rem; font-weight: 700; color: #e2e8f0;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e; box-shadow: 0 0 10px #22c55e;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .ctrl-btn {
+      padding: 7px 13px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .ctrl-btn:hover { background: #1e293b; border-color: #38bdf8; color: #fff; }
+
+    /* Slides stage */
+    .stage {
+      position: relative; z-index: 10;
+      width: 100%; height: 100%;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 88px 6vw 92px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(20px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active {
+      opacity: 1; transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .split {
+      width: 100%; max-width: 1220px;
+      display: grid; grid-template-columns: 1.05fr 1fr;
+      gap: 48px; align-items: center;
+    }
+    .center-col {
+      width: 100%; max-width: 1040px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 22px;
+    }
+
+    .kicker {
+      display: inline-block;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc; font-size: 0.8rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .kicker.green { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); color: #86efac; }
+    .kicker.amber { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.38); color: #fcd34d; }
+
+    h1.hero-title {
+      font-size: clamp(2.8rem, 6vw, 5.2rem);
+      font-weight: 900; letter-spacing: -0.02em; line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 30%, #7dd3fc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    h2.slide-title {
+      font-size: clamp(2.1rem, 4vw, 3.4rem);
+      font-weight: 800; line-height: 1.08; letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .lead {
+      font-size: clamp(1.05rem, 1.8vw, 1.32rem);
+      line-height: 1.55; color: #cbd5e1; max-width: 680px;
+    }
+
+    /* Menu feature list pills */
+    .menu-items {
+      margin-top: 24px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .m-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 1.02rem; font-weight: 600; color: #e2e8f0;
+    }
+    .m-dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    }
+    .m-dot.red { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+    .m-dot.green { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
+    .m-dot.cyan { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; }
+    .m-dot.amber { background: #f59e0b; box-shadow: 0 0 12px #f59e0b; }
+
+    /* Visual Showcase Panel */
+    .visual-frame {
+      width: 100%; aspect-ratio: 4 / 3;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(7, 12, 23, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; overflow: hidden; position: relative;
+    }
+    .visual-frame svg { width: 100%; height: 100%; }
+
+    /* Route draw animation */
+    .draw-route {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+    }
+    .slide.active .draw-route {
+      animation: drawLine 2s ease forwards;
+    }
+    .slide.active .draw-route.delay { animation-delay: 0.4s; }
+    @keyframes drawLine { to { stroke-dashoffset: 0; } }
+
+    /* Mist drift animation */
+    .mist-drop {
+      animation: mistFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes mistFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.85; }
+      50% { transform: translateY(14px); opacity: 0.25; }
+    }
+
+    /* Hero logo glow */
+    .hero-logo {
+      width: 120px; height: 120px; border-radius: 28px;
+      object-fit: contain;
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #0b0f19;
+    }
+    .chip-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px;
+    }
+    .info-chip {
+      padding: 10px 18px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.92rem; font-weight: 700; color: #e2e8f0;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      width: 100%;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      margin-top: 10px;
+    }
+    .kpi-card {
+      padding: 34px 24px; border-radius: 24px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .kpi-card.cyan { border-color: rgba(56, 189, 248, 0.45); }
+    .kpi-card.green { border-color: rgba(34, 197, 94, 0.45); }
+    .kpi-card.amber { border-color: rgba(245, 158, 11, 0.45); }
+    .kpi-label {
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #94a3b8;
+    }
+    .kpi-val {
+      font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+      font-weight: 900; line-height: 1;
+    }
+    .kpi-card.cyan .kpi-val { color: #38bdf8; }
+    .kpi-card.green .kpi-val { color: #4ade80; }
+    .kpi-card.amber .kpi-val { color: #fbbf24; }
+    .kpi-sub { font-size: 0.96rem; color: #cbd5e1; }
+
+    /* Hardware strip */
+    .hw-strip {
+      width: 100%; max-width: 960px;
+      display: grid; grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center; gap: 14px; margin-top: 18px;
+    }
+    .hw-box {
+      padding: 18px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.95rem; font-weight: 700;
+    }
+    .hw-box small { display: block; color: #94a3b8; font-weight: 500; margin-top: 4px; font-size: 0.82rem; }
+    .hw-arrow { color: #38bdf8; font-size: 1.5rem; font-weight: 900; }
+
+    /* QR Slide */
+    .qr-box {
+      background: #ffffff; padding: 16px; border-radius: 22px;
+      box-shadow: 0 20px 55px rgba(56, 189, 248, 0.22);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qr-box img { width: 220px; height: 220px; display: block; }
+    .url-tag {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 1.05rem; color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 10px 20px; border-radius: 999px;
+    }
+    .team-line {
+      font-size: 0.96rem; color: #94a3b8; font-weight: 600;
+    }
+
+    /* Bottom Progress & Dots */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      padding: 16px 36px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(0deg, rgba(7, 12, 23, 0.94), rgba(7, 12, 23, 0));
+    }
+    .dots { display: flex; gap: 10px; align-items: center; }
+    .nav-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); border: none; cursor: pointer;
+      transition: width 0.25s, background 0.25s;
+    }
+    .nav-dot.active { width: 32px; background: #38bdf8; }
+    .slide-counter { font-size: 0.82rem; font-weight: 700; color: #94a3b8; letter-spacing: 0.08em; }
+    .progress-track {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 4px;
+      background: rgba(255, 255, 255, 0.08); z-index: 50;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+    }
+
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; gap: 24px; }
+      .visual-frame { max-height: 36vh; }
+      .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
+      .kpi-card { padding: 20px 16px; }
+      .hw-strip { grid-template-columns: 1fr; gap: 6px; }
+      .hw-arrow { transform: rotate(90deg); font-size: 1.1rem; }
+      .hud-bar, .bottom-bar { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="hud-bar">
+    <div class="brand-row">
+      <img src="media/photos/logo.png" alt="UrbaPulse" onerror="this.style.display='none'" />
+      <span>URBAPULSE</span>
+    </div>
+    <div class="hud-right">
+      <div class="live-pill"><span class="dot"></span><span id="topLive">SECTOR-17 • LIVE</span></div>
+      <button class="ctrl-btn" id="pauseBtn" title="Space">Pause</button>
+      <button class="ctrl-btn" id="fsBtn" title="F">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <!-- SLIDE 1: INTRO -->
+    <section class="slide active">
+      <div class="center-col">
+        <img src="media/photos/logo.png" alt="UrbaPulse Logo" class="hero-logo" onerror="this.style.display='none'" />
+        <span class="kicker">Smart-City Resilience Engine</span>
+        <h1 class="hero-title">URBAPULSE</h1>
+        <p class="lead">Don't just take the fastest route — take the healthiest one.</p>
+        <div class="chip-strip">
+          <div class="info-chip">Better Maps</div>
+          <div class="info-chip">3D City Model</div>
+          <div class="info-chip">Live Air &amp; Heat</div>
+          <div class="info-chip">Citizen Reporting</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: BETTER MAPS -->
+    <section class="slide">
+      <div class="split">
+        <div>
+          <span class="kicker green">Feature 01 · Better Maps</span>
+          <h2 class="slide-title">Cleaner vs. Polluted Routes</h2>
+          <p class="lead">Search any two locations in Faridabad or anywhere on the map and compare exposure before you travel.</p>
+          <div class="menu-items">
+            <div class="m-row"><span class="m-dot red"></span>Red Route — Higher traffic &amp; pollution exposure</div>
+            <div class="m-row"><span class="m-dot green"></span>Green Route — Cleaner, safer alternative path</div>
+            <div class="m-row"><span class="m-dot cyan"></span>Dark, Street &amp; Satellite map views included</div>
+          </div>
+        </div>
+        <div class="visual-frame">
+          <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#334155" stroke-width="1" opacity="0.4">
+              <line x1="20" y1="60" x2="380" y2="60"/><line x1="20" y1="120" x2="380" y2="120"/>
+              <line x1="20" y1="180" x2="380" y2="180"/><line x1="20" y1="240" x2="380" y2="240"/>
+              <line x1="80" y1="20" x2="80" y2="280"/><line x1="160" y1="20" x2="160" y2="280"/>
+              <line x1="240" y1="20" x2="240" y2="280"/><line x1="320" y1="20" x2="320" y2="280"/>
+            </g>
+            <path class="draw-route" d="M 62 232 C 130 220, 175 68, 338 68" stroke="#ef4444" stroke-width="12" stroke-linecap="round"/>
+            <path class="draw-route delay" d="M 62 232 C 170 262, 268 195, 338 68" stroke="#22c55e" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="62" cy="232" r="14" fill="#38bdf8" stroke="#fff" stroke-width="4"/>
+            <circle cx="338" cy="68" r="14" fill="#f59e0b" stroke="#fff" stroke-width="4"/>
+            <rect x="118" y="42" width="128" height="30" rx="15" fill="#7f1d1d" stroke="#ef4444"/>
+            <text x="182" y="61" text-anchor="middle" fill="#fecaca" font-size="13" font-weight="800">HARMFUL ROUTE</text>
+            <rect x="208" y="218" width="132" height="30" rx="15" fill="#14532d" stroke="#22c55e"/>
+            <text x="274" y="237" text-anchor="middle" fill="#bbf7d0" font-size="13" font-weight="800">HEALTHY ROUTE</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: 3D CITY MODEL -->
+    <section class="slide">
+      <div class="split">
+        <div class="visual-frame">
+          <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(200,165) scale(1,0.58) rotate(-35) translate(-120,-90)">
+              <rect x="0" y="0" width="240" height="180" rx="14" fill="#14532d" stroke="#22c55e" stroke-opacity="0.55" stroke-width="3"/>
+              <rect x="12" y="34" width="216" height="34" fill="#1e293b"/>
+              <rect x="68" y="68" width="34" height="100" fill="#1e293b"/>
+              <rect x="142" y="68" width="34" height="100" fill="#1e293b"/>
+              <rect x="18" y="84" width="40" height="58" rx="4" fill="#dc2626"/>
+              <rect x="188" y="90" width="38" height="52" rx="4" fill="#d4b483"/>
+              <line x1="20" y1="51" x2="220" y2="51" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+              <line x1="85" y1="78" x2="85" y2="158" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+              <line x1="159" y1="78" x2="159" y2="158" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <!-- Animated mist droplets -->
+            <circle class="mist-drop" cx="155" cy="96" r="4" fill="#7dd3fc"/>
+            <circle class="mist-drop" cx="185" cy="84" r="3.5" fill="#7dd3fc" style="animation-delay:.4s"/>
+            <circle class="mist-drop" cx="220" cy="92" r="4" fill="#7dd3fc" style="animation-delay:.8s"/>
+            <circle class="mist-drop" cx="250" cy="80" r="3" fill="#7dd3fc" style="animation-delay:1.2s"/>
+          </svg>
+        </div>
+        <div>
+          <span class="kicker">Feature 02 · Interactive 3D</span>
+          <h2 class="slide-title">3D City Model &amp; Cooling Zones</h2>
+          <p class="lead">Spin, zoom, and inspect our Sector-17 prototype — see shaded corridors, sensors, and water misters react in real time.</p>
+          <div class="menu-items">
+            <div class="m-row"><span class="m-dot cyan"></span>Glowing road strips guide commuters away from bad air</div>
+            <div class="m-row"><span class="m-dot amber"></span>5-layer exploded view + click-to-inspect hardware</div>
+            <div class="m-row"><span class="m-dot green"></span>Automatic mist sprayers trigger during heatwaves</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: LIVE AIR & HEAT -->
+    <section class="slide">
+      <div class="center-col">
+        <span class="kicker">Feature 03 · Live Node Data</span>
+        <h2 class="slide-title">Sector-17 Right Now</h2>
+        <p class="lead">Real-time readings streamed from our solar-powered, Stevenson-shielded ESP32 street node.</p>
+        <div class="kpi-grid">
+          <div class="kpi-card amber">
+            <div class="kpi-label">Temperature</div>
+            <div class="kpi-val" id="liveTemp">--°C</div>
+            <div class="kpi-sub">DHT11 · ±0.5°C shielded</div>
+          </div>
+          <div class="kpi-card cyan">
+            <div class="kpi-label">Humidity</div>
+            <div class="kpi-val" id="liveHum">--%</div>
+            <div class="kpi-sub">Ambient moisture level</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Air Quality (AQI)</div>
+            <div class="kpi-val" id="liveAqi">--</div>
+            <div class="kpi-sub" id="liveAqiNote">MQ Gas Sensor live feed</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: IMPACT + HOW IT WORKS -->
+    <section class="slide">
+      <div class="center-col">
+        <span class="kicker green">Measured Impact &amp; System</span>
+        <h2 class="slide-title">Why UrbaPulse Works</h2>
+        <div class="kpi-grid">
+          <div class="kpi-card cyan">
+            <div class="kpi-label">Heat Reduction</div>
+            <div class="kpi-val">-6°C</div>
+            <div class="kpi-sub">44°C down to 38°C</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Pollution Drop</div>
+            <div class="kpi-val">-43.6%</div>
+            <div class="kpi-sub">195 down to 110 AQI</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-label">Shield Accuracy</div>
+            <div class="kpi-val">±0.5°C</div>
+            <div class="kpi-sub">6V solar Stevenson canopy</div>
+          </div>
+        </div>
+        <div class="hw-strip">
+          <div class="hw-box">ESP32 Sensor Node<small>Temp, Humidity &amp; Gas → Cloud</small></div>
+          <div class="hw-arrow">&rarr;</div>
+          <div class="hw-box">Arduino Nano Controller<small>Road LEDs, LCD &amp; Mist Relay</small></div>
+          <div class="hw-arrow">&rarr;</div>
+          <div class="hw-box">Web App &amp; Android APK<small>Better Maps, 3D &amp; Issue Reports</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: TRY IT / QR -->
+    <section class="slide">
+      <div class="center-col">
+        <span class="kicker">Try It Yourself</span>
+        <h2 class="slide-title">Scan &amp; Explore UrbaPulse</h2>
+        <div class="qr-box">
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https://kartikmanchan21.github.io/URBAPULSE/"
+            alt="QR Code to UrbaPulse"
+            onerror="this.alt='Open link below'; this.style.display='none';"
+          />
+        </div>
+        <div class="url-tag">kartikmanchan21.github.io/URBAPULSE</div>
+        <p class="lead">Open Better Maps · Spin the 3D City Model · Check Live Air &amp; Heat · Report an Issue</p>
+        <div class="team-line">Aditya Prakash &amp; Vaibhav · Modern Vidya Niketan Sr. Sec. School (MVN-17), Sector-17, Faridabad</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="dots" id="dots"></div>
+    <div class="slide-counter" id="counter">01 / 06</div>
+  </footer>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <script>
+    const SLIDES = Array.from(document.querySelectorAll(".slide"));
+    const DURATION = 6500; // 6.5s per scene
+    const dotsEl = document.getElementById("dots");
+    const counterEl = document.getElementById("counter");
+    const progressFill = document.getElementById("progressFill");
+    const pauseBtn = document.getElementById("pauseBtn");
+
+    let current = 0;
+    let paused = false;
+    let elapsed = 0;
+    let lastTick = performance.now();
+
+    SLIDES.forEach((_, i) => {
+      const btn = document.createElement("button");
+      btn.className = "nav-dot" + (i === 0 ? " active" : "");
+      btn.addEventListener("click", () => goTo(i));
+      dotsEl.appendChild(btn);
+    });
+
+    function goTo(idx) {
+      SLIDES[current].classList.remove("active");
+      dotsEl.children[current].classList.remove("active");
+      current = (idx + SLIDES.length) % SLIDES.length;
+      SLIDES[current].classList.add("active");
+      dotsEl.children[current].classList.add("active");
+      counterEl.textContent = `${String(current + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`;
+      elapsed = 0;
+    }
+
+    function togglePause() {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "Resume" : "Pause";
+    }
+
+    pauseBtn.addEventListener("click", togglePause);
+    document.getElementById("fsBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowRight") goTo(current + 1);
+      else if (e.code === "ArrowLeft") goTo(current - 1);
+      else if (e.code === "Space") { e.preventDefault(); togglePause(); }
+      else if (e.key.toLowerCase() === "f") document.getElementById("fsBtn").click();
+    });
+
+    function loop(now) {
+      const dt = now - lastTick;
+      lastTick = now;
+      if (!paused) {
+        elapsed += dt;
+        const pct = Math.min(100, (elapsed / DURATION) * 100);
+        progressFill.style.width = pct + "%";
+        if (elapsed >= DURATION) goTo(current + 1);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // Live Blynk cloud sync for top pill + Slide 4
+    async function fetchLive() {
+      try {
+        const res = await fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v1&v2&_=${Date.now()}`, { cache: "no-store" });
+        const d = await res.json();
+        const t = d.v0 !== undefined ? Number(d.v0).toFixed(1) : null;
+        const h = d.v1 !== undefined ? Math.round(Number(d.v1)) : null;
+        const a = d.v2 !== undefined ? Math.round(Number(d.v2)) : null;
+        if (t !== null) document.getElementById("liveTemp").textContent = `${t}°C`;
+        if (h !== null) document.getElementById("liveHum").textContent = `${h}%`;
+        if (a !== null) {
+          document.getElementById("liveAqi").textContent = a;
+          document.getElementById("liveAqiNote").textContent = a > 150 ? "ALERT • Elevated Pollution" : "Safe Air Corridor Active";
+          document.getElementById("topLive").textContent = `${t ?? "--"}°C • AQI ${a}`;
+        }
+      } catch {}
+    }
+    fetchLive();
+    setInterval(fetchLive, 5000);
+  </script>
+</body>
+</html>
