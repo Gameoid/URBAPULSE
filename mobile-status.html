@@ -1,8 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#070c17;">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="UrbaPulse">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="media/photos/og-banner.jpg">
     <meta name="theme-color" content="#0b0f19">
     <meta name="description" content="Live ESP32 telemetry and Firebase sensor database on mobile.">
     <meta property="og:title" content="UrbaPulse | Mobile Node Analytics">
@@ -205,5 +210,6 @@
         setInterval(fetchLiveTelemetry, 2000);
         fetchLiveTelemetry();
     </script>
+    <script src="js/ios-pwa.js"></script>
 </body>
 </html>
