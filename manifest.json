@@ -1,0 +1,17 @@
+{
+  "name": "UrbaPulse Smart City",
+  "short_name": "UrbaPulse",
+  "start_url": "./mobile-index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070c17",
+  "theme_color": "#070c17",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "media/photos/og-banner.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
