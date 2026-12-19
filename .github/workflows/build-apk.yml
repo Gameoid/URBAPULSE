@@ -23,159 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www folder, Orientation Switcher, Splash Overlay & Mobile CSS
+      - name: Prepare www folder & Live Auto-Update Capacitor Config
         run: |
           mkdir -p www
           cp -r *.html css js media www/ 2>/dev/null || true
-
-          python3 - << 'PYEOF'
-          import glob, re, os
-
-          inject_block = """
-          <style id="mobile-fit-fix">
-            *, *::before, *::after { box-sizing: border-box !important; }
-            html, body {
-              width: 100% !important;
-              max-width: 100vw !important;
-              overflow-x: hidden !important;
-              margin: 0 !important;
-              -webkit-text-size-adjust: 100% !important;
-              scroll-behavior: smooth !important;
-              background-color: #0b0f19;
-            }
-          </style>
-          <script id="orientation-router">
-            (function() {
-              var mobileMap = {
-                "index.html": "mobile-index.html",
-                "about.html": "mobile-about.html",
-                "status.html": "mobile-status.html",
-                "admin.html": "mobile-admin.html",
-                "complain.html": "mobile-complain.html",
-                "maps.html": "mobile-maps.html",
-                "model.html": "mobile-model.html"
-              };
-              function routeByOrientation() {
-                var page = window.location.pathname.split("/").pop() || "index.html";
-                var isPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 900;
-                if (isPortrait && mobileMap[page]) {
-                  window.location.replace(mobileMap[page]);
-                } else if (!isPortrait && page.indexOf("mobile-") === 0) {
-                  var desktopPage = page.replace("mobile-", "");
-                  window.location.replace(desktopPage);
-                }
-              }
-              routeByOrientation();
-              window.addEventListener("resize", routeByOrientation);
-            })();
-          </script>
-          """
-
-          splash_css = """
-          <style id="up-splash-style">
-            #up-splash {
-              position: fixed;
-              inset: 0;
-              z-index: 999999;
-              background: #0b0f19;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              gap: 18px;
-              transition: opacity 0.4s ease, visibility 0.4s ease;
-            }
-            #up-splash.hide {
-              opacity: 0;
-              visibility: hidden;
-              pointer-events: none;
-            }
-            #up-splash img {
-              width: 112px;
-              height: 112px;
-              object-fit: contain;
-              border-radius: 22px;
-              filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.35));
-            }
-            #up-splash .up-splash-title {
-              font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-              font-size: 1.45rem;
-              font-weight: 800;
-              letter-spacing: 0.22em;
-              color: #f8fafc;
-              padding-left: 0.22em;
-            }
-            #up-splash .up-splash-bar {
-              width: 110px;
-              height: 3px;
-              border-radius: 999px;
-              background: rgba(255, 255, 255, 0.12);
-              overflow: hidden;
-              position: relative;
-            }
-            #up-splash .up-splash-bar::after {
-              content: "";
-              position: absolute;
-              top: 0;
-              left: -45%;
-              width: 45%;
-              height: 100%;
-              border-radius: 999px;
-              background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-              animation: upLoad 1s ease-in-out infinite;
-            }
-            @keyframes upLoad {
-              0% { left: -45%; }
-              100% { left: 100%; }
-            }
-          </style>
-          """
-
-          splash_html = """
-          <div id="up-splash">
-            <img src="media/photos/logo.png" alt="URBAPULSE" onerror="this.style.display='none'" />
-            <div class="up-splash-title">URBAPULSE</div>
-            <div class="up-splash-bar"></div>
-          </div>
-          <script>
-            (function() {
-              function hideSplash() {
-                var el = document.getElementById("up-splash");
-                if (el && !el.classList.contains("hide")) {
-                  el.classList.add("hide");
-                  setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
-                }
-              }
-              if (sessionStorage.getItem("up_splashed")) {
-                hideSplash();
-              } else {
-                sessionStorage.setItem("up_splashed", "1");
-                window.addEventListener("load", function() { setTimeout(hideSplash, 900); });
-                setTimeout(hideSplash, 2200);
-              }
-            })();
-          </script>
-          """
-
-          for path in glob.glob("www/*.html"):
-              with open(path, "r", encoding="utf-8") as f:
-                  html = f.read()
-              html = re.sub(
-                  r'<meta\s+name=["\']viewport["\'][^>]*>',
-                  '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">',
-                  html,
-                  flags=re.IGNORECASE,
-              )
-              if "</head>" in html:
-                  head_add = inject_block
-                  if os.path.basename(path) in ("index.html", "mobile-index.html"):
-                      head_add += splash_css
-                  html = html.replace("</head>", head_add + "\n</head>", 1)
-              if os.path.basename(path) in ("index.html", "mobile-index.html"):
-                  html = re.sub(r'(<body[^>]*>)', r'\1\n' + splash_html, html, count=1, flags=re.IGNORECASE)
-              with open(path, "w", encoding="utf-8") as f:
-                  f.write(html)
-          PYEOF
 
           cat << 'EOF' > capacitor.config.json
           {
@@ -184,8 +35,11 @@ jobs:
             "webDir": "www",
             "backgroundColor": "#0b0f19",
             "server": {
-              "androidScheme": "http",
-              "cleartext": true
+              "url": "https://gameoid.github.io/URBAPULSE/mobile-index.html",
+              "cleartext": true,
+              "allowNavigation": [
+                "gameoid.github.io"
+              ]
             }
           }
           EOF
@@ -214,8 +68,12 @@ jobs:
             cp assets/splash.png assets/splash-dark.png
             npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19' --splashBackgroundColor '#0b0f19' --splashBackgroundColorDark '#0b0f19'
           fi
+
+          # Enable cleartext, orientation, GPS & Android 13+ notifications
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity/<activity android:screenOrientation="fullSensor"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' android/app/src/main/AndroidManifest.xml || true
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' android/app/src/main/AndroidManifest.xml
 
           cat << 'EOF' > android/app/src/main/java/com/urbapulse/app/MainActivity.java
           package com.urbapulse.app;
@@ -237,7 +95,7 @@ jobs:
                           if (webView.canGoBack()) {
                               webView.goBack();
                           } else if (url != null && !url.endsWith("/index.html") && !url.endsWith("/mobile-index.html") && !url.endsWith("/")) {
-                              webView.loadUrl("http://localhost/index.html");
+                              webView.loadUrl("https://gameoid.github.io/URBAPULSE/mobile-index.html");
                           } else {
                               setEnabled(false);
                               getOnBackPressedDispatcher().onBackPressed();
