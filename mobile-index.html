@@ -72,7 +72,7 @@
     .c-body h3 { margin: 0; font-size: 0.92rem; font-weight: 700; color: #fff; }
     .c-body p  { margin: 3px 0 0; font-size: 0.72rem; color: #94a3b8; }
 
-    /* ===== EARTH ATLAS-STYLE MOBILE SPOTLIGHT TOUR (JS-glided) ===== */
+    /* ===== COMPACT MOBILE SPOTLIGHT TOUR (JS-glided) ===== */
     .tour-overlay {
       position: fixed;
       inset: 0;
@@ -92,7 +92,7 @@
       box-shadow:
         0 0 0 9999px rgba(4, 8, 16, 0.78),
         0 0 0 4px rgba(56, 189, 248, 0.18),
-        0 0 24px rgba(56, 189, 248, 0.42);
+        0 0 22px rgba(56, 189, 248, 0.42);
       pointer-events: none;
     }
     .tour-overlay.centered .tour-highlight {
@@ -103,27 +103,27 @@
     .tour-callout {
       position: fixed;
       top: 0px;
-      left: 14px;
-      width: calc(100vw - 28px);
-      max-width: 380px;
+      left: 22px;
+      width: calc(100vw - 44px);
+      max-width: 300px;
       background: #0b1220;
       border: 1px solid rgba(56, 189, 248, 0.48);
-      border-radius: 18px;
-      padding: 18px 18px 15px;
+      border-radius: 14px;
+      padding: 12px 14px 11px;
       color: #f8fafc;
-      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
     }
 
     .tour-callout-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
     .guide-kicker {
-      font-size: 0.7rem;
+      font-size: 0.62rem;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: #38bdf8;
     }
@@ -131,21 +131,21 @@
       background: transparent;
       border: none;
       color: #94a3b8;
-      font-size: 1.35rem;
+      font-size: 1.15rem;
       line-height: 1;
-      padding: 0 4px;
+      padding: 0 3px;
       cursor: pointer;
     }
     .tour-callout h3 {
-      margin: 0 0 6px;
-      font-size: 1.08rem;
+      margin: 0 0 4px;
+      font-size: 0.94rem;
       font-weight: 800;
       color: #ffffff;
     }
     .tour-callout p {
       margin: 0;
-      font-size: 0.86rem;
-      line-height: 1.5;
+      font-size: 0.76rem;
+      line-height: 1.4;
       color: #cbd5e1;
     }
 
@@ -153,27 +153,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 15px;
-      gap: 8px;
+      margin-top: 10px;
+      gap: 6px;
     }
-    .guide-nav-btns { display: flex; gap: 8px; }
+    .guide-nav-btns { display: flex; gap: 6px; }
     .tool-btn {
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: #131c31;
       color: #e2e8f0;
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
     .guide-next-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 6px 11px;
+      border-radius: 8px;
       border: 1px solid #0ea5e9;
       background: #0ea5e9;
       color: #031525;
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -281,7 +281,7 @@
       <h3 id="tourTitle">Welcome to UrbaPulse</h3>
       <p id="tourBody"></p>
       <div class="tour-callout-footer">
-        <button type="button" id="tourSkipBtn" class="tool-btn">Skip Tour</button>
+        <button type="button" id="tourSkipBtn" class="tool-btn">Skip</button>
         <div class="guide-nav-btns">
           <button type="button" id="tourBackBtn" class="tool-btn is-hidden">← Back</button>
           <button type="button" id="tourNextBtn" class="guide-next-btn">Next →</button>
@@ -311,31 +311,31 @@
       {
         target: null,
         title: "Welcome to UrbaPulse",
-        body: "Don't just take the fastest route — take the healthiest one. Tap Next for a quick tour."
+        body: "Take the healthiest route, not just the fastest. Tap Next for a quick tour."
       },
       {
         target: "#mCardMaps",
         title: "Better Maps",
-        body: "Compare cleaner green routes against polluted red roads before you step out."
+        body: "Compare green vs. polluted routes before stepping out."
       },
       {
         target: "#mCardStatus",
         title: "Air & Heat Data",
-        body: "Check real-time temperature, humidity, and AQI streamed straight from our street node."
+        body: "Live temp, humidity, and AQI from our street node."
       },
       {
         target: "#mCardModel",
         title: "3D City Model",
-        body: "Spin and inspect the smart-city prototype with live road alerts and cooling zones."
+        body: "Spin and inspect live road alerts and cooling zones."
       },
       {
         target: "#mCardReport",
         title: "Report an Issue",
-        body: "Flag smoke or bad air spots directly. Thanks for exploring UrbaPulse!"
+        body: "Flag smoke or bad air spots directly. You're all set!"
       }
     ];
 
-    const TOUR_KEY = "urbapulse_mobile_atlas_tour_v2";
+    const TOUR_KEY = "urbapulse_mobile_atlas_tour_v3";
     const overlay = document.getElementById("tourOverlay");
     const highlight = document.getElementById("tourHighlight");
     const callout = document.getElementById("tourCallout");
@@ -351,7 +351,7 @@
     let rafId = null;
     const state = {
       hTop: window.innerHeight / 2, hLeft: window.innerWidth / 2, hW: 0, hH: 0,
-      cTop: window.innerHeight / 2 - 90, cLeft: 14
+      cTop: window.innerHeight / 2 - 70, cLeft: 22
     };
 
     function applyState() {
@@ -389,14 +389,14 @@
       const s = TOUR_STEPS[currentStep];
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const cw = callout.offsetWidth || Math.min(vw - 28, 380);
-      const ch = callout.offsetHeight || 180;
+      const cw = callout.offsetWidth || Math.min(vw - 44, 300);
+      const ch = callout.offsetHeight || 135;
 
       stepLabel.textContent = `STEP ${currentStep + 1} OF ${TOUR_STEPS.length}`;
       titleEl.textContent = s.title;
       bodyEl.textContent = s.body;
       backBtn.classList.toggle("is-hidden", currentStep === 0);
-      nextBtn.innerHTML = currentStep === TOUR_STEPS.length - 1 ? "Finish ✓" : "Next →";
+      nextBtn.innerHTML = currentStep === TOUR_STEPS.length - 1 ? "Done ✓" : "Next →";
 
       if (!s.target) {
         overlay.classList.add("centered");
@@ -424,9 +424,9 @@
       const fTop = rect.top + deltaY;
       const fBottom = rect.bottom + deltaY;
 
-      let cTop = fBottom + pad + 14;
-      if (cTop + ch > vh - 14) cTop = fTop - pad - 14 - ch;
-      if (cTop < 14) cTop = Math.max(14, (vh - ch) / 2);
+      let cTop = fBottom + pad + 12;
+      if (cTop + ch > vh - 12) cTop = fTop - pad - 12 - ch;
+      if (cTop < 12) cTop = Math.max(12, (vh - ch) / 2);
 
       animateTo({
         hTop: Math.max(4, fTop - pad),
