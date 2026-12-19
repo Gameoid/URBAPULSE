@@ -4,7 +4,7 @@
 
 **URBAPULSE** is a solar-powered street upgrade kit connected to **Better Maps**, a health-first navigation website. Built at **Modern Vidya Niketan Sr. Sec. School (MVN-17), Sector-17, Faridabad**, it helps everyday pedestrians—whether they have a smartphone or not—avoid dangerously hot and polluted streets.
 
-**Live Website:** [kartikmanchan21.github.io/URBAPULSE](https://kartikmanchan21.github.io/URBAPULSE/)
+**Live Website:** https://gameoid.github.io/URBAPULSE/
 
 ---
 
