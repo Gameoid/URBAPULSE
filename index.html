@@ -19,7 +19,7 @@
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 20px 32px;
+      padding: 20px 20px 40px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -43,9 +43,8 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: #38bdf8;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      backdrop-filter: blur(8px);
+      background: rgba(11, 18, 32, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.42);
     }
     .pulse {
       width: 7px;
@@ -68,9 +67,11 @@
       display: flex;
       gap: 10px;
       margin-top: 2px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .cta-primary, .cta-secondary {
-      padding: 8px 18px;
+      padding: 9px 18px;
       border-radius: 10px;
       text-decoration: none;
       font-size: 0.84rem;
@@ -80,10 +81,9 @@
     .cta-primary { background: #0ea5e9; color: #031525; }
     .cta-primary:hover { background: #38bdf8; transform: translateY(-2px); }
     .cta-secondary {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(11, 18, 32, 0.92);
       color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .cta-secondary:hover { border-color: #38bdf8; color: #fff; transform: translateY(-2px); }
 
@@ -100,15 +100,14 @@
       overflow: hidden;
       text-decoration: none;
       color: #fff;
-      background: rgba(15, 23, 42, 0.74);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      background: rgba(11, 18, 32, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
       transition: transform 0.22s ease, border-color 0.22s ease;
     }
     .card:hover {
       transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.65);
+      border-color: rgba(56, 189, 248, 0.72);
     }
 
     .card-vis {
@@ -117,15 +116,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
-    .vis-maps   { background: radial-gradient(circle at 50% 60%, rgba(34, 197, 94, 0.15),  rgba(9, 13, 22, 0.85)); }
-    .vis-model  { background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.16), rgba(9, 13, 22, 0.85)); }
-    .vis-status { background: radial-gradient(circle at 50% 60%, rgba(14, 165, 233, 0.18), rgba(9, 13, 22, 0.85)); }
-    .vis-civic  { background: radial-gradient(circle at 50% 60%, rgba(249, 115, 22, 0.16), rgba(9, 13, 22, 0.85)); }
-    .vis-docs   { background: radial-gradient(circle at 50% 60%, rgba(168, 85, 247, 0.16), rgba(9, 13, 22, 0.85)); }
-    .vis-admin  { background: radial-gradient(circle at 50% 60%, rgba(234, 179, 8, 0.14),  rgba(9, 13, 22, 0.85)); }
+    .vis-maps   { background: radial-gradient(circle at 50% 60%, rgba(34, 197, 94, 0.18),  rgba(9, 13, 22, 0.94)); }
+    .vis-model  { background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.18), rgba(9, 13, 22, 0.94)); }
+    .vis-status { background: radial-gradient(circle at 50% 60%, rgba(14, 165, 233, 0.20), rgba(9, 13, 22, 0.94)); }
+    .vis-civic  { background: radial-gradient(circle at 50% 60%, rgba(249, 115, 22, 0.18), rgba(9, 13, 22, 0.94)); }
+    .vis-docs   { background: radial-gradient(circle at 50% 60%, rgba(168, 85, 247, 0.18), rgba(9, 13, 22, 0.94)); }
+    .vis-admin  { background: radial-gradient(circle at 50% 60%, rgba(234, 179, 8, 0.16),  rgba(9, 13, 22, 0.94)); }
 
     .card-vis svg { width: 70%; height: 78%; transition: transform 0.3s ease; }
     .card:hover .card-vis svg { transform: scale(1.06); }
@@ -140,11 +139,11 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      background: rgba(11, 17, 29, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0b1220;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #cbd5e1;
     }
-    .badge.live { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); }
+    .badge.live { color: #4ade80; border-color: rgba(74, 222, 128, 0.5); }
 
     .card-body {
       padding: 11px 14px;
@@ -163,13 +162,123 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #38bdf8;
       font-size: 0.88rem;
       transition: background 0.2s, transform 0.2s;
     }
     .card:hover .go-chip { background: #0ea5e9; color: #fff; transform: translateX(3px); }
+
+    /* ===== EARTH ATLAS-STYLE INTERACTIVE SPOTLIGHT TOUR (JS-glided) ===== */
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+    }
+    .tour-overlay.is-open { display: block; }
+
+    .tour-highlight {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 0px;
+      height: 0px;
+      border-radius: 18px;
+      border: 2px solid #38bdf8;
+      box-shadow:
+        0 0 0 9999px rgba(4, 8, 16, 0.76),
+        0 0 0 5px rgba(56, 189, 248, 0.18),
+        0 0 32px rgba(56, 189, 248, 0.45);
+      pointer-events: none;
+    }
+    .tour-overlay.centered .tour-highlight {
+      border-color: transparent;
+      box-shadow: 0 0 0 9999px rgba(4, 8, 16, 0.8);
+    }
+
+    .tour-callout {
+      position: fixed;
+      top: 0px;
+      left: 0px;
+      width: min(390px, calc(100vw - 28px));
+      background: #0b1220;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      border-radius: 18px;
+      padding: 20px 22px 18px;
+      color: #f8fafc;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+    }
+
+    .tour-callout-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .guide-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+    .tour-x {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .tour-x:hover { color: #ffffff; }
+
+    .tour-callout h3 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .tour-callout p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .tour-callout-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      gap: 10px;
+    }
+    .guide-nav-btns { display: flex; gap: 8px; }
+    .tool-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #131c31;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tool-btn:hover { background: #1e293b; border-color: #38bdf8; }
+    .guide-next-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid #0ea5e9;
+      background: #0ea5e9;
+      color: #031525;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .guide-next-btn:hover { background: #38bdf8; }
+    .is-hidden { display: none !important; }
 
     @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
@@ -189,16 +298,15 @@
       </div>
       <h1>UrbaPulse Control Center</h1>
       <div class="hero-cta">
-        <a href="maps.html" class="cta-primary">Open Better Maps</a>
-        <a href="status.html" class="cta-secondary">Live Node Telemetry</a>
+        <a href="maps.html" id="ctaMaps" class="cta-primary">Open Better Maps</a>
+        <a href="status.html" id="ctaLive" class="cta-secondary">Live Node Telemetry</a>
       </div>
     </section>
 
     <section class="grid">
-      <!-- 1. Better Maps -->
-      <a href="maps.html" class="card">
+      <a href="maps.html" id="cardMaps" class="card">
         <div class="card-vis vis-maps">
-          <span class="badge">Google Overlay</span>
+          <span class="badge">Maps</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g stroke="#334155" stroke-width="1" opacity="0.45">
               <line x1="20" y1="30" x2="220" y2="30"/><line x1="20" y1="65" x2="220" y2="65"/>
@@ -212,15 +320,14 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Better Maps</h3><p>Safe vs. harmful world routes</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Better Maps</h3><p>Cleaner vs. polluted routes</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 2. Project Blueprint -->
-      <a href="model.html" class="card">
+      <a href="model.html" id="cardModel" class="card">
         <div class="card-vis vis-model">
-          <span class="badge live">3D Live Sync</span>
+          <span class="badge live">3D Live</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(120,68) scale(1,0.56) rotate(-34) translate(-85,-60)">
               <rect x="0" y="0" width="170" height="120" rx="10" fill="#14532d" stroke="#22c55e" stroke-opacity="0.4" stroke-width="2"/>
@@ -236,15 +343,14 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Project Blueprint</h3><p>Live 3D model &amp; anatomy</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>3D City Model</h3><p>Spin & inspect the prototype</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 3. Node Analytics -->
-      <a href="status.html" class="card">
+      <a href="status.html" id="cardStatus" class="card">
         <div class="card-vis vis-status">
-          <span class="badge live">Live Telemetry</span>
+          <span class="badge live">Live Data</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g stroke="#334155" stroke-width="1" opacity="0.4">
               <line x1="24" y1="35" x2="216" y2="35"/><line x1="24" y1="68" x2="216" y2="68"/>
@@ -257,15 +363,14 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Node Analytics</h3><p>Live AQI, temp &amp; humidity</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Air & Heat Data</h3><p>Live AQI, temp & humidity</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 4. Civic Action -->
-      <a href="complain.html" class="card">
+      <a href="complain.html" id="cardReport" class="card">
         <div class="card-vis vis-civic">
-          <span class="badge">Civic Desk</span>
+          <span class="badge">Report</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="120" cy="68" r="46" stroke="#f97316" stroke-opacity="0.22" stroke-width="2"/>
             <circle cx="120" cy="68" r="30" stroke="#f97316" stroke-opacity="0.45" stroke-width="2"/>
@@ -274,15 +379,14 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Civic Action</h3><p>Report local pollution spots</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Report an Issue</h3><p>Flag local pollution spots</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 5. Documentation -->
-      <a href="about.html" class="card">
+      <a href="about.html" id="cardAbout" class="card">
         <div class="card-vis vis-docs">
-          <span class="badge">Architecture</span>
+          <span class="badge">System</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="40" y="42" width="54" height="46" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/>
             <rect x="146" y="42" width="54" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
@@ -294,13 +398,12 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Documentation</h3><p>Dual-board stack &amp; shielding</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>How It Works</h3><p>Sensors, boards & shielding</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
 
-      <!-- 6. Admin Portal -->
-      <a href="admin.html" class="card">
+      <a href="admin.html" id="cardAdmin" class="card">
         <div class="card-vis vis-admin">
           <span class="badge">Control</span>
           <svg viewBox="0 0 240 130" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -312,12 +415,31 @@
           </svg>
         </div>
         <div class="card-body">
-          <div class="card-text"><h3>Admin Portal</h3><p>Manage alerts &amp; reports</p></div>
-          <span class="go-chip">&rarr;</span>
+          <div class="card-text"><h3>Admin Panel</h3><p>Manage alerts & reports</p></div>
+          <span class="go-chip">→</span>
         </div>
       </a>
     </section>
   </main>
+
+  <div id="tourOverlay" class="tour-overlay" aria-hidden="true">
+    <div id="tourHighlight" class="tour-highlight"></div>
+    <div id="tourCallout" class="tour-callout" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+      <div class="tour-callout-top">
+        <span class="guide-kicker" id="tourStepLabel">STEP 1 OF 5</span>
+        <button type="button" id="tourCloseBtn" class="tour-x" aria-label="Close tour">×</button>
+      </div>
+      <h3 id="tourTitle">Welcome to UrbaPulse</h3>
+      <p id="tourBody"></p>
+      <div class="tour-callout-footer">
+        <button type="button" id="tourSkipBtn" class="tool-btn">Skip Tour</button>
+        <div class="guide-nav-btns">
+          <button type="button" id="tourBackBtn" class="tool-btn is-hidden">← Back</button>
+          <button type="button" id="tourNextBtn" class="guide-next-btn">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v2&_=${Date.now()}`, { cache: "no-store" })
@@ -331,6 +453,176 @@
       .catch(() => {
         document.getElementById("liveBanner").textContent = "SEC-17 FARIDABAD HUB";
       });
+
+    const TOUR_STEPS = [
+      {
+        target: null,
+        title: "Welcome to UrbaPulse",
+        body: "Don't just take the fastest route — take the healthiest one. Take a quick tour across the main tools."
+      },
+      {
+        target: "#cardMaps",
+        title: "Better Maps",
+        body: "Compare cleaner green routes against polluted red roads before you travel."
+      },
+      {
+        target: "#cardStatus",
+        title: "Air & Heat Data",
+        body: "Check real-time temperature, humidity, and AQI streamed from our street node."
+      },
+      {
+        target: "#cardModel",
+        title: "3D City Model",
+        body: "Spin and zoom around our smart-city prototype to inspect road alerts and cooling zones live."
+      },
+      {
+        target: "#cardReport",
+        title: "Report an Issue",
+        body: "Spot smoke or bad air? Flag it directly here. Press G anytime to replay this tour."
+      }
+    ];
+
+    const TOUR_KEY = "urbapulse_atlas_tour_v2";
+    const overlay = document.getElementById("tourOverlay");
+    const highlight = document.getElementById("tourHighlight");
+    const callout = document.getElementById("tourCallout");
+    const stepLabel = document.getElementById("tourStepLabel");
+    const titleEl = document.getElementById("tourTitle");
+    const bodyEl = document.getElementById("tourBody");
+    const closeBtn = document.getElementById("tourCloseBtn");
+    const skipBtn = document.getElementById("tourSkipBtn");
+    const backBtn = document.getElementById("tourBackBtn");
+    const nextBtn = document.getElementById("tourNextBtn");
+
+    let currentStep = 0;
+    let rafId = null;
+    const state = {
+      hTop: window.innerHeight / 2, hLeft: window.innerWidth / 2, hW: 0, hH: 0,
+      cTop: window.innerHeight / 2 - 95, cLeft: window.innerWidth / 2 - 190
+    };
+
+    function applyState() {
+      highlight.style.top = `${state.hTop}px`;
+      highlight.style.left = `${state.hLeft}px`;
+      highlight.style.width = `${state.hW}px`;
+      highlight.style.height = `${state.hH}px`;
+      callout.style.top = `${state.cTop}px`;
+      callout.style.left = `${state.cLeft}px`;
+    }
+
+    function animateTo(goal, duration = 560) {
+      if (rafId) cancelAnimationFrame(rafId);
+      const from = { ...state };
+      const start = performance.now();
+      const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const k = ease(p);
+        state.hTop  = from.hTop  + (goal.hTop  - from.hTop)  * k;
+        state.hLeft = from.hLeft + (goal.hLeft - from.hLeft) * k;
+        state.hW    = from.hW    + (goal.hW    - from.hW)    * k;
+        state.hH    = from.hH    + (goal.hH    - from.hH)    * k;
+        state.cTop  = from.cTop  + (goal.cTop  - from.cTop)  * k;
+        state.cLeft = from.cLeft + (goal.cLeft - from.cLeft) * k;
+        applyState();
+        if (p < 1) rafId = requestAnimationFrame(frame);
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function renderStep(idx) {
+      currentStep = Math.max(0, Math.min(idx, TOUR_STEPS.length - 1));
+      const s = TOUR_STEPS[currentStep];
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cw = callout.offsetWidth || Math.min(vw - 28, 390);
+      const ch = callout.offsetHeight || 190;
+
+      stepLabel.textContent = `STEP ${currentStep + 1} OF ${TOUR_STEPS.length}`;
+      titleEl.textContent = s.title;
+      bodyEl.textContent = s.body;
+      backBtn.classList.toggle("is-hidden", currentStep === 0);
+      nextBtn.innerHTML = currentStep === TOUR_STEPS.length - 1 ? "Finish ✓" : "Next →";
+
+      if (!s.target) {
+        overlay.classList.add("centered");
+        animateTo({
+          hTop: vh / 2, hLeft: vw / 2, hW: 0, hH: 0,
+          cTop: (vh - ch) / 2, cLeft: (vw - cw) / 2
+        });
+        return;
+      }
+
+      const el = document.querySelector(s.target);
+      if (!el) return;
+      overlay.classList.remove("centered");
+
+      const pad = 8;
+      const rect = el.getBoundingClientRect();
+      const absTop = rect.top + window.scrollY;
+      let targetScrollY = window.scrollY;
+      if (rect.top < 20 || rect.bottom > vh - 20) {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+        targetScrollY = Math.max(0, Math.min(maxScroll, absTop - (vh - rect.height) / 2));
+        window.scrollTo({ top: targetScrollY, behavior: "smooth" });
+      }
+      const deltaY = window.scrollY - targetScrollY;
+      const fTop = rect.top + deltaY;
+      const fBottom = rect.bottom + deltaY;
+
+      let cTop = fBottom + pad + 16;
+      if (cTop + ch > vh - 14) cTop = fTop - pad - 16 - ch;
+      if (cTop < 14) cTop = Math.max(14, (vh - ch) / 2);
+
+      const cLeft = Math.max(14, Math.min(rect.left + rect.width / 2 - cw / 2, vw - cw - 14));
+
+      animateTo({
+        hTop: Math.max(4, fTop - pad),
+        hLeft: Math.max(4, rect.left - pad),
+        hW: Math.min(vw - 8, rect.width + pad * 2),
+        hH: rect.height + pad * 2,
+        cTop,
+        cLeft
+      });
+    }
+
+    function openTour() {
+      overlay.classList.add("is-open", "centered");
+      overlay.setAttribute("aria-hidden", "false");
+      applyState();
+      renderStep(0);
+    }
+
+    function closeTour() {
+      if (rafId) cancelAnimationFrame(rafId);
+      overlay.classList.remove("is-open");
+      overlay.setAttribute("aria-hidden", "true");
+      try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
+    }
+
+    closeBtn.addEventListener("click", closeTour);
+    skipBtn.addEventListener("click", closeTour);
+    backBtn.addEventListener("click", () => renderStep(currentStep - 1));
+    nextBtn.addEventListener("click", () => {
+      if (currentStep >= TOUR_STEPS.length - 1) closeTour();
+      else renderStep(currentStep + 1);
+    });
+    window.addEventListener("resize", () => {
+      if (overlay.classList.contains("is-open")) renderStep(currentStep);
+    });
+    document.addEventListener("keydown", (e) => {
+      const open = overlay.classList.contains("is-open");
+      if (!open && e.key.toLowerCase() === "g") { openTour(); return; }
+      if (!open) return;
+      if (e.key === "Escape") closeTour();
+      else if (e.key === "ArrowRight") nextBtn.click();
+      else if (e.key === "ArrowLeft" && currentStep > 0) backBtn.click();
+    });
+
+    if (!localStorage.getItem(TOUR_KEY)) {
+      setTimeout(openTour, 300);
+    }
   </script>
 </body>
 </html>
