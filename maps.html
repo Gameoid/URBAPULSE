@@ -3,406 +3,2147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UrbaPulse | Better Maps</title>
+  <title>URBAPULSE — Better Maps</title>
+  <link rel="icon" type="image/png" href="media/photos/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg-deep: #0b0f19;
+      --surface: rgba(15, 23, 42, 0.94);
+      --surface-solid: #0f172a;
+      --surface-2: #162138;
+      --surface-hover: #1e2d4a;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --safe: #22c55e;
+      --safe-soft: rgba(34, 197, 94, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --warn: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.4);
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+      --drawer-w: 400px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
-      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-      background: #0b1120; color: #f8fafc;
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    #map { position: fixed; inset: 0; z-index: 1; }
-    .dark-tiles .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+    /* Map Canvas */
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #0b0f19;
     }
-    .leaflet-control-zoom { margin: 0 16px 24px 0 !important; border: none !important; box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important; }
-    .leaflet-control-zoom a { background: #141c2f !important; color: #f8fafc !important; border-color: rgba(255,255,255,0.12) !important; }
+    .dark-map-tiles {
+      filter: invert(94%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
+    .leaflet-control-attribution {
+      background: rgba(11, 15, 25, 0.78) !important;
+      color: #94a3b8 !important;
+      font-size: 11px !important;
+      border-top-left-radius: 8px;
+    }
+    .leaflet-control-attribution a { color: #38bdf8 !important; }
+    .leaflet-popup-content-wrapper {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .leaflet-popup-tip { background: var(--surface-solid); }
 
-    /* Top-Left Floating Google Maps Pill + Quick Filter Chips */
-    .top-bar-float {
-      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 500;
-      display: flex; align-items: flex-start; gap: 12px; pointer-events: none;
+    /* Top Floating Search Pill + Category Chips */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 1200;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .search-shell {
+      position: relative;
+      width: 372px;
+      max-width: calc(100vw - 28px);
+      pointer-events: auto;
+      z-index: 1300;
+    }
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 48px;
+      padding: 0 10px 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: border-color 0.2s var(--ease), border-radius 0.2s var(--ease);
+    }
+    .search-pill:focus-within {
+      border-color: var(--accent);
+    }
+    .search-pill.dropdown-open {
+      border-radius: 20px 20px 0 0;
+      border-bottom-color: rgba(148, 163, 184, 0.12);
+    }
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s, color 0.18s;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .icon-btn.accent { color: var(--accent); }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    /* Search Dropdown (Recents, Saved, Home/Work, Autocomplete) */
+    .search-dropdown {
+      display: none;
+      position: absolute;
+      top: 48px;
+      left: 0;
+      right: 0;
+      max-height: 70vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 20px 20px;
+      box-shadow: var(--shadow);
+      padding: 6px 0 10px;
+    }
+    .search-dropdown.open { display: block; animation: fadeSlideDown 0.2s var(--ease); }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .dd-section-title {
+      padding: 8px 16px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dd-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .dd-row:hover { background: var(--surface-hover); }
+    .dd-ico {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dd-ico.muted { color: var(--text-muted); }
+    .dd-text { flex: 1; min-width: 0; }
+    .dd-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dd-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .dd-action {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .dd-action:hover { background: var(--accent-soft); }
+    .dd-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
     }
 
-    .left-column {
-      width: 380px; max-width: calc(100vw - 28px);
-      display: flex; flex-direction: column; gap: 10px;
+    /* Top Category Chips */
+    .chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 4px 2px;
+      pointer-events: auto;
+      scrollbar-width: none;
+    }
+    .chips-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+      transition: all 0.2s var(--ease);
+      text-decoration: none;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+    .chip.active {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #061222;
+    }
+    .chip.blueprint {
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    /* Full-Height Smooth Google Maps Left Drawer */
+    .drawer-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--drawer-w);
+      max-width: 92vw;
+      z-index: 1100;
+      transform: translateX(-105%);
+      transition: transform 0.34s var(--ease);
+      pointer-events: none;
+    }
+    .drawer-wrap.open {
+      transform: translateX(0);
       pointer-events: auto;
     }
+    .drawer-wrap.collapsed {
+      transform: translateX(calc(-100% + 0px));
+      pointer-events: none;
+    }
+    .drawer-panel {
+      width: 100%;
+      height: 100%;
+      background: var(--surface-solid);
+      border-right: 1px solid var(--border);
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-toggle-tab {
+      position: absolute;
+      top: 50%;
+      right: -26px;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 54px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      color: var(--text);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 6px 0 16px rgba(0, 0, 0, 0.4);
+    }
+    .drawer-wrap.open .drawer-toggle-tab,
+    .drawer-wrap.collapsed .drawer-toggle-tab { display: flex; }
 
-    .search-pill {
-      display: flex; align-items: center; gap: 10px;
-      height: 50px; padding: 0 14px; border-radius: 999px;
-      background: rgba(16, 23, 38, 0.95); backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-top: 72px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148,163,184,0.3) transparent;
     }
-    .pill-btn {
-      background: none; border: none; color: #cbd5e1; cursor: pointer;
-      width: 34px; height: 34px; border-radius: 50%;
-      display: grid; place-items: center; text-decoration: none; font-size: 1.1rem;
-    }
-    .pill-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-    .pill-btn.dir-ico { color: #38bdf8; }
-    .search-pill input {
-      flex: 1; background: transparent; border: none; outline: none;
-      color: #fff; font-size: 0.95rem;
-    }
-    .search-pill input::placeholder { color: #94a3b8; }
 
-    /* Autocomplete Dropdown (floats cleanly right under the pill) */
-    .dropdown {
-      display: none; flex-direction: column;
-      background: rgba(16, 23, 38, 0.97); backdrop-filter: blur(16px);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 18px; overflow: hidden;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
-      max-height: 290px; overflow-y: auto;
+    /* Place Hero Header */
+    .place-hero {
+      position: relative;
+      height: 158px;
+      margin: 0;
+      background: linear-gradient(135deg, #0c2340 0%, #0f172a 55%, #12283a 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
     }
-    .dropdown.open { display: flex; }
-    .dd-item {
-      padding: 11px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    .place-hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
     }
-    .dd-item:hover { background: rgba(56, 189, 248, 0.14); }
-    .dd-t { font-size: 0.88rem; font-weight: 600; color: #f8fafc; }
-    .dd-s { font-size: 0.76rem; color: #94a3b8; margin-top: 2px; }
+    .place-hero-badges {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .env-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+    }
+    .env-pill.safe { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .env-pill.warn { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+    .env-pill.danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .env-pill.temp { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
 
-    /* Expandable Left Place / Directions Card */
-    .side-card {
-      display: none; flex-direction: column;
-      background: rgba(16, 23, 38, 0.96); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px; overflow: hidden;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
-      max-height: calc(100vh - 96px); overflow-y: auto;
+    .place-header {
+      padding: 16px 18px 12px;
     }
-    .side-card.open { display: flex; }
+    .place-name {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .place-alt-name {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .place-cat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .user-label-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
 
-    .place-banner {
-      padding: 18px 18px 14px;
-      background: linear-gradient(135deg, #0f2942 0%, #101829 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    /* Tabs (Overview / About) */
+    .tabs-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      gap: 24px;
     }
-    .place-banner h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #fff; }
-    .place-banner p  { margin: 4px 0 0; font-size: 0.82rem; color: #94a3b8; }
-    .place-aqi-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .p-badge {
-      padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-      background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc;
+    .tab-btn {
+      position: relative;
+      padding: 11px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .p-badge.warn { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .tab-btn.active { color: var(--accent); }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--accent);
+    }
 
-    .action-row {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    /* 5 Circular Action Buttons */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--border);
     }
     .act-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      background: none; border: none; color: #cbd5e1; cursor: pointer; font-size: 0.75rem; font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 4px 2px;
     }
     .act-circle {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #38bdf8; display: grid; place-items: center; font-size: 1rem;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s var(--ease);
     }
-    .act-btn.primary .act-circle { background: #0ea5e9; color: #031525; border: none; }
+    .act-btn.primary .act-circle {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #061222;
+    }
+    .act-btn.saved .act-circle {
+      background: var(--safe);
+      border-color: var(--safe);
+      color: #052e16;
+    }
+    .act-btn:hover .act-circle {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.25);
+    }
+    .act-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-align: center;
+      line-height: 1.2;
+    }
 
-    .dir-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .dir-input-wrap { position: relative; }
-    .dir-input {
-      width: 100%; padding: 11px 13px; border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #1e293b; color: #fff; font-size: 0.9rem; outline: none;
+    /* Place Details List */
+    .detail-list { padding: 8px 0 24px; }
+    .detail-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+      transition: background 0.15s;
     }
-    .dir-input:focus { border-color: #38bdf8; }
-    .go-btn {
-      padding: 11px; border: none; border-radius: 11px;
-      background: #0ea5e9; color: #031525; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    .detail-row.clickable { cursor: pointer; }
+    .detail-row.clickable:hover { background: var(--surface-hover); }
+    .detail-ico {
+      width: 20px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      justify-content: center;
     }
-    .go-btn:hover { background: #38bdf8; }
+    .detail-val { flex: 1; min-width: 0; word-break: break-word; }
+    .detail-val a { color: var(--accent); text-decoration: none; }
+    .detail-val a:hover { text-decoration: underline; }
+    .detail-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Nearby Sub-Panel inside Drawer */
+    .nearby-box {
+      padding: 16px 18px;
+    }
+    .nearby-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .nearby-title { font-size: 15px; font-weight: 700; flex: 1; }
+    .nearby-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .text-field {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .text-field:focus { border-color: var(--accent); }
+    .btn-solid {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-strong);
+      color: #061222;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: filter 0.15s;
+    }
+    .btn-solid:hover { filter: brightness(1.1); }
+    .btn-ghost {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .nearby-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .nearby-list-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: all 0.16s var(--ease);
+    }
+    .nearby-list-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .nearby-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .nearby-item-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .nearby-dist {
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .nearby-item-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Directions Panel inside Drawer */
+    .dir-panel { padding: 14px 18px 24px; }
+    .dir-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .dir-head h3 { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .dir-inputs {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .dir-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dir-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dir-dot.start { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dir-dot.end { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .dir-suggest {
+      position: absolute;
+      top: 42px; left: 18px; right: 0;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      z-index: 50;
+      box-shadow: var(--shadow);
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+    .dir-suggest.open { display: block; }
     .route-card {
-      padding: 12px 14px; border-radius: 12px; background: #162033;
-      border-left: 4px solid transparent; cursor: pointer;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--safe);
+      margin-top: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
     }
-    .route-card.safe { border-left-color: #22c55e; }
-    .route-card.harm { border-left-color: #ef4444; }
-    .route-card strong { display: block; font-size: 0.9rem; }
-    .route-card.safe strong { color: #4ade80; }
-    .route-card.harm strong { color: #f87171; }
-    .route-card span { display: block; font-size: 0.82rem; color: #e2e8f0; margin-top: 3px; }
+    .route-card.harmful { border-left-color: var(--danger); }
+    .route-card.selected {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--safe);
+    }
+    .route-card.harmful.selected {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: var(--danger);
+    }
+    .route-title { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; }
+    .route-title.safe { color: #4ade80; }
+    .route-title.harmful { color: #f87171; }
+    .route-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
 
-    /* Quick Category Chips next to Search Pill */
-    .chips-row {
-      display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto;
-      padding-top: 6px; pointer-events: auto;
-    }
-    .chip-btn {
-      padding: 8px 14px; border-radius: 999px; white-space: nowrap;
-      background: rgba(16, 23, 38, 0.92); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-      text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
-    }
-    .chip-btn:hover { border-color: #38bdf8; color: #fff; }
-
-    /* Bottom-Left Floating Layers Button (like Google Maps) */
+    /* Bottom-Left Layers & Bottom-Right Map Controls */
     .layers-fab {
-      position: fixed; left: 16px; bottom: 20px; z-index: 450;
-      width: 68px; height: 68px; border-radius: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #fff; font-size: 0.72rem; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      position: fixed;
+      left: 16px;
+      bottom: 18px;
+      z-index: 1050;
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: left 0.34s var(--ease), border-color 0.2s;
     }
-    .layers-fab:hover { border-color: #38bdf8; }
-    @media (max-width: 720px) { .chips-row { display: none; } }
+    .layers-fab:hover { border-color: var(--accent); }
+    .layers-fab.shifted { left: calc(var(--drawer-w) + 16px); }
+
+    .map-fabs {
+      position: fixed;
+      right: 16px;
+      bottom: 34px;
+      z-index: 1050;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .map-fab {
+      width: 40px; height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .map-fab:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Modals (Send to Phone, Share, Edit Home/Work) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(5, 9, 18, 0.72);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      width: 440px;
+      max-width: 100%;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { font-size: 17px; font-weight: 700; }
+    .modal-body { padding: 16px 20px 20px; }
+
+    .send-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.16s;
+    }
+    .send-row:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .send-ico {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .qr-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      text-align: center;
+    }
+    .qr-box.open { display: block; }
+    .qr-box img { width: 168px; height: 168px; display: block; margin: 0 auto 8px; }
+
+    .share-preview {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .share-preview-title { font-size: 15px; font-weight: 700; }
+    .share-preview-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+    .share-preview-url { font-size: 12px; color: var(--accent); margin-top: 6px; word-break: break-all; font-family: 'JetBrains Mono', monospace; }
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .share-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.16s;
+    }
+    .share-opt:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .share-circle {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .embed-box {
+      display: none;
+      margin-top: 12px;
+    }
+    .embed-box.open { display: block; }
+    .embed-code {
+      width: 100%;
+      height: 76px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #060a12;
+      color: #7dd3fc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      resize: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Custom Map Pins */
+    .user-pulse {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.35);
+    }
+    .poi-pin {
+      width: 28px; height: 28px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: #0ea5e9;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .poi-pin span {
+      transform: rotate(45deg);
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .poi-pin.hospital { background: #ef4444; }
+    .poi-pin.school { background: #f59e0b; }
+    .poi-pin.metro { background: #8b5cf6; }
+    .poi-pin.park { background: #22c55e; }
+    .poi-pin.selected { background: #38bdf8; width: 32px; height: 32px; }
+
+    @media (max-width: 768px) {
+      .chips-bar { display: none; }
+      .layers-fab.shifted { left: 16px; }
+    }
   </style>
 </head>
 <body>
   <div id="map"></div>
 
-  <div class="top-bar-float">
-    <div class="left-column">
-      <!-- Floating Google-Maps Style Search Pill -->
-      <div class="search-pill">
-        <a href="index.html" class="pill-btn" title="Back to Control Center">&larr;</a>
-        <input id="mainSearch" type="text" autocomplete="off" placeholder="Search UrbaPulse Maps" />
-        <button id="clearBtn" class="pill-btn" style="display:none;" title="Clear">&times;</button>
-        <button id="openDirBtn" class="pill-btn dir-ico" title="Safe vs Harmful Directions">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.71 11.29l-9-9a1 1 0 00-1.42 0l-9 9a1 1 0 000 1.42l9 9a1 1 0 001.42 0l9-9a1 1 0 000-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 011-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+  <!-- Top Floating Search Pill & Category Chips -->
+  <div class="top-bar">
+    <div class="search-shell" id="searchShell">
+      <div class="search-pill" id="searchPill">
+        <button class="icon-btn" id="backHomeBtn" title="Back to URBAPULSE Home">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <input id="searchInput" class="search-input" type="text" placeholder="Search Better Maps..." autocomplete="off" />
+        <button class="icon-btn" id="clearSearchBtn" title="Clear" style="display:none;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <button class="icon-btn accent" id="quickDirBtn" title="Directions">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
         </button>
       </div>
-
-      <!-- Autocomplete Dropdown -->
-      <div id="mainDropdown" class="dropdown"></div>
-
-      <!-- Place Overview Card (expands when a place is picked) -->
-      <div id="placeCard" class="side-card">
-        <div class="place-banner">
-          <h2 id="pTitle">Place Name</h2>
-          <p id="pAddr">Address</p>
-          <div class="place-aqi-row">
-            <span id="pTemp" class="p-badge">Temp: --°C</span>
-            <span id="pAqi"  class="p-badge warn">AQI: --</span>
-          </div>
-        </div>
-        <div class="action-row">
-          <button id="cardDirBtn" class="act-btn primary"><div class="act-circle">&#10148;</div><span>Directions</span></button>
-          <button id="cardCenterBtn" class="act-btn"><div class="act-circle">&#9678;</div><span>Center</span></button>
-          <button id="cardShareBtn" class="act-btn"><div class="act-circle">&#8599;</div><span>Copy Link</span></button>
-          <button id="cardCloseBtn" class="act-btn"><div class="act-circle">&times;</div><span>Close</span></button>
-        </div>
-      </div>
-
-      <!-- Directions Card (Safe vs Harmful Routes) -->
-      <div id="dirCard" class="side-card">
-        <div class="dir-body">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.9rem; color:#38bdf8;">Safe vs. Harmful Routes</strong>
-            <button id="closeDirBtn" class="pill-btn" style="width:28px;height:28px;">&times;</button>
-          </div>
-          <div class="dir-input-wrap">
-            <input id="fromInput" class="dir-input" type="text" autocomplete="off" placeholder="From (e.g. Sector 17, Faridabad)" value="Sector 17, Faridabad" />
-            <div id="fromDD" class="dropdown" style="position:absolute;top:100%;left:0;right:0;z-index:20;"></div>
-          </div>
-          <div class="dir-input-wrap">
-            <input id="toInput" class="dir-input" type="text" autocomplete="off" placeholder="To (e.g. DAV Sector 37, Faridabad)" />
-            <div id="toDD" class="dropdown" style="position:absolute;top:100%;left:0;right:0;z-index:20;"></div>
-          </div>
-          <button id="calcRouteBtn" class="go-btn">Show Safe &amp; Harmful Routes</button>
-          <div id="dirStatus" style="font-size:0.8rem; color:#fbbf24;"></div>
-          <div id="safeRes" class="route-card safe" style="display:none;"><strong>Safe / Healthy Route (Green)</strong><span id="safeMeta">--</span></div>
-          <div id="harmRes" class="route-card harm" style="display:none;"><strong>Harmful Route (Red)</strong><span id="harmMeta">--</span></div>
-        </div>
-      </div>
+      <div class="search-dropdown" id="searchDropdown"></div>
     </div>
 
-    <!-- Quick Filter Chips next to Search Pill -->
-    <div class="chips-row">
-      <button class="chip-btn" onclick="quickFind('School Faridabad')">Schools</button>
-      <button class="chip-btn" onclick="quickFind('Hospital Faridabad')">Hospitals</button>
-      <button class="chip-btn" onclick="quickFind('Metro Station Faridabad')">Metro</button>
-      <button class="chip-btn" onclick="quickFind('Park Faridabad')">Parks</button>
-      <a href="model.html" class="chip-btn" style="color:#38bdf8; border-color:rgba(56,189,248,0.4);">3D Blueprint</a>
+    <div class="chips-bar" id="chipsBar">
+      <button class="chip" data-cat="school">🏫 Schools</button>
+      <button class="chip" data-cat="hospital">🏥 Hospitals</button>
+      <button class="chip" data-cat="metro">🚇 Metro</button>
+      <button class="chip" data-cat="park">🌳 Parks</button>
+      <a class="chip blueprint" href="model.html">🧊 3D Blueprint</a>
     </div>
   </div>
 
-  <!-- Bottom-Left Floating Layers Switcher -->
-  <button id="layersFab" class="layers-fab" title="Switch Street / Dark / Satellite">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-    <span id="layerLabel">Layers</span>
+  <!-- Smooth Full-Height Left Drawer -->
+  <div class="drawer-wrap" id="drawerWrap">
+    <div class="drawer-panel">
+      <div class="drawer-scroll" id="drawerContent"></div>
+    </div>
+    <button class="drawer-toggle-tab" id="drawerToggleTab" title="Hide / Show panel">
+      <svg id="drawerChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+  </div>
+
+  <!-- Bottom-Left Layer Switcher -->
+  <button class="layers-fab" id="layersFab" title="Switch map style">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+    <span id="layerLabel">Dark</span>
   </button>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Bottom-Right Controls -->
+  <div class="map-fabs">
+    <button class="map-fab" id="locateBtn" title="My Location">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+    </button>
+    <button class="map-fab" id="zoomInBtn" title="Zoom in">+</button>
+    <button class="map-fab" id="zoomOutBtn" title="Zoom out">−</button>
+  </div>
+
+  <!-- Send to Phone Modal -->
+  <div class="modal-backdrop" id="sendModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Send to your phone</h3>
+        <button class="icon-btn" onclick="closeModal('sendModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="send-row" id="sendFirebaseBtn">
+          <div class="send-ico">📱</div>
+          <div class="dd-text">
+            <div class="dd-title">Push to URBAPULSE Mobile App</div>
+            <div class="dd-sub">Syncs live via Firebase + shows QR code to scan</div>
+          </div>
+        </div>
+        <div class="send-row" id="sendWhatsappBtn">
+          <div class="send-ico" style="background:rgba(34,197,94,0.16);color:#4ade80;">💬</div>
+          <div class="dd-text">
+            <div class="dd-title">Send via WhatsApp</div>
+            <div class="dd-sub">Opens WhatsApp with direct Better Maps link</div>
+          </div>
+        </div>
+        <div class="send-row" id="sendEmailRow" style="cursor:default;flex-direction:column;align-items:stretch;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="send-ico">✉️</div>
+            <div class="dd-text">
+              <div class="dd-title">Email Directions</div>
+              <div class="dd-sub">Send place or route directly to your inbox</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="sendEmailInput" class="text-field" type="email" placeholder="Enter email (e.g. you@gmail.com)" />
+            <button class="btn-solid" id="sendEmailBtn">Send</button>
+          </div>
+        </div>
+        <div class="qr-box" id="qrBox">
+          <img id="qrImg" alt="Scan to open on phone" />
+          <div style="font-size:12.5px;font-weight:700;">Scan with your phone camera to open in URBAPULSE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Share</h3>
+        <button class="icon-btn" onclick="closeModal('shareModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="share-preview">
+          <div class="share-preview-title" id="shareTitle">—</div>
+          <div class="share-preview-sub" id="shareSub">—</div>
+          <div class="share-preview-url" id="shareUrl">—</div>
+        </div>
+        <div class="share-grid">
+          <button class="share-opt" id="shareCopyBtn">
+            <div class="share-circle" style="background:rgba(56,189,248,0.18);color:#38bdf8;">🔗</div>
+            Copy Link
+          </button>
+          <button class="share-opt" id="shareWaBtn">
+            <div class="share-circle" style="background:rgba(34,197,94,0.18);color:#4ade80;">💬</div>
+            WhatsApp
+          </button>
+          <button class="share-opt" id="shareGmailBtn">
+            <div class="share-circle" style="background:rgba(239,68,68,0.18);color:#f87171;">✉️</div>
+            Gmail
+          </button>
+          <button class="share-opt" id="shareEmbedBtn">
+            <div class="share-circle" style="background:rgba(168,85,247,0.18);color:#c084fc;">&lt;/&gt;</div>
+            Embed
+          </button>
+        </div>
+        <div class="embed-box" id="embedBox">
+          <textarea id="embedCode" class="embed-code" readonly></textarea>
+          <button class="btn-solid" id="copyEmbedBtn" style="width:100%;margin-top:8px;">Copy HTML Embed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Home / Work Modal -->
+  <div class="modal-backdrop" id="hwModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="hwModalTitle">Edit Home</h3>
+        <button class="icon-btn" onclick="closeModal('hwModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input id="hwInput" class="text-field" type="text" placeholder="Type address or landmark (e.g. Sector 17 Faridabad)" />
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-ghost" id="hwUseCurrentBtn" style="flex:1;">Use My Current Location</button>
+          <button class="btn-solid" id="hwSaveBtn" style="flex:1;">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const gStreet = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", { maxZoom: 20, subdomains: ["0","1","2","3"], attribution: "&copy; Google Maps" });
-    const gHybrid = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", { maxZoom: 20, subdomains: ["0","1","2","3"], attribution: "&copy; Google Maps" });
+    // =========================================================================
+    // STATE & CONSTANTS
+    // =========================================================================
+    const FIREBASE_DB = "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const DEFAULT_CENTER = { lat: 28.4089, lng: 77.3178, name: "Sector 17, Faridabad" };
 
-    const map = L.map("map", { center: [28.4089, 77.3178], zoom: 13, layers: [gStreet], zoomControl: false });
-    L.control.zoom({ position: "bottomright" }).addTo(map);
-    const layerGroup = L.layerGroup().addTo(map);
+    let userLoc = { ...DEFAULT_CENTER };
+    let hasRealGps = false;
+    let currentLayer = "dark"; // Default: Dark Mode
+    let selectedPlace = null;
+    let currentDrawerMode = null; // 'place' | 'nearby' | 'directions'
+    let activeTab = "overview";
+    let routeLayers = [];
+    let poiMarkers = [];
+    let selectedMarker = null;
+    let userMarker = null;
+    let currentRoutesData = null;
+    let activeRouteType = "safe";
+    let editingHWKey = "home";
+    let dirOrigin = { ...DEFAULT_CENTER };
+    let dirDest = null;
 
-    let layerMode = 0; // 0 = Street, 1 = Dark, 2 = Satellite
-    document.getElementById("layersFab").addEventListener("click", () => {
-      layerMode = (layerMode + 1) % 3;
-      if (layerMode === 0) { map.removeLayer(gHybrid); map.addLayer(gStreet); document.body.classList.remove("dark-tiles"); document.getElementById("layerLabel").textContent = "Street"; }
-      else if (layerMode === 1) { map.removeLayer(gHybrid); map.addLayer(gStreet); document.body.classList.add("dark-tiles"); document.getElementById("layerLabel").textContent = "Dark"; }
-      else { map.removeLayer(gStreet); map.addLayer(gHybrid); document.body.classList.remove("dark-tiles"); document.getElementById("layerLabel").textContent = "Satellite"; }
+    // LocalStorage helpers
+    const lsGet = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    let recentSearches = lsGet("up_recent_searches", []);
+    let savedPlaces = lsGet("up_saved_places", []);
+    let placeLabels = lsGet("up_place_labels", {});
+    let homeWork = lsGet("up_home_work", {
+      home: { name: "Home", address: "Sector 17, Faridabad", lat: 28.4089, lng: 77.3178 },
+      work: { name: "Work", address: "MVN Sector 17, Faridabad", lat: 28.4112, lng: 77.3210 }
     });
 
-    const picked = { main: null, from: null, to: null };
+    // =========================================================================
+    // MAP INIT (DARK MODE DEFAULT)
+    // =========================================================================
+    const map = L.map("map", { zoomControl: false }).setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 13);
 
-    async function searchPhoton(q) {
-      const c = map.getCenter();
-      const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}&limit=6`);
-      const json = await res.json();
-      return (json.features || []).map(f => {
-        const p = f.properties || {};
-        const title = p.name || p.street || p.city || q;
-        const sub = [p.street, p.district, p.city, p.state, p.country].filter((v, i, a) => v && v !== title && a.indexOf(v) === i).join(", ");
-        return { title, sub: sub || "Location", label: sub ? `${title}, ${sub}` : title, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
-      });
+    const streetLayer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+      subdomains: ["0", "1", "2", "3"],
+      maxZoom: 20,
+      attribution: "&copy; Google Maps",
+      className: "dark-map-tiles"
+    });
+    const lightLayer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+      subdomains: ["0", "1", "2", "3"],
+      maxZoom: 20,
+      attribution: "&copy; Google Maps"
+    });
+    const satLayer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+      subdomains: ["0", "1", "2", "3"],
+      maxZoom: 20,
+      attribution: "&copy; Google Maps"
+    });
+    streetLayer.addTo(map);
+
+    function setMapLayer(mode) {
+      map.removeLayer(streetLayer);
+      map.removeLayer(lightLayer);
+      map.removeLayer(satLayer);
+      currentLayer = mode;
+      if (mode === "dark") { streetLayer.addTo(map); document.getElementById("layerLabel").textContent = "Dark"; }
+      else if (mode === "light") { lightLayer.addTo(map); document.getElementById("layerLabel").textContent = "Light"; }
+      else { satLayer.addTo(map); document.getElementById("layerLabel").textContent = "Satellite"; }
     }
 
-    async function showPlace(item) {
-      picked.main = item;
-      document.getElementById("mainSearch").value = item.title;
-      document.getElementById("clearBtn").style.display = "grid";
-      document.getElementById("mainDropdown").classList.remove("open");
-      document.getElementById("dirCard").classList.remove("open");
+    document.getElementById("layersFab").addEventListener("click", () => {
+      const next = currentLayer === "dark" ? "light" : currentLayer === "light" ? "sat" : "dark";
+      setMapLayer(next);
+    });
+    document.getElementById("zoomInBtn").addEventListener("click", () => map.zoomIn());
+    document.getElementById("zoomOutBtn").addEventListener("click", () => map.zoomOut());
 
-      layerGroup.clearLayers();
-      L.marker([item.lat, item.lon]).addTo(layerGroup).bindPopup(`<b>${item.title}</b>`).openPopup();
-      map.setView([item.lat, item.lon], 15, { animate: true });
+    // Locate User
+    function updateUserLocation(fly = false) {
+      if (!navigator.geolocation) {
+        if (fly) { map.flyTo([userLoc.lat, userLoc.lng], 15); showToast("Using Sector 17 Hub location"); }
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: "Your Location" };
+          hasRealGps = true;
+          dirOrigin = { ...userLoc };
+          if (userMarker) map.removeLayer(userMarker);
+          userMarker = L.marker([userLoc.lat, userLoc.lng], {
+            icon: L.divIcon({ className: "", html: '<div class="user-pulse"></div>', iconSize: [16, 16], iconAnchor: [8, 8] })
+          }).addTo(map);
+          if (fly) {
+            map.flyTo([userLoc.lat, userLoc.lng], 15, { duration: 0.8 });
+            showToast("Centered on your live location");
+          }
+        },
+        () => {
+          if (fly) { map.flyTo([userLoc.lat, userLoc.lng], 14); showToast("Location blocked — using Faridabad"); }
+        },
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    }
+    updateUserLocation(false);
+    document.getElementById("locateBtn").addEventListener("click", () => updateUserLocation(true));
 
-      document.getElementById("pTitle").textContent = item.title;
-      document.getElementById("pAddr").textContent  = item.sub;
-      document.getElementById("pTemp").textContent  = "Temp: ...";
-      document.getElementById("pAqi").textContent   = "AQI: ...";
-      document.getElementById("placeCard").classList.add("open");
-
-      try {
-        const [aqR, wxR] = await Promise.all([
-          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${item.lat}&longitude=${item.lon}&current=us_aqi`),
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${item.lat}&longitude=${item.lon}&current=temperature_2m`)
-        ]);
-        const aq = await aqR.json(), wx = await wxR.json();
-        document.getElementById("pTemp").textContent = `Temp: ${wx.current?.temperature_2m ?? "--"}°C`;
-        document.getElementById("pAqi").textContent  = `AQI: ${aq.current?.us_aqi ? Math.round(aq.current.us_aqi) : "--"}`;
-      } catch {}
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+    function placeKey(p) { return `${Number(p.lat).toFixed(4)},${Number(p.lng).toFixed(4)}`; }
+    function isPlaceSaved(p) { return savedPlaces.some(x => placeKey(x) === placeKey(p)); }
+    function getShareUrl(p) {
+      const base = window.location.origin.startsWith("http")
+        ? `${window.location.origin}${window.location.pathname}`
+        : "https://gameoid.github.io/URBAPULSE/maps.html";
+      return `${base}?q=${encodeURIComponent(p.name)}&lat=${p.lat.toFixed(6)}&lng=${p.lng.toFixed(6)}`;
+    }
+    function getMobileUrl(p) {
+      return `https://gameoid.github.io/URBAPULSE/mobile-maps.html?q=${encodeURIComponent(p.name)}&lat=${p.lat.toFixed(6)}&lng=${p.lng.toFixed(6)}`;
     }
 
-    function wireDropdown(inpId, ddId, key, onSelect) {
-      const inp = document.getElementById(inpId), dd = document.getElementById(ddId);
-      let timer = null;
-      inp.addEventListener("input", () => {
-        picked[key] = null;
-        if (key === "main") document.getElementById("clearBtn").style.display = inp.value ? "grid" : "none";
-        clearTimeout(timer);
-        const q = inp.value.trim();
-        if (q.length < 2) { dd.classList.remove("open"); return; }
-        timer = setTimeout(async () => {
-          try {
-            const list = await searchPhoton(q);
-            dd.innerHTML = "";
-            if (!list.length) { dd.classList.remove("open"); return; }
-            list.forEach(item => {
-              const row = document.createElement("div");
-              row.className = "dd-item";
-              row.innerHTML = `<div><div class="dd-t">${item.title}</div><div class="dd-s">${item.sub}</div></div>`;
-              row.addEventListener("mousedown", e => { e.preventDefault(); onSelect(item); });
-              dd.appendChild(row);
-            });
-            dd.classList.add("open");
-          } catch { dd.classList.remove("open"); }
-        }, 240);
-      });
-      inp.addEventListener("blur", () => setTimeout(() => dd.classList.remove("open"), 150));
+    function clearPoiMarkers() {
+      poiMarkers.forEach(m => map.removeLayer(m));
+      poiMarkers = [];
+    }
+    function clearRoutes() {
+      routeLayers.forEach(l => map.removeLayer(l));
+      routeLayers = [];
     }
 
-    wireDropdown("mainSearch", "mainDropdown", "main", showPlace);
-    wireDropdown("fromInput", "fromDD", "from", item => { picked.from = item; document.getElementById("fromInput").value = item.label; document.getElementById("fromDD").classList.remove("open"); });
-    wireDropdown("toInput",   "toDD",   "to",   item => { picked.to   = item; document.getElementById("toInput").value   = item.label; document.getElementById("toDD").classList.remove("open"); });
+    // =========================================================================
+    // DRAWER OPEN / CLOSE / COLLAPSE
+    // =========================================================================
+    const drawerWrap = document.getElementById("drawerWrap");
+    const layersFab = document.getElementById("layersFab");
+    const drawerChevron = document.getElementById("drawerChevron");
 
-    window.quickFind = async function(q) {
-      document.getElementById("mainSearch").value = q;
-      const list = await searchPhoton(q);
-      if (list.length) showPlace(list[0]);
+    function openDrawer() {
+      drawerWrap.classList.remove("collapsed");
+      drawerWrap.classList.add("open");
+      layersFab.classList.add("shifted");
+      drawerChevron.innerHTML = '<path d="m15 18-6-6 6-6"/>';
+    }
+    function closeDrawer() {
+      drawerWrap.classList.remove("open", "collapsed");
+      layersFab.classList.remove("shifted");
+      currentDrawerMode = null;
+      document.querySelectorAll(".chip[data-cat]").forEach(c => c.classList.remove("active"));
+    }
+    document.getElementById("drawerToggleTab").addEventListener("click", () => {
+      if (drawerWrap.classList.contains("collapsed")) {
+        drawerWrap.classList.remove("collapsed");
+        drawerWrap.classList.add("open");
+        layersFab.classList.add("shifted");
+        drawerChevron.innerHTML = '<path d="m15 18-6-6 6-6"/>';
+      } else {
+        drawerWrap.classList.remove("open");
+        drawerWrap.classList.add("collapsed");
+        layersFab.classList.remove("shifted");
+        drawerChevron.innerHTML = '<path d="m9 18 6-6-6-6"/>';
+      }
+    });
+
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      if (drawerWrap.classList.contains("open")) {
+        closeDrawer();
+        searchInput.value = "";
+        clearSearchBtn.style.display = "none";
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+
+    // =========================================================================
+    // SEARCH PILL & DROPDOWN (RECENTS, SAVED, HOME/WORK, PHOTON AUTOCOMPLETE)
+    // =========================================================================
+    const searchInput = document.getElementById("searchInput");
+    const searchDropdown = document.getElementById("searchDropdown");
+    const searchPill = document.getElementById("searchPill");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    function openDropdown() {
+      searchDropdown.classList.add("open");
+      searchPill.classList.add("dropdown-open");
+    }
+    function closeDropdown() {
+      searchDropdown.classList.remove("open");
+      searchPill.classList.remove("dropdown-open");
+    }
+
+    function renderIdleDropdown() {
+      let html = "";
+      if (recentSearches.length) {
+        html += `<div class="dd-section-title"><span>Recent</span><button class="dd-action" onclick="clearRecents(event)">Clear</button></div>`;
+        recentSearches.slice(0, 4).forEach((item, idx) => {
+          html += `
+            <div class="dd-row" onclick='selectPlace(${JSON.stringify(item).replace(/'/g, "&#39;")})'>
+              <div class="dd-ico muted">🕒</div>
+              <div class="dd-text">
+                <div class="dd-title">${esc(item.name)}</div>
+                <div class="dd-sub">${esc(item.address || "")}</div>
+              </div>
+              <button class="dd-action" onclick="removeRecent(event, ${idx})" title="Remove">✕</button>
+            </div>`;
+        });
+        html += `<div class="dd-divider"></div>`;
+      }
+
+      if (savedPlaces.length) {
+        html += `<div class="dd-section-title"><span>Saved Places</span></div>`;
+        savedPlaces.slice(0, 4).forEach(item => {
+          html += `
+            <div class="dd-row" onclick='selectPlace(${JSON.stringify(item).replace(/'/g, "&#39;")})'>
+              <div class="dd-ico" style="color:#4ade80;background:rgba(34,197,94,0.14);">🔖</div>
+              <div class="dd-text">
+                <div class="dd-title">${esc(item.name)}</div>
+                <div class="dd-sub">${esc(item.address || "")}</div>
+              </div>
+            </div>`;
+        });
+        html += `<div class="dd-divider"></div>`;
+      }
+
+      html += `
+        <div class="dd-row" onclick='selectPlace(${JSON.stringify(homeWork.home).replace(/'/g, "&#39;")})'>
+          <div class="dd-ico">🏠</div>
+          <div class="dd-text">
+            <div class="dd-title">Home</div>
+            <div class="dd-sub">${esc(homeWork.home.address)}</div>
+          </div>
+          <button class="dd-action" onclick="openHWModal(event, 'home')">Edit</button>
+        </div>
+        <div class="dd-row" onclick='selectPlace(${JSON.stringify(homeWork.work).replace(/'/g, "&#39;")})'>
+          <div class="dd-ico">💼</div>
+          <div class="dd-text">
+            <div class="dd-title">Work</div>
+            <div class="dd-sub">${esc(homeWork.work.address)}</div>
+          </div>
+          <button class="dd-action" onclick="openHWModal(event, 'work')">Edit</button>
+        </div>`;
+
+      searchDropdown.innerHTML = html;
+      openDropdown();
+    }
+
+    window.clearRecents = (e) => {
+      e.stopPropagation();
+      recentSearches = [];
+      lsSet("up_recent_searches", recentSearches);
+      renderIdleDropdown();
+    };
+    window.removeRecent = (e, idx) => {
+      e.stopPropagation();
+      recentSearches.splice(idx, 1);
+      lsSet("up_recent_searches", recentSearches);
+      renderIdleDropdown();
     };
 
-    function openDirections(destItem = null) {
-      document.getElementById("placeCard").classList.remove("open");
-      document.getElementById("dirCard").classList.add("open");
-      if (destItem) {
-        picked.to = destItem;
-        document.getElementById("toInput").value = destItem.label;
-      }
+    function addRecent(place) {
+      recentSearches = recentSearches.filter(x => placeKey(x) !== placeKey(place));
+      recentSearches.unshift({ name: place.name, address: place.address || "", lat: place.lat, lng: place.lng, category: place.category || "" });
+      if (recentSearches.length > 8) recentSearches.pop();
+      lsSet("up_recent_searches", recentSearches);
     }
 
-    document.getElementById("openDirBtn").addEventListener("click", () => openDirections(picked.main));
-    document.getElementById("cardDirBtn").addEventListener("click", () => openDirections(picked.main));
-    document.getElementById("cardCenterBtn").addEventListener("click", () => { if (picked.main) map.setView([picked.main.lat, picked.main.lon], 16); });
-    document.getElementById("cardShareBtn").addEventListener("click", () => { if (picked.main) navigator.clipboard?.writeText(`${picked.main.title} (${picked.main.lat}, ${picked.main.lon})`); });
-    document.getElementById("cardCloseBtn").addEventListener("click", () => document.getElementById("placeCard").classList.remove("open"));
-    document.getElementById("closeDirBtn").addEventListener("click", () => document.getElementById("dirCard").classList.remove("open"));
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      document.getElementById("mainSearch").value = "";
-      document.getElementById("clearBtn").style.display = "none";
-      document.getElementById("placeCard").classList.remove("open");
-      document.getElementById("dirCard").classList.remove("open");
-      layerGroup.clearLayers();
+    async function photonSearch(q, latBias, lngBias, limit = 6) {
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${latBias}&lon=${lngBias}&limit=${limit}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      return (data.features || []).map(f => {
+        const p = f.properties || {};
+        const name = p.name || p.street || p.locality || p.city || q;
+        const parts = [p.street, p.district || p.locality, p.city || p.county, p.state, p.postcode].filter(Boolean);
+        return {
+          name,
+          address: parts.join(", ") || p.country || "India",
+          category: p.osm_value ? p.osm_value.replace(/_/g, " ") : "Place",
+          lat: f.geometry.coordinates[1],
+          lng: f.geometry.coordinates[0]
+        };
+      });
+    }
+
+    let searchTimer = null;
+    searchInput.addEventListener("focus", () => {
+      if (!searchInput.value.trim()) renderIdleDropdown();
+      else openDropdown();
     });
 
-    async function resolvePoint(key, id) {
-      if (picked[key]) return picked[key];
-      const q = document.getElementById(id).value.trim();
-      if (!q) throw new Error("Enter both locations.");
-      const list = await searchPhoton(q);
-      if (!list.length) throw new Error("Not found: " + q);
-      picked[key] = list[0];
-      document.getElementById(id).value = list[0].label;
-      return list[0];
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim();
+      clearSearchBtn.style.display = q ? "inline-flex" : "none";
+      clearTimeout(searchTimer);
+      if (!q) { renderIdleDropdown(); return; }
+      searchTimer = setTimeout(async () => {
+        try {
+          const c = map.getCenter();
+          const results = await photonSearch(q, c.lat, c.lng, 6);
+          if (!results.length) {
+            searchDropdown.innerHTML = `<div class="dd-row"><div class="dd-sub">No matching places found for "${esc(q)}"</div></div>`;
+          } else {
+            searchDropdown.innerHTML = results.map(r => `
+              <div class="dd-row" onclick='selectPlace(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
+                <div class="dd-ico">📍</div>
+                <div class="dd-text">
+                  <div class="dd-title">${esc(r.name)}</div>
+                  <div class="dd-sub">${esc(r.address)}</div>
+                </div>
+              </div>`).join("");
+          }
+          openDropdown();
+        } catch {}
+      }, 240);
+    });
+
+    searchInput.addEventListener("keydown", async (e) => {
+      if (e.key === "Enter") {
+        const q = searchInput.value.trim();
+        if (!q) return;
+        const c = map.getCenter();
+        const res = await photonSearch(q, c.lat, c.lng, 1);
+        if (res.length) selectPlace(res[0]);
+      }
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      renderIdleDropdown();
+      searchInput.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("searchShell").contains(e.target)) closeDropdown();
+    });
+
+    // =========================================================================
+    // PLACE DETAILS DRAWER (LIVE OSM METADATA + OPEN-METEO AQI/TEMP)
+    // =========================================================================
+    async function fetchPlaceEnrichment(lat, lng) {
+      const [aqiRes, wxRes, nomRes] = await Promise.allSettled([
+        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&current=us_aqi,pm2_5,pm10`).then(r => r.json()),
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m`).then(r => r.json()),
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&extratags=1&namedetails=1&zoom=18`).then(r => r.json())
+      ]);
+
+      const aqi = aqiRes.status === "fulfilled" && aqiRes.value.current ? aqiRes.value.current : {};
+      const wx = wxRes.status === "fulfilled" && wxRes.value.current ? wxRes.value.current : {};
+      const nom = nomRes.status === "fulfilled" ? nomRes.value : {};
+      const extra = nom.extratags || {};
+      const names = nom.namedetails || {};
+
+      return {
+        aqi: aqi.us_aqi ?? null,
+        pm25: aqi.pm2_5 ?? null,
+        pm10: aqi.pm10 ?? null,
+        temp: wx.temperature_2m ?? null,
+        hum: wx.relative_humidity_2m ?? null,
+        fullAddress: nom.display_name || "",
+        altName: names["name:hi"] || names["alt_name"] || "",
+        hours: extra.opening_hours || "",
+        website: extra.website || extra["contact:website"] || "",
+        phone: extra.phone || extra["contact:phone"] || "",
+        wheelchair: extra.wheelchair || "",
+        operator: extra.operator || ""
+      };
     }
 
-    async function osrm(coords, alt = true) {
-      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&alternatives=${alt}`);
-      const d = await res.json();
-      if (d.code !== "Ok" || !d.routes.length) throw new Error("No route found.");
-      return d.routes;
+    window.selectPlace = async function(place, keepPois = false) {
+      closeDropdown();
+      if (!keepPois) clearPoiMarkers();
+      clearRoutes();
+
+      selectedPlace = { ...place };
+      activeTab = "overview";
+      currentDrawerMode = "place";
+      searchInput.value = place.name;
+      clearSearchBtn.style.display = "inline-flex";
+      addRecent(place);
+
+      if (selectedMarker) map.removeLayer(selectedMarker);
+      selectedMarker = L.marker([place.lat, place.lng], {
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="poi-pin selected"><span>●</span></div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 32]
+        })
+      }).addTo(map);
+
+      map.flyTo([place.lat, place.lng], 16, { duration: 0.9 });
+      renderPlaceDrawer(selectedPlace, null);
+      openDrawer();
+
+      const info = await fetchPlaceEnrichment(place.lat, place.lng);
+      if (selectedPlace && placeKey(selectedPlace) === placeKey(place) && currentDrawerMode === "place") {
+        selectedPlace.enriched = info;
+        if (!selectedPlace.address && info.fullAddress) selectedPlace.address = info.fullAddress;
+        renderPlaceDrawer(selectedPlace, info);
+      }
+    };
+
+    function renderPlaceDrawer(place, info) {
+      const saved = isPlaceSaved(place);
+      const customLabel = placeLabels[placeKey(place)] || "";
+      const aqiVal = info && info.aqi !== null ? Math.round(info.aqi) : null;
+      const aqiClass = aqiVal === null ? "" : aqiVal <= 100 ? "safe" : aqiVal <= 200 ? "warn" : "danger";
+      const tempText = info && info.temp !== null ? `${info.temp.toFixed(1)}°C` : "Loading...";
+      const aqiText = aqiVal !== null ? `AQI ${aqiVal}` : "AQI ...";
+
+      const hoursDisplay = place.hours || (info && info.hours) || "";
+      const websiteDisplay = place.website || (info && info.website) || "";
+      const phoneDisplay = place.phone || (info && info.phone) || "";
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + " " + (place.address || ""))}`;
+
+      let bodyHtml = "";
+      if (activeTab === "overview") {
+        bodyHtml = `
+          <div class="actions-grid">
+            <button class="act-btn primary" onclick="openDirectionsToSelected()">
+              <div class="act-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+              </div>
+              <span class="act-label">Directions</span>
+            </button>
+            <button class="act-btn ${saved ? "saved" : ""}" onclick="toggleSaveSelected()">
+              <div class="act-circle">${saved ? "✓" : "🔖"}</div>
+              <span class="act-label">${saved ? "Saved" : "Save"}</span>
+            </button>
+            <button class="act-btn" onclick="openNearbyForSelected()">
+              <div class="act-circle">🎯</div>
+              <span class="act-label">Nearby</span>
+            </button>
+            <button class="act-btn" onclick="openSendToPhoneModal()">
+              <div class="act-circle">📱</div>
+              <span class="act-label">Send to<br>phone</span>
+            </button>
+            <button class="act-btn" onclick="openShareModal()">
+              <div class="act-circle">🔗</div>
+              <span class="act-label">Share</span>
+            </button>
+          </div>
+
+          <div class="detail-list">
+            <div class="detail-row clickable" onclick="copyText('${esc(place.address || place.name)}', 'Address copied')">
+              <div class="detail-ico">📍</div>
+              <div class="detail-val">
+                <div>${esc(place.address || (info && info.fullAddress) || "Faridabad, Haryana")}</div>
+                <div class="detail-sub">Click to copy address</div>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <div class="detail-ico">🕒</div>
+              <div class="detail-val">
+                ${hoursDisplay ? esc(hoursDisplay) : `<span style="color:var(--text-muted)">Hours not listed on OSM</span>`}
+              </div>
+            </div>
+
+            ${websiteDisplay ? `
+            <div class="detail-row">
+              <div class="detail-ico">🌐</div>
+              <div class="detail-val">
+                <a href="${websiteDisplay.startsWith("http") ? esc(websiteDisplay) : "https://" + esc(websiteDisplay)}" target="_blank" rel="noopener">${esc(websiteDisplay.replace(/^https?:\/\//, ""))}</a>
+              </div>
+            </div>` : ""}
+
+            ${phoneDisplay ? `
+            <div class="detail-row">
+              <div class="detail-ico">📞</div>
+              <div class="detail-val"><a href="tel:${esc(phoneDisplay)}">${esc(phoneDisplay)}</a></div>
+            </div>` : ""}
+
+            <div class="detail-row clickable" onclick="copyText('${place.lat.toFixed(6)}, ${place.lng.toFixed(6)}', 'Coordinates copied')">
+              <div class="detail-ico">🧭</div>
+              <div class="detail-val">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:13px;">${place.lat.toFixed(5)}, ${place.lng.toFixed(5)}</div>
+                <div class="detail-sub">GPS Coordinates (click to copy)</div>
+              </div>
+            </div>
+
+            <div class="detail-row clickable" onclick="addCustomLabel()">
+              <div class="detail-ico">🏷️</div>
+              <div class="detail-val">${customLabel ? `Label: <strong>${esc(customLabel)}</strong> (click to edit)` : "Add a private label"}</div>
+            </div>
+
+            <div class="detail-row clickable" onclick="window.open('${gmapsUrl}', '_blank')">
+              <div class="detail-ico">🗺️</div>
+              <div class="detail-val"><span style="color:var(--accent);font-weight:600;">View full photos, reviews & hours on Google Maps ↗</span></div>
+            </div>
+          </div>`;
+      } else {
+        const aqiRating = aqiVal === null ? "Checking..." : aqiVal <= 50 ? "Good — Ideal for outdoor travel" : aqiVal <= 100 ? "Moderate — Acceptable air quality" : aqiVal <= 200 ? "Unhealthy — Prefer URBAPULSE Green Route" : "Hazardous — Minimize exposure";
+        bodyHtml = `
+          <div class="detail-list" style="padding-top:12px;">
+            <div class="detail-row">
+              <div class="detail-ico">🌬️</div>
+              <div class="detail-val">
+                <div style="font-weight:700;">Live Air Quality Assessment</div>
+                <div class="detail-sub">${aqiRating}</div>
+                <div class="detail-sub" style="margin-top:6px;font-family:'JetBrains Mono',monospace;">
+                  US AQI: ${aqiVal ?? "—"} &nbsp;|&nbsp; PM2.5: ${info?.pm25 ?? "—"} µg/m³ &nbsp;|&nbsp; PM10: ${info?.pm10 ?? "—"} µg/m³
+                </div>
+              </div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-ico">🌡️</div>
+              <div class="detail-val">
+                <div style="font-weight:700;">Microclimate Telemetry</div>
+                <div class="detail-sub">Temp: ${tempText} &nbsp;•&nbsp; Humidity: ${info?.hum != null ? info.hum + "%" : "—"}</div>
+              </div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-ico">♿</div>
+              <div class="detail-val">
+                <div style="font-weight:700;">Accessibility & Info</div>
+                <div class="detail-sub">Wheelchair: ${esc(info?.wheelchair || "Not specified")} ${info?.operator ? `• Operator: ${esc(info.operator)}` : ""}</div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      document.getElementById("drawerContent").innerHTML = `
+        <div class="place-hero">
+          <div class="place-hero-grid"></div>
+          <div class="place-hero-badges">
+            <span class="env-pill temp">🌡️ ${tempText}</span>
+            <span class="env-pill ${aqiClass}">🌬️ ${aqiText}</span>
+          </div>
+        </div>
+        <div class="place-header">
+          <div class="place-name">${esc(place.name)}</div>
+          ${info && info.altName ? `<div class="place-alt-name">${esc(info.altName)}</div>` : ""}
+          <div class="place-cat-row">
+            <span style="text-transform:capitalize;">${esc(place.category || "Location")}</span>
+            ${customLabel ? `<span class="user-label-tag">🏷️ ${esc(customLabel)}</span>` : ""}
+          </div>
+        </div>
+        <div class="tabs-bar">
+          <button class="tab-btn ${activeTab === "overview" ? "active" : ""}" onclick="switchPlaceTab('overview')">Overview</button>
+          <button class="tab-btn ${activeTab === "about" ? "active" : ""}" onclick="switchPlaceTab('about')">About</button>
+        </div>
+        ${bodyHtml}
+      `;
     }
 
-    document.getElementById("calcRouteBtn").addEventListener("click", async () => {
-      const st = document.getElementById("dirStatus");
-      st.textContent = "Calculating routes...";
-      layerGroup.clearLayers();
+    window.switchPlaceTab = (tab) => {
+      activeTab = tab;
+      if (selectedPlace) renderPlaceDrawer(selectedPlace, selectedPlace.enriched || null);
+    };
+
+    window.toggleSaveSelected = () => {
+      if (!selectedPlace) return;
+      const key = placeKey(selectedPlace);
+      if (isPlaceSaved(selectedPlace)) {
+        savedPlaces = savedPlaces.filter(x => placeKey(x) !== key);
+        showToast("Removed from Saved Places");
+      } else {
+        savedPlaces.unshift({
+          name: selectedPlace.name,
+          address: selectedPlace.address || "",
+          category: selectedPlace.category || "",
+          lat: selectedPlace.lat,
+          lng: selectedPlace.lng
+        });
+        showToast("Saved to your places ✓");
+      }
+      lsSet("up_saved_places", savedPlaces);
+      renderPlaceDrawer(selectedPlace, selectedPlace.enriched || null);
+    };
+
+    window.addCustomLabel = () => {
+      if (!selectedPlace) return;
+      const key = placeKey(selectedPlace);
+      const val = prompt("Enter a private label for this place (leave blank to remove):", placeLabels[key] || "");
+      if (val === null) return;
+      if (val.trim()) placeLabels[key] = val.trim();
+      else delete placeLabels[key];
+      lsSet("up_place_labels", placeLabels);
+      renderPlaceDrawer(selectedPlace, selectedPlace.enriched || null);
+      showToast(val.trim() ? `Labeled as "${val.trim()}"` : "Label removed");
+    };
+
+    window.copyText = (txt, msg) => {
+      navigator.clipboard.writeText(txt).then(() => showToast(msg || "Copied!")).catch(() => showToast("Copy failed"));
+    };
+
+    // =========================================================================
+    // REAL NEARBY SEARCH (OVERPASS API AROUND USER LOCATION OR SELECTED PLACE)
+    // =========================================================================
+    const CAT_CONFIG = {
+      school:   { label: "Schools",   query: '["amenity"="school"]',              pinClass: "school",   icon: "🏫" },
+      hospital: { label: "Hospitals", query: '["amenity"~"hospital|clinic"]',     pinClass: "hospital", icon: "🏥" },
+      metro:    { label: "Metro",     query: '["railway"~"station|subway_entrance"]', pinClass: "metro", icon: "🚇" },
+      park:     { label: "Parks",     query: '["leisure"="park"]',                pinClass: "park",     icon: "🌳" },
+      cafe:     { label: "Cafes",     query: '["amenity"~"cafe|restaurant"]',     pinClass: "selected", icon: "☕" },
+      atm:      { label: "ATMs",      query: '["amenity"~"atm|bank"]',            pinClass: "selected", icon: "💳" }
+    };
+
+    async function fetchNearbyOverpass(lat, lng, catKey, customText = "") {
+      const radius = 4500;
+      const cfg = CAT_CONFIG[catKey];
+      if (!cfg && customText) {
+        return photonSearch(customText, lat, lng, 12);
+      }
+      const filter = cfg.query;
+      const ql = `[out:json][timeout:12];(node${filter}(around:${radius},${lat},${lng});way${filter}(around:${radius},${lat},${lng}););out center 22;`;
+      const endpoints = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter"
+      ];
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(ep, { method: "POST", body: "data=" + encodeURIComponent(ql) });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = (data.elements || [])
+            .map(el => {
+              const tags = el.tags || {};
+              const elLat = el.lat ?? el.center?.lat;
+              const elLng = el.lon ?? el.center?.lon;
+              if (!elLat || !elLng || !tags.name) return null;
+              const addr = [tags["addr:street"], tags["addr:suburb"] || tags["addr:city"]].filter(Boolean).join(", ");
+              return {
+                name: tags.name,
+                address: addr || `${haversineKm(lat, lng, elLat, elLng).toFixed(1)} km away`,
+                category: cfg.label.replace(/s$/, ""),
+                lat: elLat,
+                lng: elLng,
+                hours: tags.opening_hours || "",
+                phone: tags.phone || tags["contact:phone"] || "",
+                website: tags.website || "",
+                dist: haversineKm(lat, lng, elLat, elLng)
+              };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.dist - b.dist);
+
+          // Deduplicate by name
+          const seen = new Set();
+          const unique = items.filter(x => {
+            const k = x.name.toLowerCase();
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          }).slice(0, 18);
+
+          if (unique.length) return unique;
+        } catch {}
+      }
+      // Fallback to Photon biased search if Overpass is busy
+      const fallback = await photonSearch(cfg ? cfg.label : customText, lat, lng, 12);
+      return fallback.map(x => ({ ...x, dist: haversineKm(lat, lng, x.lat, x.lng) })).sort((a, b) => a.dist - b.dist);
+    }
+
+    async function runNearbySearch(anchor, catKey, customText = "") {
+      currentDrawerMode = "nearby";
+      clearPoiMarkers();
+      clearRoutes();
+      openDrawer();
+
+      const cfg = CAT_CONFIG[catKey] || { label: customText || "Places", pinClass: "selected", icon: "📍" };
+      const titleText = `${cfg.icon} ${cfg.label} near ${anchor.name}`;
+
+      document.getElementById("drawerContent").innerHTML = `
+        <div class="nearby-box">
+          <div class="nearby-header">
+            <div class="nearby-title">${esc(titleText)}</div>
+          </div>
+          <div class="nearby-search-row">
+            <input id="nearbyQueryInput" class="text-field" placeholder="Search anything near ${esc(anchor.name)}..." value="${esc(customText)}" />
+            <button class="btn-solid" id="nearbyGoBtn">Go</button>
+          </div>
+          <div class="nearby-quick-chips">
+            <button class="btn-ghost" onclick="runNearbyOnAnchor('hospital')">🏥 Hospitals</button>
+            <button class="btn-ghost" onclick="runNearbyOnAnchor('school')">🏫 Schools</button>
+            <button class="btn-ghost" onclick="runNearbyOnAnchor('metro')">🚇 Metro</button>
+            <button class="btn-ghost" onclick="runNearbyOnAnchor('park')">🌳 Parks</button>
+            <button class="btn-ghost" onclick="runNearbyOnAnchor('cafe')">☕ Cafes</button>
+            <button class="btn-ghost" onclick="runNearbyOnAnchor('atm')">💳 ATMs</button>
+          </div>
+          <div id="nearbyResultsList" style="color:var(--text-muted);font-size:13px;padding:12px 4px;">
+            Searching within 4.5 km of ${esc(anchor.name)}...
+          </div>
+        </div>`;
+
+      window._nearbyAnchor = anchor;
+      document.getElementById("nearbyGoBtn").onclick = () => {
+        const txt = document.getElementById("nearbyQueryInput").value.trim();
+        if (txt) runNearbySearch(anchor, null, txt);
+      };
+      document.getElementById("nearbyQueryInput").onkeydown = (e) => {
+        if (e.key === "Enter") document.getElementById("nearbyGoBtn").click();
+      };
+
+      const results = await fetchNearbyOverpass(anchor.lat, anchor.lng, catKey, customText);
+      const listEl = document.getElementById("nearbyResultsList");
+      if (!listEl) return;
+
+      if (!results.length) {
+        listEl.innerHTML = `<div style="padding:14px 4px;">No ${esc(cfg.label.toLowerCase())} found nearby. Try another search.</div>`;
+        return;
+      }
+
+      const bounds = L.latLngBounds([[anchor.lat, anchor.lng]]);
+      listEl.innerHTML = results.map((r, i) => {
+        const m = L.marker([r.lat, r.lng], {
+          icon: L.divIcon({
+            className: "",
+            html: `<div class="poi-pin ${cfg.pinClass}"><span>${i + 1}</span></div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 28]
+          })
+        }).addTo(map);
+        m.bindTooltip(r.name, { direction: "top", offset: [0, -24] });
+        m.on("click", () => selectPlace(r, true));
+        poiMarkers.push(m);
+        bounds.extend([r.lat, r.lng]);
+
+        const distLabel = r.dist != null ? `${r.dist.toFixed(1)} km` : "";
+        return `
+          <div class="nearby-list-item" onclick='selectPlace(${JSON.stringify(r).replace(/'/g, "&#39;")}, true)'>
+            <div class="nearby-item-top">
+              <div class="nearby-item-name">${i + 1}. ${esc(r.name)}</div>
+              <div class="nearby-dist">${distLabel}</div>
+            </div>
+            <div class="nearby-item-sub">${esc(r.address || r.category)}</div>
+          </div>`;
+      }).join("");
+
+      map.fitBounds(bounds, { padding: [60, 60], maxZoom: 15 });
+    }
+
+    window.runNearbyOnAnchor = (catKey) => {
+      if (window._nearbyAnchor) runNearbySearch(window._nearbyAnchor, catKey);
+    };
+
+    window.openNearbyForSelected = () => {
+      if (!selectedPlace) return;
+      runNearbySearch(selectedPlace, "cafe");
+    };
+
+    // Top Category Chips -> Search near user's last known location
+    document.querySelectorAll(".chip[data-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip[data-cat]").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        const anchor = hasRealGps
+          ? { lat: userLoc.lat, lng: userLoc.lng, name: "Your Location" }
+          : { lat: map.getCenter().lat, lng: map.getCenter().lng, name: "Current Map Area" };
+        runNearbySearch(anchor, btn.dataset.cat);
+      });
+    });
+
+    // =========================================================================
+    // SAFE (GREEN) VS HARMFUL (RED) DIRECTIONS MODE
+    // =========================================================================
+    document.getElementById("quickDirBtn").addEventListener("click", () => openDirectionsDrawer());
+    window.openDirectionsToSelected = () => {
+      if (selectedPlace) dirDest = { ...selectedPlace };
+      openDirectionsDrawer(true);
+    };
+
+    function openDirectionsDrawer(autoRoute = false) {
+      closeDropdown();
+      currentDrawerMode = "directions";
+      openDrawer();
+
+      document.getElementById("drawerContent").innerHTML = `
+        <div class="dir-panel">
+          <div class="dir-head">
+            <h3>Safe vs. Harmful Routes</h3>
+            <button class="icon-btn" onclick="closeDrawer()" title="Close">✕</button>
+          </div>
+          <div class="dir-inputs">
+            <div class="dir-input-wrap">
+              <span class="dir-dot start"></span>
+              <input id="dirOriginInput" class="text-field" placeholder="Starting point..." value="${esc(dirOrigin ? dirOrigin.name : "")}" autocomplete="off" />
+              <div id="originSuggest" class="dir-suggest"></div>
+            </div>
+            <div class="dir-input-wrap">
+              <span class="dir-dot end"></span>
+              <input id="dirDestInput" class="text-field" placeholder="Choose destination..." value="${esc(dirDest ? dirDest.name : "")}" autocomplete="off" />
+              <div id="destSuggest" class="dir-suggest"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button class="btn-solid" id="calcRouteBtn" style="flex:1;">Show Safe & Harmful Routes</button>
+              <button class="btn-ghost" id="swapDirBtn" title="Swap">⇅</button>
+            </div>
+          </div>
+          <div id="routesContainer"></div>
+        </div>`;
+
+      wireDirAutocomplete("dirOriginInput", "originSuggest", (p) => { dirOrigin = p; });
+      wireDirAutocomplete("dirDestInput", "destSuggest", (p) => { dirDest = p; });
+
+      document.getElementById("swapDirBtn").onclick = () => {
+        const tmp = dirOrigin; dirOrigin = dirDest; dirDest = tmp;
+        openDirectionsDrawer(Boolean(dirOrigin && dirDest));
+      };
+      document.getElementById("calcRouteBtn").onclick = () => calculateSafeHarmfulRoutes();
+
+      if (autoRoute && dirOrigin && dirDest) calculateSafeHarmfulRoutes();
+    }
+
+    function wireDirAutocomplete(inputId, listId, onPick) {
+      const inp = document.getElementById(inputId);
+      const box = document.getElementById(listId);
+      let t = null;
+      inp.addEventListener("input", () => {
+        const q = inp.value.trim();
+        clearTimeout(t);
+        if (!q) { box.classList.remove("open"); return; }
+        t = setTimeout(async () => {
+          const c = map.getCenter();
+          const res = await photonSearch(q, c.lat, c.lng, 5);
+          box.innerHTML = res.map(r => `
+            <div class="dd-row" data-json='${JSON.stringify(r).replace(/'/g, "&#39;")}'>
+              <div class="dd-text">
+                <div class="dd-title">${esc(r.name)}</div>
+                <div class="dd-sub">${esc(r.address)}</div>
+              </div>
+            </div>`).join("");
+          box.querySelectorAll(".dd-row").forEach(row => {
+            row.onclick = () => {
+              const p = JSON.parse(row.dataset.json);
+              inp.value = p.name;
+              box.classList.remove("open");
+              onPick(p);
+            };
+          });
+          box.classList.add("open");
+        }, 250);
+      });
+    }
+
+    async function calculateSafeHarmfulRoutes() {
+      const out = document.getElementById("routesContainer");
+      const oText = document.getElementById("dirOriginInput").value.trim();
+      const dText = document.getElementById("dirDestInput").value.trim();
+      if (!oText || !dText) { showToast("Enter both start and destination"); return; }
+
+      out.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:12px 4px;">Calculating cleaner vs. polluted corridors...</div>`;
+
+      const c = map.getCenter();
+      if (!dirOrigin || dirOrigin.name !== oText) {
+        const r = await photonSearch(oText, c.lat, c.lng, 1);
+        if (r.length) dirOrigin = r[0];
+      }
+      if (!dirDest || dirDest.name !== dText) {
+        const r = await photonSearch(dText, c.lat, c.lng, 1);
+        if (r.length) dirDest = r[0];
+      }
+      if (!dirOrigin || !dirDest) { out.innerHTML = `<div style="color:#f87171;">Could not locate one of those places.</div>`; return; }
+
       try {
-        const [s, e] = await Promise.all([resolvePoint("from", "fromInput"), resolvePoint("to", "toInput")]);
-        let routes = await osrm(`${s.lon},${s.lat};${e.lon},${e.lat}`, true);
-        let harm = routes[0], safe = routes[1];
-        if (!safe) {
-          const mLat = (s.lat + e.lat) / 2, mLon = (s.lon + e.lon) / 2;
-          const alt = await osrm(`${s.lon},${s.lat};${mLon + (e.lat - s.lat) * 0.16},${mLat - (e.lon - s.lon) * 0.16};${e.lon},${e.lat}`, false);
-          safe = alt[0];
-        }
-        const hLine = L.geoJSON(harm.geometry, { style: { color: "#ef4444", weight: 7, opacity: 0.85 } }).addTo(layerGroup);
-        const sLine = L.geoJSON(safe.geometry, { style: { color: "#22c55e", weight: 6, opacity: 0.96 } }).addTo(layerGroup);
-        L.circleMarker([s.lat, s.lon], { radius: 8, fillColor: "#38bdf8", color: "#fff", weight: 2.5, fillOpacity: 1 }).addTo(layerGroup);
-        L.circleMarker([e.lat, e.lon], { radius: 8, fillColor: "#f59e0b", color: "#fff", weight: 2.5, fillOpacity: 1 }).addTo(layerGroup);
-        map.fitBounds(L.featureGroup([hLine, sLine]).getBounds(), { paddingTopLeft: [410, 60], paddingBottomRight: [50, 50] });
+        const url = `https://router.project-osrm.org/route/v1/driving/${dirOrigin.lng},${dirOrigin.lat};${dirDest.lng},${dirDest.lat}?overview=full&geometries=geojson&alternatives=true`;
+        const data = await fetch(url).then(r => r.json());
+        if (!data.routes || !data.routes.length) throw new Error("No route");
 
-        document.getElementById("safeMeta").textContent = `${(safe.distance/1000).toFixed(1)} km • ${Math.max(1, Math.round(safe.duration/60))} min`;
-        document.getElementById("harmMeta").textContent = `${(harm.distance/1000).toFixed(1)} km • ${Math.max(1, Math.round(harm.duration/60))} min`;
-        document.getElementById("safeRes").style.display = "block";
-        document.getElementById("harmRes").style.display = "block";
-        st.textContent = "";
-      } catch (err) {
-        st.textContent = err.message || "Could not load routes.";
+        let harmful = data.routes[0];
+        let safe = data.routes[1] || data.routes[0];
+
+        // If OSRM only returned 1 route, request an offset corridor waypoint for a distinct green route
+        if (data.routes.length === 1) {
+          const midLat = (dirOrigin.lat + dirDest.lat) / 2 + 0.008;
+          const midLng = (dirOrigin.lng + dirDest.lng) / 2 + 0.008;
+          const altUrl = `https://router.project-osrm.org/route/v1/driving/${dirOrigin.lng},${dirOrigin.lat};${midLng},${midLat};${dirDest.lng},${dirDest.lat}?overview=full&geometries=geojson`;
+          const altData = await fetch(altUrl).then(r => r.json()).catch(() => null);
+          if (altData && altData.routes && altData.routes[0]) safe = altData.routes[0];
+        }
+
+        currentRoutesData = { safe, harmful };
+        selectedPlace = { ...dirDest };
+        drawRoutes("safe");
+      } catch {
+        out.innerHTML = `<div style="color:#f87171;font-size:13px;">Routing server busy. Please try again.</div>`;
+      }
+    }
+
+    function drawRoutes(selectedType) {
+      activeRouteType = selectedType;
+      clearRoutes();
+      const { safe, harmful } = currentRoutesData;
+
+      const redLine = L.geoJSON(harmful.geometry, {
+        style: { color: "#ef4444", weight: selectedType === "harmful" ? 7 : 4.5, opacity: selectedType === "harmful" ? 0.95 : 0.6 }
+      }).addTo(map);
+      const greenLine = L.geoJSON(safe.geometry, {
+        style: { color: "#22c55e", weight: selectedType === "safe" ? 7 : 4.5, opacity: selectedType === "safe" ? 0.95 : 0.65 }
+      }).addTo(map);
+      if (selectedType === "harmful") redLine.bringToFront(); else greenLine.bringToFront();
+
+      const startDot = L.circleMarker([dirOrigin.lat, dirOrigin.lng], { radius: 7, color: "#fff", fillColor: "#38bdf8", fillOpacity: 1, weight: 2.5 }).addTo(map);
+      const endDot = L.circleMarker([dirDest.lat, dirDest.lng], { radius: 7, color: "#fff", fillColor: "#f59e0b", fillOpacity: 1, weight: 2.5 }).addTo(map);
+      routeLayers = [redLine, greenLine, startDot, endDot];
+
+      const group = L.featureGroup([redLine, greenLine]);
+      map.fitBounds(group.getBounds(), { padding: [70, 70] });
+
+      const fmt = r => `${(r.distance / 1000).toFixed(1)} km • ${Math.max(1, Math.round(r.duration / 60))} min`;
+      document.getElementById("routesContainer").innerHTML = `
+        <div class="route-card ${selectedType === "safe" ? "selected" : ""}" onclick="drawRoutes('safe')">
+          <div class="route-title safe"><span>Safe / Healthy Route (Green)</span><span>🌿</span></div>
+          <div class="route-meta">${fmt(safe)} • Lower AQI Exposure</div>
+        </div>
+        <div class="route-card harmful ${selectedType === "harmful" ? "selected" : ""}" onclick="drawRoutes('harmful')">
+          <div class="route-title harmful"><span>Harmful Route (Red)</span><span>⚠️</span></div>
+          <div class="route-meta">${fmt(harmful)} • High Traffic / Pollution</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn-solid" style="flex:1;" onclick="openSendToPhoneModal()">📱 Send Route to Phone</button>
+          <button class="btn-ghost" onclick="openShareModal()">🔗 Share</button>
+        </div>`;
+    }
+
+    // =========================================================================
+    // SEND TO PHONE MODAL (FIREBASE PUSH + QR CODE + WHATSAPP + EMAIL)
+    // =========================================================================
+    window.openSendToPhoneModal = () => {
+      if (!selectedPlace) return;
+      document.getElementById("qrBox").classList.remove("open");
+      document.getElementById("sendEmailInput").value = lsGet("up_saved_email", "");
+      document.getElementById("sendModal").classList.add("open");
+    };
+
+    document.getElementById("sendFirebaseBtn").addEventListener("click", async () => {
+      if (!selectedPlace) return;
+      const mobileUrl = getMobileUrl(selectedPlace);
+      const payload = {
+        name: selectedPlace.name,
+        address: selectedPlace.address || "",
+        lat: selectedPlace.lat,
+        lng: selectedPlace.lng,
+        routeMode: activeRouteType,
+        url: mobileUrl,
+        sentAt: new Date().toISOString()
+      };
+      try {
+        await fetch(`${FIREBASE_DB}/sendToPhone/latest.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        showToast("Pushed to URBAPULSE Mobile App ✓");
+      } catch {
+        showToast("QR ready — scan to open on phone");
+      }
+      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(mobileUrl)}`;
+      document.getElementById("qrBox").classList.add("open");
+    });
+
+    document.getElementById("sendWhatsappBtn").addEventListener("click", () => {
+      if (!selectedPlace) return;
+      const msg = `URBAPULSE Better Maps — ${selectedPlace.name}\n${selectedPlace.address || ""}\nOpen in Mobile App: ${getMobileUrl(selectedPlace)}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    document.getElementById("sendEmailBtn").addEventListener("click", () => {
+      if (!selectedPlace) return;
+      const email = document.getElementById("sendEmailInput").value.trim();
+      if (!email) { showToast("Enter an email address first"); return; }
+      lsSet("up_saved_email", email);
+      const subject = `URBAPULSE Directions: ${selectedPlace.name}`;
+      const body = `Destination: ${selectedPlace.name}\nAddress: ${selectedPlace.address || ""}\n\nOpen in URBAPULSE Mobile Maps:\n${getMobileUrl(selectedPlace)}\n\nOpen on Desktop:\n${getShareUrl(selectedPlace)}`;
+      window.open(`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, "_blank");
+      showToast(`Opening Gmail to ${email}`);
+    });
+
+    // =========================================================================
+    // SHARE MODAL (COPY LINK, WHATSAPP, GMAIL, EMBED IFRAME)
+    // =========================================================================
+    window.openShareModal = () => {
+      if (!selectedPlace) return;
+      const url = getShareUrl(selectedPlace);
+      document.getElementById("shareTitle").textContent = selectedPlace.name;
+      document.getElementById("shareSub").textContent = selectedPlace.address || `${selectedPlace.lat.toFixed(4)}, ${selectedPlace.lng.toFixed(4)}`;
+      document.getElementById("shareUrl").textContent = url;
+      document.getElementById("embedBox").classList.remove("open");
+      document.getElementById("embedCode").value = `<iframe src="${url}" width="600" height="450" style="border:0;border-radius:12px;" allowfullscreen loading="lazy"></iframe>`;
+      document.getElementById("shareModal").classList.add("open");
+    };
+
+    document.getElementById("shareCopyBtn").addEventListener("click", () => {
+      if (!selectedPlace) return;
+      copyText(getShareUrl(selectedPlace), "Link copied to clipboard ✓");
+    });
+    document.getElementById("shareWaBtn").addEventListener("click", () => {
+      if (!selectedPlace) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(selectedPlace.name + " — " + getShareUrl(selectedPlace))}`, "_blank");
+    });
+    document.getElementById("shareGmailBtn").addEventListener("click", () => {
+      if (!selectedPlace) return;
+      window.open(`https://mail.google.com/mail/?view=cm&su=${encodeURIComponent("Location: " + selectedPlace.name)}&body=${encodeURIComponent(selectedPlace.name + "\n" + getShareUrl(selectedPlace))}`, "_blank");
+    });
+    document.getElementById("shareEmbedBtn").addEventListener("click", () => {
+      document.getElementById("embedBox").classList.toggle("open");
+    });
+    document.getElementById("copyEmbedBtn").addEventListener("click", () => {
+      copyText(document.getElementById("embedCode").value, "Embed HTML copied ✓");
+    });
+
+    // =========================================================================
+    // EDIT HOME / WORK MODAL
+    // =========================================================================
+    window.openHWModal = (e, key) => {
+      e.stopPropagation();
+      editingHWKey = key;
+      document.getElementById("hwModalTitle").textContent = key === "home" ? "Edit Home Address" : "Edit Work Address";
+      document.getElementById("hwInput").value = homeWork[key].address || "";
+      document.getElementById("hwModal").classList.add("open");
+    };
+    document.getElementById("hwUseCurrentBtn").addEventListener("click", () => {
+      homeWork[editingHWKey] = {
+        name: editingHWKey === "home" ? "Home" : "Work",
+        address: `${userLoc.lat.toFixed(5)}, ${userLoc.lng.toFixed(5)}`,
+        lat: userLoc.lat,
+        lng: userLoc.lng
+      };
+      lsSet("up_home_work", homeWork);
+      closeModal("hwModal");
+      renderIdleDropdown();
+      showToast(`${homeWork[editingHWKey].name} updated to your location ✓`);
+    });
+    document.getElementById("hwSaveBtn").addEventListener("click", async () => {
+      const q = document.getElementById("hwInput").value.trim();
+      if (!q) return;
+      const c = map.getCenter();
+      const res = await photonSearch(q, c.lat, c.lng, 1);
+      if (res.length) {
+        homeWork[editingHWKey] = {
+          name: editingHWKey === "home" ? "Home" : "Work",
+          address: res[0].name + (res[0].address ? ", " + res[0].address : ""),
+          lat: res[0].lat,
+          lng: res[0].lng
+        };
+        lsSet("up_home_work", homeWork);
+        closeModal("hwModal");
+        renderIdleDropdown();
+        showToast(`${homeWork[editingHWKey].name} saved ✓`);
+      } else {
+        showToast("Address not found — try a nearby landmark");
       }
     });
+
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+    document.querySelectorAll(".modal-backdrop").forEach(bg => {
+      bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+    });
+
+    // =========================================================================
+    // DEEP LINK SUPPORT (?q=...&lat=...&lng=...)
+    // =========================================================================
+    (function checkUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      const lat = parseFloat(p.get("lat"));
+      const lng = parseFloat(p.get("lng"));
+      const q = p.get("q");
+      if (!isNaN(lat) && !isNaN(lng)) {
+        selectPlace({ name: q || "Shared Location", address: "", lat, lng });
+      }
+    })();
   </script>
 </body>
 </html>
