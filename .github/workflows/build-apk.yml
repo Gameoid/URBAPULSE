@@ -69,16 +69,19 @@ jobs:
             npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19' --splashBackgroundColor '#0b0f19' --splashBackgroundColorDark '#0b0f19'
           fi
 
-          # Enable cleartext, orientation, GPS & Android 13+ notifications
+          # Enable cleartext, orientation, Picture-in-Picture, GPS & Android 13+ notifications
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/<activity/<activity android:screenOrientation="fullSensor"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity/<activity android:screenOrientation="fullSensor" android:supportsPictureInPicture="true" android:resizeableActivity="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' android/app/src/main/AndroidManifest.xml || true
           sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' android/app/src/main/AndroidManifest.xml
 
           cat << 'EOF' > android/app/src/main/java/com/urbapulse/app/MainActivity.java
           package com.urbapulse.app;
 
+          import android.app.PictureInPictureParams;
+          import android.os.Build;
           import android.os.Bundle;
+          import android.util.Rational;
           import android.webkit.WebView;
           import androidx.activity.OnBackPressedCallback;
           import com.getcapacitor.BridgeActivity;
@@ -102,6 +105,23 @@ jobs:
                           }
                       }
                   });
+              }
+
+              @Override
+              public void onUserLeaveHint() {
+                  super.onUserLeaveHint();
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && getBridge() != null && getBridge().getWebView() != null) {
+                      String url = getBridge().getWebView().getUrl();
+                      if (url != null && url.contains("maps.html")) {
+                          try {
+                              PictureInPictureParams params = new PictureInPictureParams.Builder()
+                                  .setAspectRatio(new Rational(3, 4))
+                                  .build();
+                              enterPictureInPictureMode(params);
+                          } catch (Exception ignored) {
+                          }
+                      }
+                  }
               }
           }
           EOF
