@@ -21,15 +21,27 @@
       margin: 0;
       padding: 0;
       background-color: #070c17;
+      min-height: 100dvh;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
     }
 
-    .m-wrap { padding: 14px 14px 32px; display: flex; flex-direction: column; gap: 14px; }
+    .m-wrap {
+      flex: 1;
+      padding: 12px 14px max(22px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
     .live-bar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 14px; border-radius: 14px;
       background: #0b1220;
       border: 1px solid rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
     }
     .live-left { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 700; color: #38bdf8; letter-spacing: 0.06em; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
@@ -42,9 +54,15 @@
     }
     .bell-btn:active { transform: scale(0.9); }
 
-    .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .m-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 12px;
+    }
 
-    /* Zero backdrop-filter = silky 60fps on Moto E22s */
+    /* Zero backdrop-filter = silky 60fps on Moto E22s & iPhone */
     .m-card {
       display: flex; flex-direction: column;
       border-radius: 18px; overflow: hidden;
@@ -62,7 +80,11 @@
     }
 
     .vis {
-      height: 86px; display: flex; align-items: center; justify-content: center;
+      flex: 1;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
     .v-maps   { background: linear-gradient(145deg, #0b1e1b, #090e19); }
@@ -71,9 +93,9 @@
     .v-civic  { background: linear-gradient(145deg, #241610, #090e19); }
     .v-docs   { background: linear-gradient(145deg, #1d142c, #090e19); }
     .v-admin  { background: linear-gradient(145deg, #231d0e, #090e19); }
-    .vis svg { width: 76%; height: 76%; }
+    .vis svg { width: 76%; height: 76%; max-height: 96px; }
 
-    .c-body { padding: 11px 12px; }
+    .c-body { padding: 11px 12px; flex-shrink: 0; }
     .c-body h3 { margin: 0; font-size: 0.92rem; font-weight: 700; color: #fff; }
     .c-body p  { margin: 3px 0 0; font-size: 0.72rem; color: #94a3b8; }
 
@@ -313,31 +335,11 @@
     }
 
     const TOUR_STEPS = [
-      {
-        target: null,
-        title: "Welcome to UrbaPulse",
-        body: "Take the healthiest route, not just the fastest. Tap Next for a quick tour."
-      },
-      {
-        target: "#mCardMaps",
-        title: "Better Maps",
-        body: "Compare green vs. polluted routes before stepping out."
-      },
-      {
-        target: "#mCardStatus",
-        title: "Air & Heat Data",
-        body: "Live temp, humidity, and AQI from our street node."
-      },
-      {
-        target: "#mCardModel",
-        title: "3D City Model",
-        body: "Spin and inspect live road alerts and cooling zones."
-      },
-      {
-        target: "#mCardReport",
-        title: "Report an Issue",
-        body: "Flag smoke or bad air spots directly. You're all set!"
-      }
+      { target: null, title: "Welcome to UrbaPulse", body: "Take the healthiest route, not just the fastest. Tap Next for a quick tour." },
+      { target: "#mCardMaps", title: "Better Maps", body: "Compare green vs. polluted routes before stepping out." },
+      { target: "#mCardStatus", title: "Air & Heat Data", body: "Live temp, humidity, and AQI from our street node." },
+      { target: "#mCardModel", title: "3D City Model", body: "Spin and inspect live road alerts and cooling zones." },
+      { target: "#mCardReport", title: "Report an Issue", body: "Flag smoke or bad air spots directly. You're all set!" }
     ];
 
     const TOUR_KEY = "urbapulse_mobile_atlas_tour_v3";
@@ -352,12 +354,8 @@
     const backBtn = document.getElementById("tourBackBtn");
     const nextBtn = document.getElementById("tourNextBtn");
 
-    let currentStep = 0;
-    let rafId = null;
-    const state = {
-      hTop: window.innerHeight / 2, hLeft: window.innerWidth / 2, hW: 0, hH: 0,
-      cTop: window.innerHeight / 2 - 70, cLeft: 22
-    };
+    let currentStep = 0, rafId = null;
+    const state = { hTop: window.innerHeight / 2, hLeft: window.innerWidth / 2, hW: 0, hH: 0, cTop: window.innerHeight / 2 - 70, cLeft: 22 };
 
     function applyState() {
       highlight.style.top = `${state.hTop}px`;
@@ -370,18 +368,14 @@
 
     function animateTo(goal, duration = 520) {
       if (rafId) cancelAnimationFrame(rafId);
-      const from = { ...state };
-      const start = performance.now();
-      const ease = (t) => 1 - Math.pow(1 - t, 3);
-
+      const from = { ...state }, start = performance.now(), ease = (t) => 1 - Math.pow(1 - t, 3);
       function frame(now) {
-        const p = Math.min(1, (now - start) / duration);
-        const k = ease(p);
-        state.hTop  = from.hTop  + (goal.hTop  - from.hTop)  * k;
+        const p = Math.min(1, (now - start) / duration), k = ease(p);
+        state.hTop = from.hTop + (goal.hTop - from.hTop) * k;
         state.hLeft = from.hLeft + (goal.hLeft - from.hLeft) * k;
-        state.hW    = from.hW    + (goal.hW    - from.hW)    * k;
-        state.hH    = from.hH    + (goal.hH    - from.hH)    * k;
-        state.cTop  = from.cTop  + (goal.cTop  - from.cTop)  * k;
+        state.hW = from.hW + (goal.hW - from.hW) * k;
+        state.hH = from.hH + (goal.hH - from.hH) * k;
+        state.cTop = from.cTop + (goal.cTop - from.cTop) * k;
         state.cLeft = from.cLeft + (goal.cLeft - from.cLeft) * k;
         applyState();
         if (p < 1) rafId = requestAnimationFrame(frame);
@@ -391,11 +385,8 @@
 
     function renderStep(idx) {
       currentStep = Math.max(0, Math.min(idx, TOUR_STEPS.length - 1));
-      const s = TOUR_STEPS[currentStep];
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const cw = callout.offsetWidth || Math.min(vw - 44, 300);
-      const ch = callout.offsetHeight || 135;
+      const s = TOUR_STEPS[currentStep], vw = window.innerWidth, vh = window.innerHeight;
+      const cw = callout.offsetWidth || Math.min(vw - 44, 300), ch = callout.offsetHeight || 135;
 
       stepLabel.textContent = `STEP ${currentStep + 1} OF ${TOUR_STEPS.length}`;
       titleEl.textContent = s.title;
@@ -405,10 +396,7 @@
 
       if (!s.target) {
         overlay.classList.add("centered");
-        animateTo({
-          hTop: vh / 2, hLeft: vw / 2, hW: 0, hH: 0,
-          cTop: (vh - ch) / 2, cLeft: (vw - cw) / 2
-        });
+        animateTo({ hTop: vh / 2, hLeft: vw / 2, hW: 0, hH: 0, cTop: (vh - ch) / 2, cLeft: (vw - cw) / 2 });
         return;
       }
 
@@ -416,61 +404,34 @@
       if (!el) return;
       overlay.classList.remove("centered");
 
-      const pad = 6;
-      const rect = el.getBoundingClientRect();
-      const absTop = rect.top + window.scrollY;
+      const pad = 6, rect = el.getBoundingClientRect(), absTop = rect.top + window.scrollY;
       let targetScrollY = window.scrollY;
       if (rect.top < 20 || rect.bottom > vh - 20) {
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
         targetScrollY = Math.max(0, Math.min(maxScroll, absTop - (vh - rect.height) / 2));
         window.scrollTo({ top: targetScrollY, behavior: "smooth" });
       }
-      const deltaY = window.scrollY - targetScrollY;
-      const fTop = rect.top + deltaY;
-      const fBottom = rect.bottom + deltaY;
-
+      const deltaY = window.scrollY - targetScrollY, fTop = rect.top + deltaY, fBottom = rect.bottom + deltaY;
       let cTop = fBottom + pad + 12;
       if (cTop + ch > vh - 12) cTop = fTop - pad - 12 - ch;
       if (cTop < 12) cTop = Math.max(12, (vh - ch) / 2);
 
       animateTo({
-        hTop: Math.max(4, fTop - pad),
-        hLeft: Math.max(4, rect.left - pad),
-        hW: Math.min(vw - 8, rect.width + pad * 2),
-        hH: rect.height + pad * 2,
-        cTop,
-        cLeft: (vw - cw) / 2
+        hTop: Math.max(4, fTop - pad), hLeft: Math.max(4, rect.left - pad),
+        hW: Math.min(vw - 8, rect.width + pad * 2), hH: rect.height + pad * 2,
+        cTop, cLeft: (vw - cw) / 2
       });
     }
 
-    function openTour() {
-      overlay.classList.add("is-open", "centered");
-      overlay.setAttribute("aria-hidden", "false");
-      applyState();
-      renderStep(0);
-    }
-
-    function closeTour() {
-      if (rafId) cancelAnimationFrame(rafId);
-      overlay.classList.remove("is-open");
-      overlay.setAttribute("aria-hidden", "true");
-      try { localStorage.setItem(TOUR_KEY, "1"); } catch {}
-    }
+    function openTour() { overlay.classList.add("is-open", "centered"); overlay.setAttribute("aria-hidden", "false"); applyState(); renderStep(0); }
+    function closeTour() { if (rafId) cancelAnimationFrame(rafId); overlay.classList.remove("is-open"); overlay.setAttribute("aria-hidden", "true"); try { localStorage.setItem(TOUR_KEY, "1"); } catch {} }
 
     closeBtn.addEventListener("click", closeTour);
     skipBtn.addEventListener("click", closeTour);
     backBtn.addEventListener("click", () => renderStep(currentStep - 1));
-    nextBtn.addEventListener("click", () => {
-      if (currentStep >= TOUR_STEPS.length - 1) closeTour();
-      else renderStep(currentStep + 1);
-    });
-    window.addEventListener("resize", () => {
-      if (overlay.classList.contains("is-open")) renderStep(currentStep);
-    });
-
-    if (!localStorage.getItem(TOUR_KEY)) {
-      setTimeout(openTour, 300);
-    }
+    nextBtn.addEventListener("click", () => { if (currentStep >= TOUR_STEPS.length - 1) closeTour(); else renderStep(currentStep + 1); });
+    window.addEventListener("resize", () => { if (overlay.classList.contains("is-open")) renderStep(currentStep); });
+    if (!localStorage.getItem(TOUR_KEY)) setTimeout(openTour, 300);
   </script>
   <script src="js/ios-pwa.js"></script>
 </body>
