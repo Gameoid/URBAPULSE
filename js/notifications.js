@@ -6,6 +6,7 @@ window.UrbaNotify = (() => {
       : null;
 
   let initialized = false;
+  let onStopCallback = null;
 
   async function init() {
     if (initialized) return;
@@ -14,54 +15,49 @@ window.UrbaNotify = (() => {
     if (!LN) return;
     try {
       const perm = await LN.checkPermissions();
-      if (perm.display !== "granted") {
-        await LN.requestPermissions();
-      }
+      if (perm.display !== "granted") await LN.requestPermissions();
+
       if (LN.createChannel) {
-        await LN.createChannel({
-          id: "urbapulse-nav",
-          name: "Better Maps Navigation",
-          description: "Live turn-by-turn safe route guidance",
-          importance: 4,
-          visibility: 1
-        });
-        await LN.createChannel({
-          id: "urbapulse-locality",
-          name: "Locality & Node Analytics",
-          description: "Real-time AQI and heat advisory",
-          importance: 4,
-          visibility: 1
+        await LN.createChannel({ id: "urbapulse-nav", name: "Better Maps Navigation", importance: 4, visibility: 1 });
+        await LN.createChannel({ id: "urbapulse-locality", name: "Locality & Node Analytics", importance: 4, visibility: 1 });
+      }
+
+      // Register native "Stop Navigation" action button on Android notification
+      if (LN.registerActionTypes) {
+        await LN.registerActionTypes({
+          types: [{
+            id: "NAV_CONTROLS",
+            actions: [{ id: "STOP_NAV", title: "Stop Navigation", destructive: true }]
+          }]
         });
       }
-    } catch (e) {
-      console.warn("Notification init:", e);
-    }
+
+      if (LN.addListener) {
+        LN.addListener("localNotificationActionPerformed", (ev) => {
+          if (ev.actionId === "STOP_NAV") {
+            clearNav();
+            if (typeof onStopCallback === "function") onStopCallback();
+          }
+        });
+      }
+    } catch (e) { console.warn("Notif init:", e); }
   }
 
-  async function fireNative(id, title, body, channelId, ongoing = false) {
+  async function fireInstant(id, title, body, channelId, ongoing = false, actionTypeId = undefined) {
     await init();
     const LN = getPlugin();
     if (!LN) return;
     try {
-      await LN.schedule({
-        notifications: [{
-          id,
-          title,
-          body,
-          channelId,
-          ongoing,
-          autoCancel: !ongoing,
-          schedule: { at: new Date(Date.now() + 200) }
-        }]
-      });
-    } catch (e) {
-      console.warn("LocalNotifications schedule err:", e);
-    }
+      const notif = { id, title, body, channelId, ongoing, autoCancel: !ongoing };
+      if (actionTypeId) notif.actionTypeId = actionTypeId;
+      await LN.schedule({ notifications: [notif] });
+    } catch (e) { console.warn("Notif schedule err:", e); }
   }
 
-  async function showNav(stepText, metaText, isSafe = true) {
+  async function showNav(stepText, metaText, isSafe = true, stopFn = null) {
+    if (stopFn) onStopCallback = stopFn;
     const title = isSafe ? "🟢 Safe Route • Better Maps" : "🔴 Harmful Route • Better Maps";
-    await fireNative(101, title, `${stepText}\n${metaText}`, "urbapulse-nav", true);
+    await fireInstant(101, title, `${stepText}\n${metaText}`, "urbapulse-nav", true, "NAV_CONTROLS");
   }
 
   async function clearNav() {
@@ -80,16 +76,8 @@ window.UrbaNotify = (() => {
       const temp = d.v0 !== undefined ? Number(d.v0).toFixed(1) : "--";
       const hum  = d.v1 !== undefined ? Math.round(d.v1) : "--";
       const aqi  = d.v2 !== undefined ? Math.round(d.v2) : "--";
-      const msg  = aqi > 200 ? "Poor air quality — prefer Green Safe Routes."
-                 : aqi > 150 ? "Unhealthy AQI — avoid heavy traffic lanes."
-                 : "Conditions stable in Sector 17.";
-      await fireNative(
-        202,
-        `📍 Sector 17, Faridabad • AQI ${aqi}`,
-        `${temp}°C • ${hum}% Hum — ${msg}`,
-        "urbapulse-locality",
-        false
-      );
+      const msg  = aqi > 200 ? "Poor air quality — prefer Green Safe Routes." : "Conditions live from Sector-17 node.";
+      await fireInstant(202, `📍 Sector 17, Faridabad • AQI ${aqi}`, `${temp}°C • ${hum}% Hum — ${msg}`, "urbapulse-locality", false);
     } catch {}
   }
 
@@ -99,49 +87,24 @@ window.UrbaNotify = (() => {
     if (!force && Date.now() - last < 10 * 60 * 1000) return;
     sessionStorage.setItem("up_loc_notif", String(Date.now()));
 
-    if (!navigator.geolocation) {
-      await sendBlynkFallback();
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async pos => {
-        try {
-          const lat = pos.coords.latitude.toFixed(4);
-          const lon = pos.coords.longitude.toFixed(4);
-          const [geoRes, aqRes, wxRes] = await Promise.all([
-            fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`),
-            fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5`),
-            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`)
-          ]);
-          const geo = await geoRes.json();
-          const aq  = await aqRes.json();
-          const wx  = await wxRes.json();
-
-          const p = (geo.features && geo.features[0] && geo.features[0].properties) || {};
-          const place = [p.district || p.name, p.city || p.state].filter(Boolean).join(", ") || "Your Locality";
-          const aqi  = aq.current && aq.current.us_aqi !== undefined ? Math.round(aq.current.us_aqi) : "--";
-          const pm25 = aq.current && aq.current.pm2_5 !== undefined ? aq.current.pm2_5.toFixed(1) : "--";
-          const temp = wx.current && wx.current.temperature_2m !== undefined ? wx.current.temperature_2m.toFixed(1) : "--";
-          const tip  = aqi > 150 ? "High pollution — use Better Maps Safe Route." : "Air quality moderate in your locality.";
-
-          await fireNative(
-            202,
-            `📍 ${place} • AQI ${aqi}`,
-            `${temp}°C • PM2.5: ${pm25} µg/m³ — ${tip}`,
-            "urbapulse-locality",
-            false
-          );
-        } catch {
-          await sendBlynkFallback();
-        }
-      },
-      async () => {
-        // GPS unavailable or timed out indoors -> send live Sector-17 Node notification
-        await sendBlynkFallback();
-      },
-      { enableHighAccuracy: false, timeout: 5000 }
-    );
+    if (!navigator.geolocation) { await sendBlynkFallback(); return; }
+    navigator.geolocation.getCurrentPosition(async pos => {
+      try {
+        const lat = pos.coords.latitude.toFixed(4), lon = pos.coords.longitude.toFixed(4);
+        const [geoRes, aqRes, wxRes] = await Promise.all([
+          fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`),
+          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5`),
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`)
+        ]);
+        const geo = await geoRes.json(), aq = await aqRes.json(), wx = await wxRes.json();
+        const p = (geo.features && geo.features[0] && geo.features[0].properties) || {};
+        const place = [p.district || p.name, p.city || p.state].filter(Boolean).join(", ") || "Your Locality";
+        const aqi  = aq.current?.us_aqi !== undefined ? Math.round(aq.current.us_aqi) : "--";
+        const pm25 = aq.current?.pm2_5 !== undefined ? aq.current.pm2_5.toFixed(1) : "--";
+        const temp = wx.current?.temperature_2m !== undefined ? wx.current.temperature_2m.toFixed(1) : "--";
+        await fireInstant(202, `📍 ${place} • AQI ${aqi}`, `${temp}°C • PM2.5: ${pm25} µg/m³ — Use Better Maps for cleaner lanes.`, "urbapulse-locality", false);
+      } catch { await sendBlynkFallback(); }
+    }, async () => { await sendBlynkFallback(); }, { enableHighAccuracy: false, timeout: 5000 });
   }
 
   return { init, showNav, clearNav, pushLocalityAnalysis };
