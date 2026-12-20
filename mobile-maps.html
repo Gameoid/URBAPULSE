@@ -423,7 +423,7 @@
       document.getElementById("navDist").textContent = `${metaText} • Live GPS Active`;
 
       // Native Android Live Navigation Notification
-      if (window.UrbaNotify) UrbaNotify.showNav(firstInst, metaText, selectedMode === "safe");
+      if (window.UrbaNotify) UrbaNotify.showNav(firstInst, metaText, selectedMode === "safe", stopNavigation);
 
       const startCoord = route.geometry.coordinates[0];
       moveGpsMarker(startCoord[1], startCoord[0], true);
