@@ -69,7 +69,7 @@ jobs:
             npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19' --splashBackgroundColor '#0b0f19' --splashBackgroundColorDark '#0b0f19'
           fi
 
-          # Enable cleartext, orientation, PiP, GPS, notifications & deep links
+          # Enable cleartext, orientation, PiP, GPS, notifications & auto-verified App Links
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity/<activity android:screenOrientation="fullSensor" android:supportsPictureInPicture="true" android:resizeableActivity="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' android/app/src/main/AndroidManifest.xml || true
@@ -79,7 +79,7 @@ jobs:
           path = "android/app/src/main/AndroidManifest.xml"
           xml = open(path).read()
           intent_filters = """
-                      <intent-filter>
+                      <intent-filter android:autoVerify="true">
                           <action android:name="android.intent.action.VIEW" />
                           <category android:name="android.intent.category.DEFAULT" />
                           <category android:name="android.intent.category.BROWSABLE" />
@@ -175,15 +175,23 @@ jobs:
 
           npx cap sync android
 
-      - name: Compile Debug APK
+      - name: Compile & Sign Release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
+          echo "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > android/app/urbapulse.jks
           cd android
           sed -i 's/mavenCentral()/mavenCentral()\n        maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }/g' build.gradle
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$PWD/app/urbapulse.jks" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias="urbapulse" \
+            -Pandroid.injected.signing.key.password="$KEYSTORE_PASS"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: URBAPULSE-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
