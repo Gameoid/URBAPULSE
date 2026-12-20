@@ -69,16 +69,39 @@ jobs:
             npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0b0f19' --iconBackgroundColorDark '#0b0f19' --splashBackgroundColor '#0b0f19' --splashBackgroundColorDark '#0b0f19'
           fi
 
-          # Enable cleartext, orientation, Picture-in-Picture, GPS & Android 13+ notifications
+          # Enable cleartext, orientation, PiP, GPS, notifications & deep links
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity/<activity android:screenOrientation="fullSensor" android:supportsPictureInPicture="true" android:resizeableActivity="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' android/app/src/main/AndroidManifest.xml || true
           sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' android/app/src/main/AndroidManifest.xml
 
+          python3 - << 'PYEOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          xml = open(path).read()
+          intent_filters = """
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="https" android:host="gameoid.github.io" android:pathPrefix="/URBAPULSE" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="urbapulse" />
+                      </intent-filter>
+                  </activity>"""
+          xml = xml.replace("</activity>", intent_filters, 1)
+          open(path, "w").write(xml)
+          PYEOF
+
           cat << 'EOF' > android/app/src/main/java/com/urbapulse/app/MainActivity.java
           package com.urbapulse.app;
 
           import android.app.PictureInPictureParams;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.util.Rational;
@@ -105,6 +128,30 @@ jobs:
                           }
                       }
                   });
+                  handleDeepLink(getIntent());
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  handleDeepLink(intent);
+              }
+
+              private void handleDeepLink(Intent intent) {
+                  if (intent == null || intent.getData() == null) return;
+                  Uri data = intent.getData();
+                  String targetUrl = null;
+                  if ("https".equals(data.getScheme()) && "gameoid.github.io".equals(data.getHost())) {
+                      targetUrl = data.toString();
+                  } else if ("urbapulse".equals(data.getScheme())) {
+                      String query = data.getEncodedQuery();
+                      targetUrl = "https://gameoid.github.io/URBAPULSE/mobile-maps.html" + (query != null ? "?" + query : "");
+                  }
+                  if (targetUrl != null && getBridge() != null && getBridge().getWebView() != null) {
+                      final String urlToLoad = targetUrl;
+                      getBridge().getWebView().postDelayed(() -> getBridge().getWebView().loadUrl(urlToLoad), 350);
+                  }
               }
 
               @Override
