@@ -21,6 +21,18 @@
     #canvasStage { position: fixed; inset: 0; width: 100%; height: 100%; }
     #anatomyCanvas { width: 100%; height: 100%; display: block; }
 
+    #labelsLayer { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+    .tag-3d {
+      position: absolute; transform: translate(-50%, -100%);
+      background: rgba(255, 255, 255, 0.94); border: 1.5px solid #94a3b8;
+      color: #0f172a; font-size: 9px; font-weight: 800; padding: 2px 5px;
+      border-radius: 5px; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+    .tag-3d.mcu { border-color: #0f766e; color: #0f766e; }
+    .tag-3d.sen { border-color: #dc2626; color: #b91c1c; }
+    .tag-3d.bus { border-color: #ca8a04; color: #854d0e; }
+
     .top-float {
       position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px; right: 12px; z-index: 30;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -61,9 +73,9 @@
     .slider-row input { flex: 1; accent-color: #38bdf8; height: 5px; }
     .slider-row strong { font-size: 0.78rem; color: #38bdf8; min-width: 34px; text-align: right; }
 
-    .dock-btns { display: grid; grid-template-columns: 1fr 1fr 0.9fr 0.7fr; gap: 7px; }
+    .dock-btns { display: grid; grid-template-columns: 1fr 1fr 0.85fr 0.85fr 0.65fr; gap: 6px; }
     .d-btn {
-      padding: 9px 6px; border-radius: 12px; font-size: 0.74rem; font-weight: 700;
+      padding: 9px 4px; border-radius: 12px; font-size: 0.72rem; font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.14); background: #182338; color: #e2e8f0; cursor: pointer;
     }
     .d-btn:active { transform: scale(0.95); }
@@ -98,11 +110,12 @@
   </div>
 
   <div id="canvasStage"><canvas id="anatomyCanvas"></canvas></div>
+  <div id="labelsLayer"></div>
 
   <div class="layers-sheet" id="layersSheet">
     <div class="l-head"><span>1M × 1M PROTOTYPE STACK</span><span style="cursor:pointer;" id="closeLayers">&times;</span></div>
     <div class="l-item"><strong>L5 · Surface Control Hub &amp; Wiring</strong><span>ESP32, Nano, Relay &amp; color-coded cable channels</span></div>
-    <div class="l-item"><strong>L4 · Dual Ground Sensor + LCD Bays</strong><span>Shaded MQ + DHT11 &amp; LCD 0x27 / 0x26 on both flanks</span></div>
+    <div class="l-item"><strong>L4 · Dual Ground Sensor + Road-Facing LCDs</strong><span>Shaded MQ + DHT11 &amp; LCD 0x27 / 0x26 facing roads</span></div>
     <div class="l-item"><strong>L3 · Urban vs. Green + Bus Stands</strong><span>Light towers, Central Park, solar roofs &amp; mist bar</span></div>
     <div class="l-item"><strong>L2 · Sidewalks &amp; Yellow Dividers</strong><span>White sidewalks + live Blue/Green/Red divider LEDs</span></div>
     <div class="l-item"><strong>L1 · 100 × 100 cm Base</strong><span>Flat exhibition board with zero floating poles</span></div>
@@ -117,23 +130,29 @@
     <div class="dock-btns">
       <button type="button" id="smoke1Btn" class="d-btn heat">🔥 Urban</button>
       <button type="button" id="smoke2Btn" class="d-btn heat">🔥 Green</button>
-      <button type="button" id="syncBtn" class="d-btn sync-on">Sync: ON</button>
-      <button type="button" id="resetBtn" class="d-btn">Reset</button>
+      <button type="button" id="labelsBtn" class="d-btn sync-on">🏷️ Tags</button>
+      <button type="button" id="syncBtn" class="d-btn sync-on">Sync</button>
+      <button type="button" id="resetBtn" class="d-btn">↺</button>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script>
-    let explodeFactor = 0, targetExplode = 0, liveSync = true, r1Smoke = false, r2Smoke = false;
+    let explodeFactor = 0, targetExplode = 0, liveSync = true, r1Smoke = false, r2Smoke = false, showLabels = true;
     let renderer, scene, camera, controls, mainLedMat, r1LedMat, r2LedMat, mistPoints, mistGeo, station1, station2, smoke1, smoke2;
-    const layers = {};
+    const layers = {}, labelEls = [];
 
     document.getElementById("layersBtn").addEventListener("click", () => document.getElementById("layersSheet").classList.toggle("open"));
     document.getElementById("closeLayers").addEventListener("click", () => document.getElementById("layersSheet").classList.remove("open"));
     document.getElementById("explodeSlider").addEventListener("input", e => {
       targetExplode = Number(e.target.value) / 100;
       document.getElementById("explodeVal").textContent = e.target.value + "%";
+    });
+    document.getElementById("labelsBtn").addEventListener("click", () => {
+      showLabels = !showLabels;
+      document.getElementById("labelsLayer").style.display = showLabels ? "block" : "none";
+      document.getElementById("labelsBtn").classList.toggle("sync-on", showLabels);
     });
 
     function createLcdTexture(line1, line2, alert = false) {
@@ -162,20 +181,18 @@
     }
 
     document.getElementById("smoke1Btn").addEventListener("click", () => {
-      liveSync = false; document.getElementById("syncBtn").textContent = "Sync: OFF"; document.getElementById("syncBtn").classList.remove("sync-on");
+      liveSync = false; document.getElementById("syncBtn").classList.remove("sync-on");
       r1Smoke = !r1Smoke; document.getElementById("smoke1Btn").classList.toggle("on", r1Smoke);
       applyVisuals(r1Smoke ? 390 : 138, r1Smoke ? 29.4 : 26.8, r2Smoke ? 365 : 46, r2Smoke ? 25.0 : 21.4);
     });
     document.getElementById("smoke2Btn").addEventListener("click", () => {
-      liveSync = false; document.getElementById("syncBtn").textContent = "Sync: OFF"; document.getElementById("syncBtn").classList.remove("sync-on");
+      liveSync = false; document.getElementById("syncBtn").classList.remove("sync-on");
       r2Smoke = !r2Smoke; document.getElementById("smoke2Btn").classList.toggle("on", r2Smoke);
       applyVisuals(r1Smoke ? 390 : 138, r1Smoke ? 29.4 : 26.8, r2Smoke ? 365 : 46, r2Smoke ? 25.0 : 21.4);
     });
     document.getElementById("syncBtn").addEventListener("click", () => {
       liveSync = !liveSync;
-      const b = document.getElementById("syncBtn");
-      b.textContent = liveSync ? "Sync: ON" : "Sync: OFF";
-      b.classList.toggle("sync-on", liveSync);
+      document.getElementById("syncBtn").classList.toggle("sync-on", liveSync);
       if (liveSync) { r1Smoke = false; r2Smoke = false; document.getElementById("smoke1Btn").classList.remove("on"); document.getElementById("smoke2Btn").classList.remove("on"); pollBlynk(); }
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
@@ -296,16 +313,24 @@
       mistPoints = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0x0284c7, size: 0.14, transparent: true, opacity: 0.8 }));
       mistPoints.visible = false; scene.add(mistPoints);
 
+      // Ground Sensor + Road-Facing LCD Bays
       const buildBay = (x, z, fR, l1, l2) => {
         const g = new THREE.Group();
+        const sgn = fR ? 1 : -1;
         const pl = box(1.25, 0.1, 2.5, 0xf3e2b3); pl.position.y = 0.06;
         const sh = box(0.95, 0.28, 0.95, 0xf8fafc); sh.position.set(0, 0.25, -0.58);
         addSolar(g, 0, 0.45, -0.58, 1.05, 1.05, 0.12);
-        const lb = box(1.05, 0.46, 0.22, 0x1e293b); lb.position.set(0, 0.31, 0.62); lb.rotation.x = -0.55;
+
+        const lcdGrp = new THREE.Group();
+        lcdGrp.position.set(sgn * 0.22, 0.34, 0.62);
+        lcdGrp.rotation.y = fR ? Math.PI / 2 : -Math.PI / 2;
+        const lb = box(1.05, 0.46, 0.22, 0x1e293b); lb.rotation.x = -0.35;
         const ls = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.36), new THREE.MeshBasicMaterial({ map: createLcdTexture(l1, l2, false) }));
-        ls.position.set(0, 0.39, 0.72); ls.rotation.x = -0.55;
-        g.add(pl, sh, lb, ls); g.position.set(x, 0, z); layers.sensors.add(g);
-        return { lcdScreen: ls, sensorPos: new THREE.Vector3(x + (fR ? 0.4 : -0.4), 0.55, z - 0.58) };
+        ls.position.set(0, 0.04, 0.125); ls.rotation.x = -0.35;
+        lcdGrp.add(lb, ls);
+
+        g.add(pl, sh, lcdGrp); g.position.set(x, 0, z); layers.sensors.add(g);
+        return { lcdScreen: ls, sensorPos: new THREE.Vector3(x + sgn * 0.4, 0.55, z - 0.58) };
       };
       station1 = buildBay(-4.2, 1.75, true,  "URB:26.8C MOD ", "AQI:138 [0x27]");
       station2 = buildBay(4.2,  1.75, false, "GRN:21.4C SAFE", "AQI:046 [0x26]");
@@ -323,7 +348,8 @@
       const eb = box(0.55, 0.12, 0.92, 0x0f766e); eb.position.set(-0.62, 0.21, -1.25);
       const nb = box(0.38, 0.12, 0.85, 0x2563eb); nb.position.set(-0.02, 0.21, -1.25);
       const rb = box(0.45, 0.14, 0.52, 0x0284c7); rb.position.set(0.58, 0.22, -1.48);
-      layers.wiring.add(hb, eb, nb, rb);
+      const pb = box(0.58, 0.14, 0.62, 0x64748b); pb.position.set(0.58, 0.22, -0.84);
+      layers.wiring.add(hb, eb, nb, rb, pb);
 
       const addCable = (pts, col) => {
         const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0],p[1],p[2])), false, "catmullrom", 0.04);
@@ -335,6 +361,30 @@
       addCable([[-0.12,0.18,-1.25],[-1.34,0.14,-1.25],[-2.35,0.16,-1.25]], 0x0284c7);
       addCable([[0.12,0.18,-1.25],[1.34,0.14,-1.25],[2.35,0.16,-1.25]], 0x0284c7);
       addCable([[0.58,0.2,-1.75],[0.35,0.14,-2.45],[0.2,0.16,-2.62]], 0xdc2626);
+
+      // 3D Component Name Labels
+      const labelDefs = [
+        { text: "ESP32", cls: "mcu", layer: "wiring", pos: new THREE.Vector3(-0.68, 0.42, -1.25) },
+        { text: "Nano", cls: "mcu", layer: "wiring", pos: new THREE.Vector3(-0.02, 0.42, -1.25) },
+        { text: "Relay", cls: "mcu", layer: "wiring", pos: new THREE.Vector3(0.65, 0.45, -1.55) },
+        { text: "Power", cls: "mcu", layer: "wiring", pos: new THREE.Vector3(0.65, 0.42, -0.75) },
+        { text: "MQ+DHT #1", cls: "sen", layer: "sensors", pos: new THREE.Vector3(-4.15, 0.72, 1.15) },
+        { text: "LCD #1", cls: "sen", layer: "sensors", pos: new THREE.Vector3(-3.95, 0.75, 2.38) },
+        { text: "MQ+DHT #2", cls: "sen", layer: "sensors", pos: new THREE.Vector3(4.15, 0.72, 1.15) },
+        { text: "LCD #2", cls: "sen", layer: "sensors", pos: new THREE.Vector3(3.95, 0.75, 2.38) },
+        { text: "Urban Bus", cls: "bus", layer: "structures", pos: new THREE.Vector3(-4.15, 1.25, -1.05) },
+        { text: "Eco Bus", cls: "bus", layer: "structures", pos: new THREE.Vector3(4.15, 1.25, -1.05) },
+        { text: "Mist Bar", cls: "", layer: "structures", pos: new THREE.Vector3(0, 0.55, -2.62) },
+        { text: "Central Park", cls: "", layer: "structures", pos: new THREE.Vector3(0, 0.48, 1.45) }
+      ];
+      const ll = document.getElementById("labelsLayer");
+      labelDefs.forEach(d => {
+        const el = document.createElement("div");
+        el.className = "tag-3d " + d.cls;
+        el.textContent = d.text;
+        ll.appendChild(el);
+        labelEls.push({ el, def: d });
+      });
 
       window.addEventListener("resize", () => {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -362,6 +412,19 @@
           for (let i = 0; i < 40; i++) { a[i*3+1]+=0.022; if (a[i*3+1]>s.origin.y+1.5) a[i*3+1]=s.origin.y; }
           s.pts.geometry.attributes.position.needsUpdate = true;
         });
+
+        if (showLabels) {
+          const w = window.innerWidth, h = window.innerHeight;
+          labelEls.forEach(({ el, def }) => {
+            const v = def.pos.clone();
+            v.y += layers[def.layer].position.y;
+            v.project(camera);
+            if (v.z > 1) { el.style.opacity = "0"; return; }
+            el.style.opacity = "1";
+            el.style.left = ((v.x * 0.5 + 0.5) * w) + "px";
+            el.style.top  = ((-v.y * 0.5 + 0.5) * h) + "px";
+          });
+        }
 
         controls.update(); renderer.render(scene, camera);
       })();
