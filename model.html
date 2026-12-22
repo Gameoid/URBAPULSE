@@ -33,6 +33,18 @@
         #anatomy-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
         #anatomy-canvas:active { cursor: grabbing; }
 
+        #labels-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+        .tag-3d {
+            position: absolute; transform: translate(-50%, -100%);
+            background: rgba(255, 255, 255, 0.94); border: 1.5px solid #94a3b8;
+            color: #0f172a; font-size: 10px; font-weight: 800; padding: 2px 6px;
+            border-radius: 6px; white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+        }
+        .tag-3d.mcu { border-color: #0f766e; color: #0f766e; }
+        .tag-3d.sen { border-color: #dc2626; color: #b91c1c; }
+        .tag-3d.bus { border-color: #ca8a04; color: #854d0e; }
+
         .hud-top {
             position: absolute; top: 12px; left: 12px; right: 12px;
             display: flex; justify-content: space-between; align-items: flex-start;
@@ -89,21 +101,21 @@
             justify-content: space-between; gap: 10px; padding: 10px 14px;
             background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius-md);
         }
-        .slider-group { flex: 1 1 200px; display: flex; align-items: center; gap: 10px; }
+        .slider-group { flex: 1 1 180px; display: flex; align-items: center; gap: 10px; }
         .slider-group label { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
         .slider-group input[type="range"] { padding: 0; height: 6px; accent-color: var(--accent); cursor: pointer; }
         .explode-readout { min-width: 40px; text-align: right; font-size: 0.84rem; font-weight: 700; color: var(--accent); }
-        .control-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .control-actions { display: flex; gap: 7px; flex-wrap: wrap; }
         .btn-heat {
             background: var(--danger-soft); color: hsl(10, 95%, 74%);
-            border: 1px solid hsla(10, 92%, 60%, 0.45); padding: 7px 12px;
-            border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            border: 1px solid hsla(10, 92%, 60%, 0.45); padding: 7px 11px;
+            border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 700; cursor: pointer;
         }
         .btn-heat.active { background: var(--danger); color: #fff; }
         .btn-ghost {
             background: var(--surface); color: var(--text-main);
-            border: 1px solid var(--border-strong); padding: 7px 11px;
-            border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+            border: 1px solid var(--border-strong); padding: 7px 10px;
+            border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 600; cursor: pointer;
         }
         .btn-ghost:hover { border-color: var(--accent); }
         .btn-ghost.on { border-color: var(--accent); color: var(--accent); }
@@ -130,6 +142,7 @@
 
         <section class="blueprint-container">
             <div class="canvas-stage" id="canvas-stage">
+                <div id="labels-layer"></div>
                 <div class="hud-top">
                     <div class="hud-top-left">
                         <span class="hud-pill"><strong>1M × 1M</strong> LIVE TWIN</span>
@@ -155,7 +168,7 @@
                     </div>
                     <div class="part-list">
                         <button class="part-btn active" data-part="wiring" onclick="selectPart('wiring')"><div><strong>Control Hub &amp; Surface Wiring</strong><span>ESP32, Nano, Relay &amp; Color Cables</span></div><span class="layer-tag mono">L5</span></button>
-                        <button class="part-btn" data-part="sensors" onclick="selectPart('sensors')"><div><strong>Dual Ground Sensor + LCD Bays</strong><span>Shaded MQ + DHT11 &amp; LCD 0x27 / 0x26</span></div><span class="layer-tag mono">L4</span></button>
+                        <button class="part-btn" data-part="sensors" onclick="selectPart('sensors')"><div><strong>Dual Ground Sensor + LCD Bays</strong><span>Shaded MQ + DHT11 &amp; Road-Facing LCDs</span></div><span class="layer-tag mono">L4</span></button>
                         <button class="part-btn" data-part="structures" onclick="selectPart('structures')"><div><strong>Urban vs. Green + Solar Bus Stands</strong><span>Light Buildings, Central Park &amp; Mist Bar</span></div><span class="layer-tag mono">L3</span></button>
                         <button class="part-btn" data-part="roads" onclick="selectPart('roads')"><div><strong>White Sidewalks &amp; Yellow Dividers</strong><span>3 Roads with Live Blue/Green/Red LEDs</span></div><span class="layer-tag mono">L2</span></button>
                         <button class="part-btn" data-part="base" onclick="selectPart('base')"><div><strong>100 × 100 cm Exhibition Base</strong><span>Flat 1m × 1m Board</span></div><span class="layer-tag mono">L1</span></button>
@@ -175,6 +188,7 @@
                     <button class="btn-heat" id="btn-smoke1" onclick="toggleSmoke(1)">🔥 Smoke: Urban</button>
                     <button class="btn-heat" id="btn-smoke2" onclick="toggleSmoke(2)">🔥 Smoke: Green</button>
                     <button class="btn-ghost" onclick="clearSmoke()">🌿 Clear</button>
+                    <button class="btn-ghost on" id="btn-labels" onclick="toggleLabels()">🏷️ Labels: ON</button>
                     <button class="btn-ghost on" id="btn-wiring" onclick="toggleWiring()">⚡ Wiring: ON</button>
                     <button class="btn-ghost on" id="btn-sync" onclick="toggleLiveSync()">Live Sync: ON</button>
                     <button class="btn-ghost" onclick="resetCamera()">Reset View</button>
@@ -188,17 +202,17 @@
     <script>
         const PART_DATA = {
             wiring:     { kicker: 'LAYER 5 · SURFACE CONTROL HUB', title: 'ESP32 + Arduino Nano + Surface Wiring', desc: 'Open-top Control Hub on the board with color-coded cables hugging sidewalks & dividers (Yellow: I2C/Sensors, Blue: LEDs, Red: Mist Relay).', pins: 'GPIO 27,32,33 · D3–D11', impact: 'Blynk V0, V2, V4' },
-            sensors:    { kicker: 'LAYER 4 · DUAL GROUND NODES', title: 'Ground Sensor + 16×2 LCD Bays', desc: 'Both sides rest flat on the base with Stevenson-shaded solar covers housing MQ + DHT11 and independent I2C LCDs (0x27 Urban, 0x26 Green).', pins: 'I2C 0x27 & 0x26', impact: 'Live Smoke Detection' },
+            sensors:    { kicker: 'LAYER 4 · DUAL GROUND NODES', title: 'Ground Sensor + Road-Facing 16×2 LCDs', desc: 'Both sides rest flat on the base with Stevenson-shaded solar covers housing MQ + DHT11 and road-facing I2C LCDs (0x27 Urban, 0x26 Green).', pins: 'I2C 0x27 & 0x26', impact: 'Live Smoke Detection' },
             structures: { kicker: 'LAYER 3 · URBAN VS. GREEN CONTRAST', title: 'Light Buildings, Central Park & Solar Bus Stands', desc: 'Left urbanised skyline vs. right pine-lined Green Corridor with a Central Park pond in the middle and solar panels on every roof & bus stand.', pins: 'Relay D7 Mist Bar', impact: 'Urban Heat Mitigation' },
             roads:      { kicker: 'LAYER 2 · SMART ROAD NETWORK', title: 'White Sidewalks & Yellow LED Dividers', desc: 'All 3 roads feature white sidewalks and yellow center dividers topped with individual LED bulbs that flip Red live when smoke hits a road.', pins: 'PWM LEDs D3–D11', impact: 'Safe vs. Polluted Routes' },
             base:       { kicker: 'LAYER 1 · 1M × 1M BASE', title: '100 × 100 cm Flat Exhibition Board', desc: 'Vibrant green 1m × 1m board sitting flat on the table with all wiring neatly routed on the surface.', pins: '100 × 100 cm', impact: 'Zero Floating Posts' }
         };
 
         let explodeFactor = 0, targetExplode = 0;
-        let r1Smoke = false, r2Smoke = false, liveSyncEnabled = true, showWiring = true;
+        let r1Smoke = false, r2Smoke = false, liveSyncEnabled = true, showWiring = true, showLabels = true;
         let renderer, scene, camera, controls;
         let mainLedMat, r1LedMat, r2LedMat, mistPoints, mistGeo, station1, station2, smoke1, smoke2;
-        const layers = {};
+        const layers = {}, labelEls = [];
 
         function toggleInspector(forceState) {
             const box = document.getElementById('inside-inspector');
@@ -229,6 +243,14 @@
             camera.position.set(0, 10.6, 13.8);
             controls.target.set(0, 0.3, 0.1);
             controls.update();
+        }
+
+        function toggleLabels() {
+            showLabels = !showLabels;
+            document.getElementById('labels-layer').style.display = showLabels ? 'block' : 'none';
+            const b = document.getElementById('btn-labels');
+            b.textContent = showLabels ? '🏷️ Labels: ON' : '🏷️ Labels: OFF';
+            b.classList.toggle('on', showLabels);
         }
 
         function toggleWiring() {
@@ -472,6 +494,7 @@
             mistPoints = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0x0284c7, size: 0.12, transparent: true, opacity: 0.78 }));
             mistPoints.visible = false; scene.add(mistPoints);
 
+            // Ground Sensor + Road-Facing LCD Bays
             const buildBay = (x, z, fR, l1, l2) => {
                 const g = new THREE.Group();
                 const pl = box(1.25, 0.1, 2.5, 0xf3e2b3); pl.position.y = 0.06;
@@ -481,10 +504,17 @@
                 const mq = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.18, 12), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65 }));
                 mq.rotation.z = Math.PI/2; mq.position.set(sgn*0.52, 0.27, -0.78); addOutline(mq);
                 const dht = box(0.12, 0.18, 0.2, 0x0ea5e9); dht.position.set(sgn*0.52, 0.27, -0.38);
-                const lb = box(1.05, 0.46, 0.22, 0x1e293b); lb.position.set(0, 0.31, 0.62); lb.rotation.x = -0.55;
+
+                // Road-facing LCD Console (faces +X on Left bay, -X on Right bay)
+                const lcdGrp = new THREE.Group();
+                lcdGrp.position.set(sgn * 0.22, 0.34, 0.62);
+                lcdGrp.rotation.y = fR ? Math.PI / 2 : -Math.PI / 2;
+                const lb = box(1.05, 0.46, 0.22, 0x1e293b); lb.rotation.x = -0.35;
                 const ls = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.36), new THREE.MeshBasicMaterial({ map: createLcdTexture(l1, l2, false) }));
-                ls.position.set(0, 0.39, 0.72); ls.rotation.x = -0.55;
-                g.add(pl, sh, mq, dht, lb, ls); g.position.set(x, 0, z); layers.sensors.add(g);
+                ls.position.set(0, 0.04, 0.125); ls.rotation.x = -0.35;
+                lcdGrp.add(lb, ls);
+
+                g.add(pl, sh, mq, dht, lcdGrp); g.position.set(x, 0, z); layers.sensors.add(g);
                 return { lcdScreen: ls, sensorPos: new THREE.Vector3(x + sgn*0.4, 0.55, z - 0.58) };
             };
             station1 = buildBay(-4.2, 1.75, true,  'URB:26.8C MOD ', 'AQI:138 [0x27]');
@@ -499,6 +529,7 @@
             };
             smoke1 = mkSmoke(station1.sensorPos); smoke2 = mkSmoke(station2.sensorPos);
 
+            // Surface Control Hub & Cables
             const hb = box(2.15, 0.14, 1.55, 0x1e293b); hb.position.set(0, 0.08, -1.25);
             const eb = box(0.55, 0.12, 0.92, 0x0f766e); eb.position.set(-0.62, 0.21, -1.25);
             const nb = box(0.38, 0.12, 0.85, 0x2563eb); nb.position.set(-0.02, 0.21, -1.25);
@@ -517,6 +548,30 @@
             addCable([[-0.12,0.18,-1.25],[-1.34,0.14,-1.25],[-2.35,0.16,-1.25]], 0x0284c7);
             addCable([[0.12,0.18,-1.25],[1.34,0.14,-1.25],[2.35,0.16,-1.25]], 0x0284c7);
             addCable([[0.58,0.2,-1.75],[0.35,0.14,-2.45],[0.2,0.16,-2.62]], 0xdc2626);
+
+            // 3D Component Name Labels
+            const labelDefs = [
+                { text: 'ESP32', cls: 'mcu', layer: 'wiring', pos: new THREE.Vector3(-0.68, 0.42, -1.25) },
+                { text: 'Arduino Nano', cls: 'mcu', layer: 'wiring', pos: new THREE.Vector3(-0.02, 0.42, -1.25) },
+                { text: '5V Relay', cls: 'mcu', layer: 'wiring', pos: new THREE.Vector3(0.65, 0.45, -1.55) },
+                { text: 'Power Bank', cls: 'mcu', layer: 'wiring', pos: new THREE.Vector3(0.65, 0.42, -0.75) },
+                { text: 'MQ-135 #1 + DHT11 #1', cls: 'sen', layer: 'sensors', pos: new THREE.Vector3(-4.15, 0.72, 1.15) },
+                { text: 'LCD #1 (0x27)', cls: 'sen', layer: 'sensors', pos: new THREE.Vector3(-3.95, 0.75, 2.38) },
+                { text: 'MQ-135 #2 + DHT11 #2', cls: 'sen', layer: 'sensors', pos: new THREE.Vector3(4.15, 0.72, 1.15) },
+                { text: 'LCD #2 (0x26)', cls: 'sen', layer: 'sensors', pos: new THREE.Vector3(3.95, 0.75, 2.38) },
+                { text: 'Urban Bus Stand', cls: 'bus', layer: 'structures', pos: new THREE.Vector3(-4.15, 1.25, -1.05) },
+                { text: 'Eco Bus Stand', cls: 'bus', layer: 'structures', pos: new THREE.Vector3(4.15, 1.25, -1.05) },
+                { text: 'Mist Bar (D7)', cls: '', layer: 'structures', pos: new THREE.Vector3(0, 0.55, -2.62) },
+                { text: 'Central Park', cls: '', layer: 'structures', pos: new THREE.Vector3(0, 0.48, 1.45) }
+            ];
+            const ll = document.getElementById('labels-layer');
+            labelDefs.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'tag-3d ' + d.cls;
+                el.textContent = d.text;
+                ll.appendChild(el);
+                labelEls.push({ el, def: d });
+            });
 
             window.addEventListener('resize', resizeThree);
 
@@ -540,6 +595,19 @@
                     for (let i = 0; i < 45; i++) { a[i*3+1]+=0.022; if (a[i*3+1]>s.origin.y+1.5) a[i*3+1]=s.origin.y; }
                     s.pts.geometry.attributes.position.needsUpdate = true;
                 });
+
+                if (showLabels) {
+                    const w = stage.clientWidth, h = stage.clientHeight;
+                    labelEls.forEach(({ el, def }) => {
+                        const v = def.pos.clone();
+                        v.y += layers[def.layer].position.y;
+                        v.project(camera);
+                        if (v.z > 1) { el.style.opacity = '0'; return; }
+                        el.style.opacity = '1';
+                        el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+                        el.style.top  = ((-v.y * 0.5 + 0.5) * h) + 'px';
+                    });
+                }
 
                 controls.update();
                 renderer.render(scene, camera);
