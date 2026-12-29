@@ -14,13 +14,14 @@ import {
 import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+  apiKey: "AIzaSyAmUH2z_Dy8Opclydl3lAKtlyT8dLCSkmc",
   authDomain: "urbapulse-dbms.firebaseapp.com",
   databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "urbapulse-dbms",
   storageBucket: "urbapulse-dbms.firebasestorage.app",
   messagingSenderId: "1007127344295",
-  appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
+  appId: "1:1007127344295:web:b6cb9727a905e8dc205782",
+  measurementId: "G-0SZBJ3XBVY"
 };
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -363,7 +364,6 @@ function openAuthModal(mode = "login") {
       saveGuest(null);
       closeModal();
     } catch {
-      // Fallback if Anonymous sign-in isn't enabled in Firebase Console yet
       const guest = { uid: "guest-local", displayName: "Guest", email: "Local Guest Session", photoURL: null, avatarBg: AVATAR_PRESETS[1], isGuest: true };
       saveGuest(guest);
       currentProfile = guest;
@@ -470,7 +470,6 @@ function openProfileModal(tab = "profile") {
     <p class="up-msg" id="upProfMsg"></p>
   `;
 
-  // Fix inner avatar preview background cleanly & populate display name safely
   const prevEl = cardEl.querySelector("#upAvatarPreview");
   if (prevEl) prevEl.style.background = p.avatarBg || AVATAR_PRESETS[0];
   const editNameEl = cardEl.querySelector("#upEditName");
