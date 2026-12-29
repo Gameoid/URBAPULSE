@@ -1,0 +1,598 @@
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInAnonymously,
+  sendPasswordResetEmail,
+  updateProfile,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+  authDomain: "urbapulse-dbms.firebaseapp.com",
+  databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "urbapulse-dbms",
+  storageBucket: "urbapulse-dbms.firebasestorage.app",
+  messagingSenderId: "1007127344295",
+  appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
+};
+
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const LS_GUEST_KEY = "up_guest_profile_v1";
+const LS_SETTINGS_KEY = "up_user_settings_v1";
+
+const DEFAULT_SETTINGS = {
+  tempUnit: "C",          // "C" | "F"
+  mapLayer: "dark",       // "dark" | "street" | "satellite"
+  alertsEnabled: true,
+  reduceMotion: false
+};
+
+const AVATAR_PRESETS = [
+  "linear-gradient(135deg,#0ea5e9,#22c55e)",
+  "linear-gradient(135deg,#6366f1,#38bdf8)",
+  "linear-gradient(135deg,#f97316,#facc15)",
+  "linear-gradient(135deg,#ec4899,#8b5cf6)"
+];
+
+let currentProfile = null;
+let currentSettings = loadLocalSettings();
+let pendingAvatarData = null;
+
+function loadLocalSettings() {
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(LS_SETTINGS_KEY) || "{}") };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveLocalSettings(s) {
+  currentSettings = { ...DEFAULT_SETTINGS, ...s };
+  try { localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(currentSettings)); } catch {}
+}
+
+function loadGuest() {
+  try { return JSON.parse(localStorage.getItem(LS_GUEST_KEY) || "null"); } catch { return null; }
+}
+
+function saveGuest(g) {
+  try {
+    if (g) localStorage.setItem(LS_GUEST_KEY, JSON.stringify(g));
+    else localStorage.removeItem(LS_GUEST_KEY);
+  } catch {}
+}
+
+function getInitials(name) {
+  const parts = (name || "U").trim().split(/\s+/);
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "U";
+}
+
+function emitChange() {
+  window.dispatchEvent(new CustomEvent("urba:auth-change", {
+    detail: { user: currentProfile, settings: currentSettings }
+  }));
+}
+
+// ---------- SCOPED STYLES ----------
+function injectStyles() {
+  if (document.getElementById("up-auth-styles")) return;
+  const style = document.createElement("style");
+  style.id = "up-auth-styles";
+  style.textContent = `
+    .up-auth-trigger {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 11px 5px 6px; border-radius: 999px;
+      background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.38);
+      color: #f8fafc; font: 700 0.78rem/1 'Inter', system-ui, sans-serif;
+      cursor: pointer; transition: border-color .18s, transform .15s;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .up-auth-trigger:hover { border-color: #38bdf8; }
+    .up-auth-trigger:active { transform: scale(0.96); }
+    .up-auth-trigger.floating {
+      position: fixed; top: 12px; right: 12px; z-index: 9000;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .up-avatar-sm {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: grid; place-items: center; overflow: hidden;
+      font-size: 0.7rem; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg,#0ea5e9,#22c55e);
+      flex-shrink: 0;
+    }
+    .up-avatar-sm img, .up-avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .up-auth-backdrop {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(4,8,16,0.74); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .up-auth-backdrop.open { display: flex; }
+
+    .up-auth-card {
+      width: 100%; max-width: 400px; max-height: 92vh; overflow-y: auto;
+      background: #0b1220; border: 1px solid rgba(56,189,248,0.34);
+      border-radius: 20px; padding: 22px; color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.72);
+    }
+    .up-auth-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+    }
+    .up-auth-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .up-auth-close {
+      background: rgba(255,255,255,0.08); border: none; color: #cbd5e1;
+      width: 32px; height: 32px; border-radius: 10px; font-size: 1.15rem; cursor: pointer;
+    }
+    .up-auth-close:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    .up-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #070c17; padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .up-tab {
+      border: none; background: transparent; color: #94a3b8;
+      padding: 8px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .up-tab.active { background: #162238; color: #38bdf8; }
+
+    .up-field { margin-bottom: 12px; }
+    .up-field label {
+      display: block; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 5px;
+    }
+    .up-field input, .up-field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: #070c17; border: 1px solid rgba(255,255,255,0.14);
+      color: #f8fafc; font-size: 0.9rem; outline: none;
+    }
+    .up-field input:focus, .up-field select:focus { border-color: #38bdf8; }
+
+    .up-btn {
+      width: 100%; padding: 11px 14px; border-radius: 11px;
+      font-size: 0.88rem; font-weight: 800; cursor: pointer;
+      border: 1px solid transparent; transition: transform .12s, opacity .15s;
+    }
+    .up-btn:active { transform: scale(0.98); }
+    .up-btn-primary { background: #0ea5e9; color: #031525; }
+    .up-btn-primary:hover { background: #38bdf8; }
+    .up-btn-google {
+      background: #fff; color: #0f172a; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .up-btn-ghost {
+      background: #131e33; color: #e2e8f0; border-color: rgba(255,255,255,0.14);
+      margin-top: 8px;
+    }
+    .up-btn-danger {
+      background: rgba(239,68,68,0.14); color: #fca5a5;
+      border-color: rgba(239,68,68,0.4); margin-top: 10px;
+    }
+    .up-divider {
+      display: flex; align-items: center; gap: 10px; margin: 12px 0;
+      color: #64748b; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    }
+    .up-divider::before, .up-divider::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
+
+    .up-msg {
+      min-height: 18px; margin: 8px 0 0; font-size: 0.78rem;
+      color: #fca5a5; text-align: center;
+    }
+    .up-msg.ok { color: #4ade80; }
+    .up-link {
+      background: none; border: none; color: #38bdf8; font-size: 0.76rem;
+      font-weight: 700; cursor: pointer; padding: 0; margin-top: 6px;
+    }
+
+    .up-profile-top {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+    }
+    .up-avatar-lg {
+      width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+      display: grid; place-items: center; font-size: 1.4rem; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg,#0ea5e9,#22c55e);
+      border: 2px solid rgba(56,189,248,0.5); flex-shrink: 0;
+    }
+    .up-swatches { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+    .up-swatch {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    }
+    .up-swatch.active { border-color: #fff; }
+    .up-toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px; background: #070c17;
+      border: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px;
+      font-size: 0.84rem; color: #e2e8f0;
+    }
+    .up-toggle-row input { width: 18px; height: 18px; accent-color: #38bdf8; cursor: pointer; }
+  `;
+  document.head.appendChild(style);
+}
+
+// ---------- UI CREATION ----------
+let triggerBtn, backdropEl, cardEl;
+
+function buildUI() {
+  injectStyles();
+
+  triggerBtn = document.createElement("button");
+  triggerBtn.type = "button";
+  triggerBtn.className = "up-auth-trigger";
+  triggerBtn.addEventListener("click", () => {
+    if (currentProfile) openProfileModal();
+    else openAuthModal();
+  });
+
+  const nav = document.querySelector("nav");
+  if (nav) nav.appendChild(triggerBtn);
+  else {
+    triggerBtn.classList.add("floating");
+    document.body.appendChild(triggerBtn);
+  }
+
+  backdropEl = document.createElement("div");
+  backdropEl.className = "up-auth-backdrop";
+  backdropEl.innerHTML = `<div class="up-auth-card" role="dialog" aria-modal="true"></div>`;
+  backdropEl.addEventListener("click", (e) => { if (e.target === backdropEl) closeModal(); });
+  document.body.appendChild(backdropEl);
+  cardEl = backdropEl.querySelector(".up-auth-card");
+
+  renderTrigger();
+}
+
+function avatarHTML(profile, cls) {
+  const bg = profile?.avatarBg || AVATAR_PRESETS[0];
+  if (profile?.photoURL) {
+    return `<span class="${cls}" style="background:${bg}"><img src="${profile.photoURL}" alt="Avatar" /></span>`;
+  }
+  return `<span class="${cls}" style="background:${bg}">${getInitials(profile?.displayName)}</span>`;
+}
+
+function renderTrigger() {
+  if (!triggerBtn) return;
+  if (!currentProfile) {
+    triggerBtn.innerHTML = `<span class="up-avatar-sm" style="background:#1e293b">👤</span><span>Sign In</span>`;
+    return;
+  }
+  const label = currentProfile.isGuest ? "Guest" : (currentProfile.displayName || "Profile").split(" ")[0];
+  triggerBtn.innerHTML = `${avatarHTML(currentProfile, "up-avatar-sm")}<span>${label}</span>`;
+}
+
+function closeModal() {
+  backdropEl.classList.remove("open");
+  pendingAvatarData = null;
+}
+
+// ---------- LOGIN / SIGNUP MODAL ----------
+function openAuthModal(mode = "login") {
+  cardEl.innerHTML = `
+    <div class="up-auth-head">
+      <h2>${mode === "signup" ? "Create UrbaPulse Account" : "Sign In to UrbaPulse"}</h2>
+      <button type="button" class="up-auth-close" aria-label="Close">×</button>
+    </div>
+
+    <button type="button" class="up-btn up-btn-google" id="upGoogleBtn">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.72 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="up-divider">or email</div>
+
+    <div class="up-tabs">
+      <button type="button" class="up-tab ${mode === "login" ? "active" : ""}" id="upTabLogin">Log In</button>
+      <button type="button" class="up-tab ${mode === "signup" ? "active" : ""}" id="upTabSignup">Sign Up</button>
+    </div>
+
+    <form id="upEmailForm">
+      ${mode === "signup" ? `<div class="up-field"><label>Name</label><input type="text" id="upNameInput" placeholder="Your display name" required /></div>` : ""}
+      <div class="up-field"><label>Email</label><input type="email" id="upEmailInput" placeholder="you@example.com" required /></div>
+      <div class="up-field"><label>Password</label><input type="password" id="upPassInput" placeholder="Minimum 6 characters" minlength="6" required /></div>
+      <button type="submit" class="up-btn up-btn-primary">${mode === "signup" ? "Create Account" : "Log In"}</button>
+      ${mode === "login" ? `<button type="button" class="up-link" id="upResetBtn">Forgot password?</button>` : ""}
+    </form>
+
+    <button type="button" class="up-btn up-btn-ghost" id="upGuestBtn">Continue as Guest</button>
+    <p class="up-msg" id="upAuthMsg"></p>
+  `;
+
+  backdropEl.classList.add("open");
+  const msgEl = cardEl.querySelector("#upAuthMsg");
+  const showMsg = (txt, ok = false) => { msgEl.textContent = txt; msgEl.className = "up-msg" + (ok ? " ok" : ""); };
+
+  cardEl.querySelector(".up-auth-close").onclick = closeModal;
+  cardEl.querySelector("#upTabLogin").onclick = () => openAuthModal("login");
+  cardEl.querySelector("#upTabSignup").onclick = () => openAuthModal("signup");
+
+  cardEl.querySelector("#upGoogleBtn").onclick = async () => {
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      saveGuest(null);
+      closeModal();
+    } catch (err) {
+      showMsg(err.message.replace("Firebase:", "").trim());
+    }
+  };
+
+  cardEl.querySelector("#upEmailForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = cardEl.querySelector("#upEmailInput").value.trim();
+    const pass = cardEl.querySelector("#upPassInput").value;
+    try {
+      if (mode === "signup") {
+        const name = cardEl.querySelector("#upNameInput").value.trim();
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        await syncProfileToDB(cred.user.uid, { displayName: name, email, avatarBg: AVATAR_PRESETS[0] });
+      } else {
+        await signInWithEmailAndPassword(auth, email, pass);
+      }
+      saveGuest(null);
+      closeModal();
+    } catch (err) {
+      showMsg(err.message.replace("Firebase:", "").trim());
+    }
+  };
+
+  const resetBtn = cardEl.querySelector("#upResetBtn");
+  if (resetBtn) {
+    resetBtn.onclick = async () => {
+      const email = cardEl.querySelector("#upEmailInput").value.trim();
+      if (!email) return showMsg("Enter your email above first.");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMsg("Password reset email sent!", true);
+      } catch (err) {
+        showMsg(err.message.replace("Firebase:", "").trim());
+      }
+    };
+  }
+
+  cardEl.querySelector("#upGuestBtn").onclick = async () => {
+    try {
+      await signInAnonymously(auth);
+      saveGuest(null);
+      closeModal();
+    } catch {
+      // Fallback if Anonymous sign-in isn't enabled in Firebase Console yet
+      const guest = { uid: "guest-local", displayName: "Guest", email: "Local Guest Session", photoURL: null, avatarBg: AVATAR_PRESETS[1], isGuest: true };
+      saveGuest(guest);
+      currentProfile = guest;
+      renderTrigger();
+      emitChange();
+      closeModal();
+    }
+  };
+}
+
+// ---------- PROFILE & SETTINGS MODAL ----------
+function compressAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 180;
+        const cv = document.createElement("canvas");
+        cv.width = size; cv.height = size;
+        const ctx = cv.getContext("2d");
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        resolve(cv.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function openProfileModal(tab = "profile") {
+  const p = currentProfile;
+  const s = currentSettings;
+  cardEl.innerHTML = `
+    <div class="up-auth-head">
+      <h2>Account & Settings</h2>
+      <button type="button" class="up-auth-close" aria-label="Close">×</button>
+    </div>
+
+    <div class="up-tabs">
+      <button type="button" class="up-tab ${tab === "profile" ? "active" : ""}" id="upPTab">Profile</button>
+      <button type="button" class="up-tab ${tab === "settings" ? "active" : ""}" id="upSTab">Settings</button>
+    </div>
+
+    <div id="upTabBody">
+      ${tab === "profile" ? `
+        <div class="up-profile-top">
+          <div class="up-avatar-lg" id="upAvatarPreview">${avatarHTML({ ...p, photoURL: pendingAvatarData ?? p.photoURL }, "up-avatar-lg").replace(/<span[^>]*>|<\/span>/g, "")}</div>
+          <div style="min-width:0;flex:1;">
+            <strong style="display:block;font-size:1rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.displayName || "Explorer"}</strong>
+            <span style="display:block;font-size:0.78rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.isGuest ? "Guest Mode (local)" : (p.email || "")}</span>
+            <div class="up-swatches">
+              <input type="file" id="upAvatarInput" accept="image/*" hidden />
+              <button type="button" class="up-link" id="upUploadPhotoBtn" style="margin:0;">Upload Photo</button>
+              <button type="button" class="up-link" id="upRemovePhotoBtn" style="margin:0;color:#94a3b8;">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="up-field">
+          <label>Avatar Color (when no photo)</label>
+          <div class="up-swatches">
+            ${AVATAR_PRESETS.map(bg => `<button type="button" class="up-swatch ${p.avatarBg === bg ? "active" : ""}" data-bg="${bg}" style="background:${bg}"></button>`).join("")}
+          </div>
+        </div>
+
+        <div class="up-field">
+          <label>Display Name</label>
+          <input type="text" id="upEditName" value="${(p.displayName || "").replace(/"/g, """)}" />
+        </div>
+
+        <button type="button" class="up-btn up-btn-primary" id="upSaveProfileBtn">Save Profile</button>
+      ` : `
+        <div class="up-field">
+          <label>Temperature Unit</label>
+          <select id="upSetTemp">
+            <option value="C" ${s.tempUnit === "C" ? "selected" : ""}>Celsius (°C)</option>
+            <option value="F" ${s.tempUnit === "F" ? "selected" : ""}>Fahrenheit (°F)</option>
+          </select>
+        </div>
+        <div class="up-field">
+          <label>Default Map Layer</label>
+          <select id="upSetMap">
+            <option value="dark" ${s.mapLayer === "dark" ? "selected" : ""}>Dark</option>
+            <option value="street" ${s.mapLayer === "street" ? "selected" : ""}>Street</option>
+            <option value="satellite" ${s.mapLayer === "satellite" ? "selected" : ""}>Satellite</option>
+          </select>
+        </div>
+        <label class="up-toggle-row">
+          <span>AQI & Heat Alerts</span>
+          <input type="checkbox" id="upSetAlerts" ${s.alertsEnabled ? "checked" : ""} />
+        </label>
+        <label class="up-toggle-row">
+          <span>Reduce Animations (Low-End Phones)</span>
+          <input type="checkbox" id="upSetMotion" ${s.reduceMotion ? "checked" : ""} />
+        </label>
+        <button type="button" class="up-btn up-btn-primary" id="upSaveSettingsBtn" style="margin-top:8px;">Save Settings</button>
+      `}
+    </div>
+
+    <button type="button" class="up-btn up-btn-danger" id="upSignOutBtn">${p.isGuest ? "Exit Guest Mode" : "Sign Out"}</button>
+    <p class="up-msg" id="upProfMsg"></p>
+  `;
+
+  // Fix inner avatar preview background cleanly
+  const prevEl = cardEl.querySelector("#upAvatarPreview");
+  if (prevEl) prevEl.style.background = p.avatarBg || AVATAR_PRESETS[0];
+
+  backdropEl.classList.add("open");
+  const msgEl = cardEl.querySelector("#upProfMsg");
+  const showMsg = (txt, ok = false) => { msgEl.textContent = txt; msgEl.className = "up-msg" + (ok ? " ok" : ""); };
+
+  cardEl.querySelector(".up-auth-close").onclick = closeModal;
+  cardEl.querySelector("#upPTab").onclick = () => openProfileModal("profile");
+  cardEl.querySelector("#upSTab").onclick = () => openProfileModal("settings");
+
+  if (tab === "profile") {
+    let selectedBg = p.avatarBg || AVATAR_PRESETS[0];
+    cardEl.querySelectorAll(".up-swatch").forEach(btn => {
+      btn.onclick = () => {
+        selectedBg = btn.dataset.bg;
+        cardEl.querySelectorAll(".up-swatch").forEach(b => b.classList.toggle("active", b === btn));
+        if (!pendingAvatarData && !p.photoURL && prevEl) prevEl.style.background = selectedBg;
+      };
+    });
+
+    const fileInput = cardEl.querySelector("#upAvatarInput");
+    cardEl.querySelector("#upUploadPhotoBtn").onclick = () => fileInput.click();
+    cardEl.querySelector("#upRemovePhotoBtn").onclick = () => {
+      pendingAvatarData = "";
+      prevEl.innerHTML = getInitials(cardEl.querySelector("#upEditName").value);
+      prevEl.style.background = selectedBg;
+    };
+    fileInput.onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      pendingAvatarData = await compressAvatar(f);
+      prevEl.innerHTML = `<img src="${pendingAvatarData}" alt="Avatar" />`;
+    };
+
+    cardEl.querySelector("#upSaveProfileBtn").onclick = async () => {
+      const displayName = cardEl.querySelector("#upEditName").value.trim() || "Explorer";
+      const photoURL = pendingAvatarData === null ? p.photoURL : (pendingAvatarData || null);
+      const updated = { ...p, displayName, photoURL, avatarBg: selectedBg };
+
+      try {
+        if (auth.currentUser && !p.uid.startsWith("guest-local")) {
+          await updateProfile(auth.currentUser, { displayName });
+          await syncProfileToDB(auth.currentUser.uid, { displayName, photoURL, avatarBg: selectedBg, email: p.email || "" });
+        } else {
+          saveGuest(updated);
+        }
+        currentProfile = updated;
+        pendingAvatarData = null;
+        renderTrigger();
+        emitChange();
+        showMsg("Profile saved!", true);
+      } catch (err) {
+        showMsg(err.message);
+      }
+    };
+  } else {
+    cardEl.querySelector("#upSaveSettingsBtn").onclick = async () => {
+      const next = {
+        tempUnit: cardEl.querySelector("#upSetTemp").value,
+        mapLayer: cardEl.querySelector("#upSetMap").value,
+        alertsEnabled: cardEl.querySelector("#upSetAlerts").checked,
+        reduceMotion: cardEl.querySelector("#upSetMotion").checked
+      };
+      saveLocalSettings(next);
+      if (auth.currentUser && !p.uid.startsWith("guest-local")) {
+        try { await set(ref(db, `users/${auth.currentUser.uid}/settings`), next); } catch {}
+      }
+      emitChange();
+      showMsg("Settings saved!", true);
+    };
+  }
+
+  cardEl.querySelector("#upSignOutBtn").onclick = async () => {
+    saveGuest(null);
+    if (auth.currentUser) await signOut(auth);
+    currentProfile = null;
+    renderTrigger();
+    emitChange();
+    closeModal();
+  };
+}
+
+async function syncProfileToDB(uid, data) {
+  await set(ref(db, `users/${uid}/profile`), { ...data, updatedAt: Date.now() });
+}
+
+// ---------- AUTH LISTENER ----------
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    let extra = {};
+    try {
+      const snap = await get(ref(db, `users/${user.uid}`));
+      if (snap.exists()) {
+        const val = snap.val();
+        extra = val.profile || {};
+        if (val.settings) saveLocalSettings(val.settings);
+      }
+    } catch {}
+
+    currentProfile = {
+      uid: user.uid,
+      isGuest: user.isAnonymous,
+      email: user.email || (user.isAnonymous ? "Guest Session" : ""),
+      displayName: extra.displayName || user.displayName || (user.isAnonymous ? "Guest" : "Explorer"),
+      photoURL: extra.photoURL !== undefined ? extra.photoURL : (user.photoURL || null),
+      avatarBg: extra.avatarBg || AVATAR_PRESETS[0]
+    };
+  } else {
+    currentProfile = loadGuest();
+  }
+  renderTrigger();
+  emitChange();
+});
+
+// ---------- PUBLIC API ----------
+window.UrbaAuth = {
+  getUser: () => currentProfile,
+  getSettings: () => currentSettings,
+  openLogin: () => openAuthModal("login"),
+  openProfile: () => currentProfile ? openProfileModal("profile") : openAuthModal("login")
+};
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildUI);
+else buildUI();
