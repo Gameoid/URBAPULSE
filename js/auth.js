@@ -434,7 +434,7 @@ function openProfileModal(tab = "profile") {
 
         <div class="up-field">
           <label>Display Name</label>
-          <input type="text" id="upEditName" value="${(p.displayName || "").replace(/"/g, """)}" />
+          <input type="text" id="upEditName" />
         </div>
 
         <button type="button" class="up-btn up-btn-primary" id="upSaveProfileBtn">Save Profile</button>
@@ -470,9 +470,11 @@ function openProfileModal(tab = "profile") {
     <p class="up-msg" id="upProfMsg"></p>
   `;
 
-  // Fix inner avatar preview background cleanly
+  // Fix inner avatar preview background cleanly & populate display name safely
   const prevEl = cardEl.querySelector("#upAvatarPreview");
   if (prevEl) prevEl.style.background = p.avatarBg || AVATAR_PRESETS[0];
+  const editNameEl = cardEl.querySelector("#upEditName");
+  if (editNameEl) editNameEl.value = p.displayName || "";
 
   backdropEl.classList.add("open");
   const msgEl = cardEl.querySelector("#upProfMsg");
