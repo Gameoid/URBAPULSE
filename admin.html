@@ -473,20 +473,21 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+            apiKey: "AIzaSyAmUH2z_Dy8Opclydl3lAKtlyT8dLCSkmc",
             authDomain: "urbapulse-dbms.firebaseapp.com",
             databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "urbapulse-dbms",
             storageBucket: "urbapulse-dbms.firebasestorage.app",
             messagingSenderId: "1007127344295",
-            appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
+            appId: "1:1007127344295:web:b6cb9727a905e8dc205782",
+            measurementId: "G-0SZBJ3XBVY"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const reportsRef = ref(db, 'reports');
         const resolvedRef = ref(db, 'resolved_reports');
@@ -616,7 +617,6 @@
                 </div>
             `;
 
-            // Live sensor snapshot
             const sg = document.getElementById('statsSensorGrid');
             const st = document.getElementById('statsSensorTime');
             if (telemetryLatest) {
@@ -639,7 +639,6 @@
                 st.textContent = 'No telemetry/latest reading found yet.';
             }
 
-            // Action taken & engineer bars
             const actionCounts = {};
             const engCounts = {};
             for (const r of resolvedList) {
@@ -651,10 +650,9 @@
             renderBars('statsActionBars', actionCounts, resolvedList.length, 'green');
             renderBars('statsEngineerBars', engCounts, resolvedList.length, 'amber');
 
-            // User preferences summary
             const prefsWrap = document.getElementById('statsPrefsWrap');
             if (usersAccessError) {
-                prefsWrap.innerHTML = `<p class="stats-note">Firebase rules currently restrict reading the full <code>users</code> folder. See the note below to unlock Admin user stats.</p>`;
+                prefsWrap.innerHTML = `<p class="stats-note">Firebase rules currently restrict reading the full <code>users</code> folder. Allow <code>.read: true</code> on <code>users</code> to unlock Admin user stats.</p>`;
             } else if (!userEntries.length) {
                 prefsWrap.innerHTML = `<p style="margin:0;color:var(--text-muted);font-size:0.84rem;">No users saved in database yet.</p>`;
             } else {
@@ -679,12 +677,11 @@
                 `;
             }
 
-            // Recent users table
             const badge = document.getElementById('statsUsersBadge');
             const wrap = document.getElementById('statsUsersTableWrap');
             if (usersAccessError) {
                 badge.textContent = 'Access restricted';
-                wrap.innerHTML = `<p class="stats-note">Permission denied while reading <code>users</code>. To show user counts and profiles here, allow read access on <code>users</code> in your Firebase Realtime Database rules.</p>`;
+                wrap.innerHTML = `<p class="stats-note">Permission denied while reading <code>users</code>. Add <code>".read": true</code> on <code>users</code> in your Firebase Realtime Database rules to show user counts and profiles here.</p>`;
                 return;
             }
 
