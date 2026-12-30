@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UrbaPulse | Control Center</title>
+  <link rel="icon" type="image/png" href="media/photos/logo.png" />
+  <link rel="shortcut icon" type="image/png" href="media/photos/logo.png" />
+  <link rel="apple-touch-icon" href="media/photos/logo.png" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     * { box-sizing: border-box; }
@@ -612,6 +615,7 @@
       if (overlay.classList.contains("is-open")) renderStep(currentStep);
     });
     document.addEventListener("keydown", (e) => {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       const open = overlay.classList.contains("is-open");
       if (!open && e.key.toLowerCase() === "g") { openTour(); return; }
       if (!open) return;
@@ -624,5 +628,7 @@
       setTimeout(openTour, 300);
     }
   </script>
+
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>

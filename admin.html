@@ -12,6 +12,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="media/photos/og-banner.jpg">
     <title>UrbaPulse | Admin Vault</title>
+    <link rel="icon" type="image/png" href="media/photos/logo.png">
+    <link rel="shortcut icon" type="image/png" href="media/photos/logo.png">
+    <link rel="apple-touch-icon" href="media/photos/logo.png">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -185,6 +188,162 @@
             display: block; margin-bottom: 6px; font-size: 0.8125rem;
             font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;
         }
+
+        /* ===== STATS TAB ===== */
+        .stats-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .stats-kpi {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+        }
+        .stats-kpi .kpi-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .stats-kpi .kpi-value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+        .stats-kpi .kpi-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+        .kpi-accent .kpi-value { color: var(--accent); }
+        .kpi-success .kpi-value { color: var(--success); }
+        .kpi-danger .kpi-value { color: var(--danger); }
+
+        .stats-panels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .stats-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+        }
+        .stats-panel h3 {
+            margin: 0 0 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .stat-bar-row { margin-bottom: 12px; }
+        .stat-bar-row:last-child { margin-bottom: 0; }
+        .stat-bar-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            color: var(--text-main);
+            margin-bottom: 5px;
+            gap: 10px;
+        }
+        .stat-bar-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--accent);
+            transition: width 0.35s ease;
+        }
+        .stat-bar-fill.green { background: var(--success); }
+        .stat-bar-fill.amber { background: #f59e0b; }
+
+        .sensor-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .sensor-mini {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+        }
+        .sensor-mini .sm-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+        .sensor-mini .sm-val { font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-top: 4px; }
+
+        .stats-table-wrap { overflow-x: auto; }
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .stats-table th, .stats-table td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .stats-table th {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-av {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, #0ea5e9, #22c55e);
+            flex-shrink: 0;
+        }
+        .user-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .stats-note {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--surface-elevated);
+            border: 1px dashed var(--border-strong);
+            margin: 0;
+        }
+        .pref-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pref-pill {
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-main);
+        }
     </style>
 </head>
 <body>
@@ -199,10 +358,10 @@
             <p style="color: var(--text-muted); margin: 0;">Enter 4-Digit Municipal Corporation PIN</p>
 
             <div class="pin-row">
-                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 1)" id="pin1" aria-label="PIN digit 1" autofocus>
-                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 2)" id="pin2" aria-label="PIN digit 2">
-                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 3)" id="pin3" aria-label="PIN digit 3">
-                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" onkeyup="moveToNext(this, event, 4)" id="pin4" aria-label="PIN digit 4">
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" id="pin1" aria-label="PIN digit 1" autocomplete="off" autofocus>
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" id="pin2" aria-label="PIN digit 2" autocomplete="off">
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" id="pin3" aria-label="PIN digit 3" autocomplete="off">
+                <input type="password" inputmode="numeric" class="pin-box" maxlength="1" id="pin4" aria-label="PIN digit 4" autocomplete="off">
             </div>
 
             <p id="pin-error" style="color: var(--danger); margin-top: 20px; opacity: 0; transition: opacity 0.25s; font-weight: 700;">Invalid PIN — Access Denied</p>
@@ -216,12 +375,14 @@
                     <div class="tab-bar" role="tablist">
                         <button type="button" class="tab-btn active" id="tabActiveBtn" onclick="switchAdminTab('active')">Active Tickets</button>
                         <button type="button" class="tab-btn" id="tabHistoryBtn" onclick="switchAdminTab('history')">Resolved History</button>
+                        <button type="button" class="tab-btn" id="tabStatsBtn" onclick="switchAdminTab('stats')">Stats</button>
                     </div>
                 </div>
                 <button type="button" class="lock-btn" onclick="window.location.href='index.html'">Lock System</button>
             </div>
 
             <div id="adminReportGrid"></div>
+
             <div id="adminHistorySection" style="display: none;">
                 <div class="history-toolbar">
                     <label class="select-all-label">
@@ -237,6 +398,41 @@
                     </div>
                 </div>
                 <div id="adminHistoryGrid"></div>
+            </div>
+
+            <div id="adminStatsSection" style="display: none;">
+                <div class="stats-kpi-grid" id="statsKpiGrid"></div>
+
+                <div class="stats-panels">
+                    <div class="stats-panel">
+                        <h3>Live Node Snapshot</h3>
+                        <div class="sensor-mini-grid" id="statsSensorGrid"></div>
+                        <p id="statsSensorTime" style="margin: 12px 0 0; font-size: 0.78rem; color: var(--text-muted);"></p>
+                    </div>
+
+                    <div class="stats-panel">
+                        <h3>Resolution Breakdown</h3>
+                        <div id="statsActionBars"></div>
+                    </div>
+
+                    <div class="stats-panel">
+                        <h3>Engineers / Officers</h3>
+                        <div id="statsEngineerBars"></div>
+                    </div>
+
+                    <div class="stats-panel">
+                        <h3>User Preferences</h3>
+                        <div id="statsPrefsWrap"></div>
+                    </div>
+                </div>
+
+                <div class="stats-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <h3 style="margin: 0;">Registered Users</h3>
+                        <span class="mono" id="statsUsersBadge" style="font-size: 0.78rem; color: var(--text-muted);"></span>
+                    </div>
+                    <div id="statsUsersTableWrap"></div>
+                </div>
             </div>
         </div>
     </main>
@@ -276,65 +472,329 @@
         </div>
     </div>
 
+    <!-- PIN & TAB LOGIC (runs immediately without waiting on Firebase) -->
+    <script>
+        (function () {
+            const boxes = ['pin1', 'pin2', 'pin3', 'pin4'].map(id => document.getElementById(id));
+            const errEl = document.getElementById('pin-error');
+
+            function verifyPin() {
+                const enteredPin = boxes.map(b => b.value).join('');
+                if (enteredPin === "1983") {
+                    errEl.style.opacity = '0';
+                    document.getElementById('pin-screen').style.display = 'none';
+                    document.getElementById('admin-dashboard-view').style.display = 'block';
+                    if (typeof window.renderAdminStats === 'function') window.renderAdminStats();
+                } else {
+                    errEl.style.opacity = '1';
+                    boxes.forEach(b => { b.value = ''; });
+                    boxes[0].focus();
+                }
+            }
+
+            boxes.forEach((box, idx) => {
+                box.addEventListener('input', () => {
+                    const digit = box.value.replace(/\D/g, '').slice(-1);
+                    box.value = digit;
+                    if (digit && idx < boxes.length - 1) {
+                        boxes[idx + 1].focus();
+                    }
+                    if (boxes.every(b => b.value.length === 1)) {
+                        verifyPin();
+                    }
+                });
+
+                box.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !box.value && idx > 0) {
+                        boxes[idx - 1].focus();
+                        boxes[idx - 1].value = '';
+                    } else if (e.key === 'Enter' && boxes.every(b => b.value.length === 1)) {
+                        verifyPin();
+                    }
+                });
+
+                box.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 4);
+                    for (let i = 0; i < text.length; i++) boxes[i].value = text[i];
+                    if (text.length === 4) verifyPin();
+                    else if (boxes[text.length]) boxes[text.length].focus();
+                });
+            });
+
+            window.switchAdminTab = function (tab) {
+                document.getElementById('tabActiveBtn').classList.toggle('active', tab === 'active');
+                document.getElementById('tabHistoryBtn').classList.toggle('active', tab === 'history');
+                document.getElementById('tabStatsBtn').classList.toggle('active', tab === 'stats');
+                document.getElementById('adminReportGrid').style.display = tab === 'active' ? 'block' : 'none';
+                document.getElementById('adminHistorySection').style.display = tab === 'history' ? 'block' : 'none';
+                document.getElementById('adminStatsSection').style.display = tab === 'stats' ? 'block' : 'none';
+                if (tab === 'stats' && typeof window.renderAdminStats === 'function') window.renderAdminStats();
+            };
+        })();
+    </script>
+
+    <!-- FIREBASE DATA & STATS -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+            apiKey: "AIzaSyAmUH2z_Dy8Opclydl3lAKtlyT8dLCSkmc",
             authDomain: "urbapulse-dbms.firebaseapp.com",
             databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "urbapulse-dbms",
             storageBucket: "urbapulse-dbms.firebasestorage.app",
             messagingSenderId: "1007127344295",
-            appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
+            appId: "1:1007127344295:web:b6cb9727a905e8dc205782",
+            measurementId: "G-0SZBJ3XBVY"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const reportsRef = ref(db, 'reports');
         const resolvedRef = ref(db, 'resolved_reports');
+        const usersRef = ref(db, 'users');
+        const telemetryLatestRef = ref(db, 'telemetry/latest');
+        const telemetryHistoryRef = ref(db, 'telemetry/history');
 
         let activeReportsCache = {};
         let resolvedReportsCache = {};
+        let usersCache = {};
+        let usersAccessError = false;
+        let telemetryLatest = null;
+        let telemetryHistoryCount = 0;
         let selectedResolvedIds = new Set();
         let pendingResolveId = null;
 
-        window.moveToNext = function(currentInput, event, index) {
-            if (event.key === 'Backspace' && index > 1) {
-                document.getElementById('pin' + (index - 1)).focus();
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = String(str ?? '');
+            return div.innerHTML;
+        }
+
+        function getInitials(name) {
+            const parts = String(name || 'U').trim().split(/\s+/);
+            return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'U';
+        }
+
+        function renderBars(containerId, countsMap, total, colorClass = '') {
+            const el = document.getElementById(containerId);
+            const entries = Object.entries(countsMap).sort((a, b) => b[1] - a[1]);
+            if (!entries.length) {
+                el.innerHTML = `<p style="margin:0;color:var(--text-muted);font-size:0.84rem;">No data yet.</p>`;
                 return;
             }
-            if (currentInput.value.length === 1 && index < 4) {
-                document.getElementById('pin' + (index + 1)).focus();
-            }
-            if (index === 4 && currentInput.value.length === 1) verifyPin();
+            el.innerHTML = entries.map(([label, count]) => {
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-head">
+                            <span>${escapeHTML(label)}</span>
+                            <span class="mono">${count} (${pct}%)</span>
+                        </div>
+                        <div class="stat-bar-track">
+                            <div class="stat-bar-fill ${colorClass}" style="width:${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
         }
 
-        function verifyPin() {
-            const enteredPin = ['pin1','pin2','pin3','pin4'].map(id => document.getElementById(id).value).join('');
-            if (enteredPin === "1983") {
-                document.getElementById('pin-screen').style.display = 'none';
-                document.getElementById('admin-dashboard-view').style.display = 'block';
+        function renderStats() {
+            const openList = Object.values(activeReportsCache);
+            const resolvedList = Object.values(resolvedReportsCache);
+            const totalTickets = openList.length + resolvedList.length;
+            const resRate = totalTickets ? Math.round((resolvedList.length / totalTickets) * 100) : 0;
+            const photoTickets = openList.filter(r => r && r.image).length;
+
+            const userEntries = Object.entries(usersCache);
+            const usersValue = usersAccessError ? 'Locked' : String(userEntries.length);
+            const usersSub = usersAccessError
+                ? 'Enable read access on users node'
+                : `${userEntries.filter(([, u]) => u?.profile?.photoURL).length} with custom photo`;
+
+            document.getElementById('statsKpiGrid').innerHTML = `
+                <div class="stats-kpi kpi-accent">
+                    <div class="kpi-label">Registered Users</div>
+                    <div class="kpi-value mono">${usersValue}</div>
+                    <div class="kpi-sub">${escapeHTML(usersSub)}</div>
+                </div>
+                <div class="stats-kpi kpi-danger">
+                    <div class="kpi-label">Open Tickets</div>
+                    <div class="kpi-value mono">${openList.length}</div>
+                    <div class="kpi-sub">${photoTickets} with photo evidence</div>
+                </div>
+                <div class="stats-kpi kpi-success">
+                    <div class="kpi-label">Resolved Tickets</div>
+                    <div class="kpi-value mono">${resolvedList.length}</div>
+                    <div class="kpi-sub">Archived in history</div>
+                </div>
+                <div class="stats-kpi">
+                    <div class="kpi-label">Resolution Rate</div>
+                    <div class="kpi-value mono">${resRate}%</div>
+                    <div class="kpi-sub">${totalTickets} total logged tickets</div>
+                </div>
+                <div class="stats-kpi">
+                    <div class="kpi-label">Sensor Readings</div>
+                    <div class="kpi-value mono">${telemetryHistoryCount}</div>
+                    <div class="kpi-sub">Saved in telemetry/history</div>
+                </div>
+                <div class="stats-kpi">
+                    <div class="kpi-label">Custom Profiles</div>
+                    <div class="kpi-value mono">${usersAccessError ? '—' : userEntries.filter(([, u]) => u?.profile?.displayName).length}</div>
+                    <div class="kpi-sub">Profiles saved in DB</div>
+                </div>
+            `;
+
+            const sg = document.getElementById('statsSensorGrid');
+            const st = document.getElementById('statsSensorTime');
+            if (telemetryLatest) {
+                const temp = telemetryLatest.temp ?? telemetryLatest.temperature ?? telemetryLatest.v0;
+                const hum = telemetryLatest.humidity ?? telemetryLatest.hum ?? telemetryLatest.v1;
+                const aqi = telemetryLatest.aqi ?? telemetryLatest.v2;
+                sg.innerHTML = `
+                    <div class="sensor-mini"><div class="sm-label">Temp</div><div class="sm-val mono">${temp !== undefined ? Number(temp).toFixed(1) + '°C' : '—'}</div></div>
+                    <div class="sensor-mini"><div class="sm-label">Humidity</div><div class="sm-val mono">${hum !== undefined ? Math.round(hum) + '%' : '—'}</div></div>
+                    <div class="sensor-mini"><div class="sm-label">AQI</div><div class="sm-val mono">${aqi !== undefined ? Math.round(aqi) : '—'}</div></div>
+                `;
+                const ts = telemetryLatest.timestamp || telemetryLatest.updatedAt || telemetryLatest.time;
+                st.textContent = ts ? `Last telemetry update: ${new Date(ts).toLocaleString()}` : 'Live reading from telemetry/latest';
             } else {
-                document.getElementById('pin-error').style.opacity = '1';
-                for (let i = 1; i <= 4; i++) document.getElementById('pin' + i).value = '';
-                document.getElementById('pin1').focus();
+                sg.innerHTML = `
+                    <div class="sensor-mini"><div class="sm-label">Temp</div><div class="sm-val mono">—</div></div>
+                    <div class="sensor-mini"><div class="sm-label">Humidity</div><div class="sm-val mono">—</div></div>
+                    <div class="sensor-mini"><div class="sm-label">AQI</div><div class="sm-val mono">—</div></div>
+                `;
+                st.textContent = 'No telemetry/latest reading found yet.';
             }
+
+            const actionCounts = {};
+            const engCounts = {};
+            for (const r of resolvedList) {
+                const a = r?.actionTaken || 'Unspecified';
+                const e = r?.engineer || 'Unknown';
+                actionCounts[a] = (actionCounts[a] || 0) + 1;
+                engCounts[e] = (engCounts[e] || 0) + 1;
+            }
+            renderBars('statsActionBars', actionCounts, resolvedList.length, 'green');
+            renderBars('statsEngineerBars', engCounts, resolvedList.length, 'amber');
+
+            const prefsWrap = document.getElementById('statsPrefsWrap');
+            if (usersAccessError) {
+                prefsWrap.innerHTML = `<p class="stats-note">Firebase rules currently restrict reading the full <code>users</code> folder. Allow <code>.read: true</code> on <code>users</code> to unlock Admin user stats.</p>`;
+            } else if (!userEntries.length) {
+                prefsWrap.innerHTML = `<p style="margin:0;color:var(--text-muted);font-size:0.84rem;">No users saved in database yet.</p>`;
+            } else {
+                let cCount = 0, fCount = 0, alertsOn = 0, reduceOn = 0;
+                const layers = {};
+                for (const [, u] of userEntries) {
+                    const s = u?.settings || {};
+                    if (s.tempUnit === 'F') fCount++; else cCount++;
+                    if (s.alertsEnabled !== false) alertsOn++;
+                    if (s.reduceMotion) reduceOn++;
+                    const l = s.mapLayer || 'dark';
+                    layers[l] = (layers[l] || 0) + 1;
+                }
+                const layerText = Object.entries(layers).map(([k, v]) => `${k}: ${v}`).join(' • ');
+                prefsWrap.innerHTML = `
+                    <div class="pref-pills">
+                        <span class="pref-pill">°C: <strong>${cCount}</strong> • °F: <strong>${fCount}</strong></span>
+                        <span class="pref-pill">Alerts On: <strong>${alertsOn}</strong></span>
+                        <span class="pref-pill">Reduced Motion: <strong>${reduceOn}</strong></span>
+                        <span class="pref-pill">Maps (${escapeHTML(layerText)})</span>
+                    </div>
+                `;
+            }
+
+            const badge = document.getElementById('statsUsersBadge');
+            const wrap = document.getElementById('statsUsersTableWrap');
+            if (usersAccessError) {
+                badge.textContent = 'Access restricted';
+                wrap.innerHTML = `<p class="stats-note">Permission denied while reading <code>users</code>. Add <code>".read": true</code> on <code>users</code> in your Firebase Realtime Database rules to show user counts and profiles here.</p>`;
+                return;
+            }
+
+            badge.textContent = `${userEntries.length} total`;
+            if (!userEntries.length) {
+                wrap.innerHTML = `<p style="margin:0;color:var(--text-muted);font-size:0.84rem;">No users have saved a profile to Firebase yet.</p>`;
+                return;
+            }
+
+            const sortedUsers = userEntries
+                .map(([uid, val]) => ({
+                    uid,
+                    profile: val?.profile || {},
+                    settings: val?.settings || {}
+                }))
+                .sort((a, b) => (b.profile.updatedAt || 0) - (a.profile.updatedAt || 0));
+
+            wrap.innerHTML = `
+                <div class="stats-table-wrap">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Temp Unit</th>
+                                <th>Map Layer</th>
+                                <th>Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sortedUsers.slice(0, 25).map(u => {
+                                const name = u.profile.displayName || 'Explorer';
+                                const bg = u.profile.avatarBg || 'linear-gradient(135deg,#0ea5e9,#22c55e)';
+                                const av = u.profile.photoURL
+                                    ? `<img src="${u.profile.photoURL}" alt="">`
+                                    : escapeHTML(getInitials(name));
+                                const updated = u.profile.updatedAt ? new Date(u.profile.updatedAt).toLocaleString() : '—';
+                                return `
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                <span class="user-av" style="background:${escapeHTML(bg)}">${av}</span>
+                                                <span>${escapeHTML(name)}</span>
+                                            </div>
+                                        </td>
+                                        <td style="color:var(--text-muted);">${escapeHTML(u.profile.email || '—')}</td>
+                                        <td class="mono">°${escapeHTML(u.settings.tempUnit || 'C')}</td>
+                                        <td>${escapeHTML(u.settings.mapLayer || 'dark')}</td>
+                                        <td class="mono" style="color:var(--text-muted);font-size:0.78rem;">${escapeHTML(updated)}</td>
+                                    </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
         }
 
-        window.switchAdminTab = function(tab) {
-            const isActive = tab === 'active';
-            document.getElementById('tabActiveBtn').classList.toggle('active', isActive);
-            document.getElementById('tabHistoryBtn').classList.toggle('active', !isActive);
-            document.getElementById('adminReportGrid').style.display = isActive ? 'block' : 'none';
-            document.getElementById('adminHistorySection').style.display = isActive ? 'none' : 'block';
-        }
+        window.renderAdminStats = renderStats;
+
+        onValue(usersRef, (snapshot) => {
+            usersAccessError = false;
+            usersCache = snapshot.val() || {};
+            renderStats();
+        }, () => {
+            usersAccessError = true;
+            usersCache = {};
+            renderStats();
+        });
+
+        onValue(telemetryLatestRef, (snapshot) => {
+            telemetryLatest = snapshot.val();
+            renderStats();
+        });
+
+        onValue(telemetryHistoryRef, (snapshot) => {
+            telemetryHistoryCount = snapshot.exists() ? snapshot.size : 0;
+            renderStats();
+        });
 
         onValue(reportsRef, (snapshot) => {
             const reportGrid = document.getElementById('adminReportGrid');
             const data = snapshot.val();
             activeReportsCache = data || {};
+            renderStats();
 
             if (!data) {
                 reportGrid.innerHTML = `
@@ -369,6 +829,7 @@
             resolvedReportsCache = data || {};
             selectedResolvedIds = new Set([...selectedResolvedIds].filter(id => id in resolvedReportsCache));
             updateSelectionUI();
+            renderStats();
 
             if (!data) {
                 historyGrid.innerHTML = `<p style="color: var(--text-muted);">No resolved tickets archived yet.</p>`;
@@ -509,5 +970,6 @@
                 .catch((error) => alert("Error archiving report: " + error));
         }
     </script>
+    <script type="module" src="js/auth.js"></script>
 </body>
 </html>

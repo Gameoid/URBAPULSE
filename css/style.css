@@ -164,18 +164,24 @@ nav {
 }
 
 .logo {
-    font-weight: 800;
-    font-size: 1.15rem;
-    letter-spacing: 0.14em;
-    background: linear-gradient(90deg, hsl(188, 100%, 62%), hsl(208, 100%, 72%));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-decoration: none;
-    white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 0.16em;
+    color: #38bdf8;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.logo::before {
+    content: "";
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: url("../media/photos/logo.png") center / contain no-repeat;
+    flex-shrink: 0;
 }
 
 .nav-meta {
