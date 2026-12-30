@@ -864,7 +864,17 @@
       });
     });
 
-    applyBaseLayer("dark");
+    function mapAuthLayerM(l) { return l === "satellite" ? "sat" : l === "street" ? "light" : "dark"; }
+    let initMobLayer = "dark";
+    try {
+      const savedLM = JSON.parse(localStorage.getItem("up_user_settings_v1") || "{}").mapLayer;
+      if (savedLM) initMobLayer = mapAuthLayerM(savedLM);
+    } catch {}
+    applyBaseLayer(initMobLayer);
+    window.addEventListener("urba:auth-change", (e) => {
+      const ml = e.detail && e.detail.settings && e.detail.settings.mapLayer;
+      if (ml && typeof applyBaseLayer === "function") applyBaseLayer(mapAuthLayerM(ml));
+    });
 
     // Force Leaflet to measure container after Android WebView paints
     setTimeout(() => map.invalidateSize(), 150);
