@@ -45,11 +45,11 @@ jobs:
             "webDir": "www",
             "backgroundColor": "#0b0f19",
             "server": {
-              "url": "https://kartikmanchan21.github.io/URBAPULSE/mobile-index.html",
+              "url": "https://gameoid.github.io/URBAPULSE/mobile-index.html",
               "cleartext": true,
               "allowNavigation": [
-                "kartikmanchan21.github.io",
-                "gameoid.github.io"
+                "gameoid.github.io",
+                "kartikmanchan21.github.io"
               ]
             },
             "plugins": {
@@ -83,7 +83,7 @@ jobs:
           fi
           if [ -f assets/icon.png ]; then
             convert -size 2732x2732 xc:'#0b0f19' \
-              \( assets/icon.png -resize 600x600 \) -gravity center -geometry +0-120 -composite \
+              \(assets/icon.png -resize 600x600\) -gravity center -geometry +0-120 -composite \
               -fill '#f8fafc' -pointsize 105 -kerning 18 -gravity center -annotate +0+290 'URBAPULSE' \
               assets/splash.png 2>/dev/null || cp assets/icon.png assets/splash.png
             cp assets/splash.png assets/splash-dark.png
@@ -130,8 +130,8 @@ jobs:
                           <action android:name="android.intent.action.VIEW" />
                           <category android:name="android.intent.category.DEFAULT" />
                           <category android:name="android.intent.category.BROWSABLE" />
-                          <data android:scheme="https" android:host="kartikmanchan21.github.io" android:pathPrefix="/URBAPULSE" />
                           <data android:scheme="https" android:host="gameoid.github.io" android:pathPrefix="/URBAPULSE" />
+                          <data android:scheme="https" android:host="kartikmanchan21.github.io" android:pathPrefix="/URBAPULSE" />
                       </intent-filter>
                       <intent-filter>
                           <action android:name="android.intent.action.VIEW" />
@@ -162,8 +162,8 @@ jobs:
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
-              private static final String HOME_URL = "https://kartikmanchan21.github.io/URBAPULSE/mobile-index.html";
-              private static final String MAPS_URL = "https://kartikmanchan21.github.io/URBAPULSE/mobile-maps.html";
+              private static final String HOME_URL = "https://gameoid.github.io/URBAPULSE/mobile-index.html";
+              private static final String MAPS_URL = "https://gameoid.github.io/URBAPULSE/mobile-maps.html";
               private long lastBackPressMs = 0L;
 
               @Override
@@ -230,7 +230,7 @@ jobs:
                   Uri data = intent.getData();
                   String targetUrl = null;
                   String host = data.getHost();
-                  if ("https".equals(data.getScheme()) && ("kartikmanchan21.github.io".equals(host) || "gameoid.github.io".equals(host))) {
+                  if ("https".equals(data.getScheme()) && ("gameoid.github.io".equals(host) || "kartikmanchan21.github.io".equals(host))) {
                       targetUrl = data.toString();
                   } else if ("urbapulse".equals(data.getScheme())) {
                       String query = data.getEncodedQuery();
