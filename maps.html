@@ -1128,6 +1128,15 @@
       attribution: "&copy; Google Maps"
     });
     streetLayer.addTo(map);
+    function mapAuthLayer(l) { return l === "satellite" ? "sat" : l === "street" ? "light" : "dark"; }
+    try {
+      const savedL = JSON.parse(localStorage.getItem("up_user_settings_v1") || "{}").mapLayer;
+      if (savedL) setTimeout(() => setMapLayer(mapAuthLayer(savedL)), 50);
+    } catch {}
+    window.addEventListener("urba:auth-change", (e) => {
+      const ml = e.detail && e.detail.settings && e.detail.settings.mapLayer;
+      if (ml && typeof setMapLayer === "function") setMapLayer(mapAuthLayer(ml));
+    });
 
     function setMapLayer(mode) {
       map.removeLayer(streetLayer);
