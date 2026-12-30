@@ -54,7 +54,7 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
     .live-right { display: flex; align-items: center; gap: 10px; }
     .live-vals { font-size: 0.78rem; font-weight: 700; color: #f8fafc; }
-    .bell-btn {
+    .bell-btn { display: inline-flex; align-items: center; justify-content: center; 
       background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4);
       color: #38bdf8; width: 30px; height: 30px; border-radius: 9px;
       display: grid; place-items: center; cursor: pointer; font-size: 0.9rem;
@@ -217,7 +217,7 @@
 <body>
   <nav>
     <a href="mobile-index.html" class="logo">URBAPULSE</a>
-    <div class="nav-meta">SEC-17 HUB</div>
+    
   </nav>
 
   <main class="m-wrap">
@@ -225,7 +225,7 @@
       <div class="live-left"><span class="dot"></span> LIVE NODE</div>
       <div class="live-right">
         <div class="live-vals" id="liveVals">Loading...</div>
-        <button type="button" class="bell-btn" id="testNotifBtn" title="Send Locality Alert">🔔</button>
+        <button type="button" class="bell-btn" id="testNotifBtn" title="Send Locality Alert" aria-label="Send Locality Alert"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
       </div>
     </div>
 
