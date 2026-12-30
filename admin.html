@@ -657,7 +657,7 @@
                     <div class="sensor-mini"><div class="sm-label">Humidity</div><div class="sm-val mono">${hum !== undefined ? Math.round(hum) + '%' : '—'}</div></div>
                     <div class="sensor-mini"><div class="sm-label">AQI</div><div class="sm-val mono">${aqi !== undefined ? Math.round(aqi) : '—'}</div></div>
                 `;
-                const ts = telemetryLatest.timestamp || telemetryLatest.updatedAt || telemetryLatest.time;
+                const ts = telemetryLatest.ts || telemetryLatest.timestamp || telemetryLatest.updatedAt || telemetryLatest.time;
                 const dTs = ts ? new Date(ts) : null; const tsLabel = dTs ? (isNaN(dTs.getTime()) ? String(ts) : dTs.toLocaleString()) : ''; st.textContent = tsLabel ? `Last telemetry update: ${tsLabel}` : 'Live reading from telemetry/latest';
             } else {
                 sg.innerHTML = `
