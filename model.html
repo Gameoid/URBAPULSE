@@ -132,14 +132,14 @@
 <body>
     <nav>
         <a href="index.html" class="logo">URBAPULSE</a>
-        <div class="nav-meta">1M × 1M 3D MODEL & LIVE HARDWARE TWIN</div>
+        <div class="nav-meta">1M × 1M 3D MODEL &amp; LIVE HARDWARE TWIN</div>
     </nav>
 
     <main class="container">
         <div class="page-top">
             <div>
                 <h1>3D Prototype Anatomy (100 × 100 cm)</h1>
-                <p class="page-sub">Urbanised Road vs. Green Corridor + Central Park · Live Blynk sensor sync & smoke test.</p>
+                <p class="page-sub">Urbanised Road vs. Green Corridor + Central Park · Live Blynk sensor sync &amp; smoke test.</p>
             </div>
         </div>
 
@@ -153,7 +153,7 @@
                         <span class="hud-pill mono" id="hud-r2">GREEN [0x26]: 21.4°C · AQI 46</span>
                         <span class="hud-pill mono" id="hud-live">SYNC: CONNECTING...</span>
                     </div>
-                    <button type="button" class="layers-toggle-btn" id="layersToggleBtn" onclick="toggleInspector()">Layers & Specs</button>
+                    <button type="button" class="layers-toggle-btn" id="layersToggleBtn" onclick="toggleInspector()">Layers &amp; Specs</button>
                 </div>
 
                 <div class="inside-inspector" id="inside-inspector">
@@ -170,10 +170,10 @@
                         <div class="spec-box"><span class="spec-label">Live Cloud</span><span class="spec-val mono" id="insp-impact">Blynk V0, V2, V4</span></div>
                     </div>
                     <div class="part-list">
-                        <button class="part-btn active" data-part="wiring" onclick="selectPart('wiring')"><div><strong>Control Hub & Surface Wiring</strong><span>ESP32, Nano, Relay & Color Cables</span></div><span class="layer-tag mono">L5</span></button>
-                        <button class="part-btn" data-part="sensors" onclick="selectPart('sensors')"><div><strong>Dual Ground Sensor + LCD Bays</strong><span>Shaded MQ + DHT11 & Road-Facing LCDs</span></div><span class="layer-tag mono">L4</span></button>
-                        <button class="part-btn" data-part="structures" onclick="selectPart('structures')"><div><strong>Urban vs. Green + Solar Bus Stands</strong><span>Light Buildings, Central Park & Mist Bar</span></div><span class="layer-tag mono">L3</span></button>
-                        <button class="part-btn" data-part="roads" onclick="selectPart('roads')"><div><strong>White Sidewalks & Yellow Dividers</strong><span>3 Roads with Live Blue/Green/Red LEDs</span></div><span class="layer-tag mono">L2</span></button>
+                        <button class="part-btn active" data-part="wiring" onclick="selectPart('wiring')"><div><strong>Control Hub &amp; Surface Wiring</strong><span>ESP32, Nano, Relay &amp; Color Cables</span></div><span class="layer-tag mono">L5</span></button>
+                        <button class="part-btn" data-part="sensors" onclick="selectPart('sensors')"><div><strong>Dual Ground Sensor + LCD Bays</strong><span>Shaded MQ + DHT11 &amp; Road-Facing LCDs</span></div><span class="layer-tag mono">L4</span></button>
+                        <button class="part-btn" data-part="structures" onclick="selectPart('structures')"><div><strong>Urban vs. Green + Solar Bus Stands</strong><span>Light Buildings, Central Park &amp; Mist Bar</span></div><span class="layer-tag mono">L3</span></button>
+                        <button class="part-btn" data-part="roads" onclick="selectPart('roads')"><div><strong>White Sidewalks &amp; Yellow Dividers</strong><span>3 Roads with Live Blue/Green/Red LEDs</span></div><span class="layer-tag mono">L2</span></button>
                         <button class="part-btn" data-part="base" onclick="selectPart('base')"><div><strong>100 × 100 cm Exhibition Base</strong><span>Flat 1m × 1m Board</span></div><span class="layer-tag mono">L1</span></button>
                     </div>
                 </div>
@@ -497,6 +497,7 @@
             mistPoints = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0x0284c7, size: 0.12, transparent: true, opacity: 0.78 }));
             mistPoints.visible = false; scene.add(mistPoints);
 
+            // Ground Sensor + Road-Facing LCD Bays
             const buildBay = (x, z, fR, l1, l2) => {
                 const g = new THREE.Group();
                 const pl = box(1.25, 0.1, 2.5, 0xf3e2b3); pl.position.y = 0.06;
@@ -507,6 +508,7 @@
                 mq.rotation.z = Math.PI/2; mq.position.set(sgn*0.52, 0.27, -0.78); addOutline(mq);
                 const dht = box(0.12, 0.18, 0.2, 0x0ea5e9); dht.position.set(sgn*0.52, 0.27, -0.38);
 
+                // Road-facing LCD Console (faces +X on Left bay, -X on Right bay)
                 const lcdGrp = new THREE.Group();
                 lcdGrp.position.set(sgn * 0.22, 0.34, 0.62);
                 lcdGrp.rotation.y = fR ? Math.PI / 2 : -Math.PI / 2;
@@ -530,6 +532,7 @@
             };
             smoke1 = mkSmoke(station1.sensorPos); smoke2 = mkSmoke(station2.sensorPos);
 
+            // Surface Control Hub & Cables
             const hb = box(2.15, 0.14, 1.55, 0x1e293b); hb.position.set(0, 0.08, -1.25);
             const eb = box(0.55, 0.12, 0.92, 0x0f766e); eb.position.set(-0.62, 0.21, -1.25);
             const nb = box(0.38, 0.12, 0.85, 0x2563eb); nb.position.set(-0.02, 0.21, -1.25);
@@ -549,6 +552,7 @@
             addCable([[0.12,0.18,-1.25],[1.34,0.14,-1.25],[2.35,0.16,-1.25]], 0x0284c7);
             addCable([[0.58,0.2,-1.75],[0.35,0.14,-2.45],[0.2,0.16,-2.62]], 0xdc2626);
 
+            // 3D Component Name Labels
             const labelDefs = [
                 { text: 'ESP32', cls: 'mcu', layer: 'wiring', pos: new THREE.Vector3(-0.68, 0.42, -1.25) },
                 { text: 'Arduino Nano', cls: 'mcu', layer: 'wiring', pos: new THREE.Vector3(-0.02, 0.42, -1.25) },

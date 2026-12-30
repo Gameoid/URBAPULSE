@@ -7,8 +7,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="media/photos/logo.png" />
-  <link rel="shortcut icon" type="image/png" href="media/photos/logo.png" />
   <link rel="apple-touch-icon" href="media/photos/logo.png" />
   <title>UrbaPulse | 3D Blueprint</title>
   <script src="js/ios-pwa.js" defer></script>
@@ -47,13 +45,9 @@
     }
     .ico-btn:active { transform: scale(0.93); }
     .title-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 7px 14px; border-radius: 999px;
+      padding: 8px 16px; border-radius: 999px;
       background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255, 255, 255, 0.16);
       font-size: 0.8rem; font-weight: 800; letter-spacing: 0.05em; color: #38bdf8;
-    }
-    .title-pill img {
-      width: 18px; height: 18px; border-radius: 4px; object-fit: contain;
     }
 
     .telemetry-strip {
@@ -104,11 +98,8 @@
 </head>
 <body>
   <div class="top-float">
-    <a href="mobile-index.html" class="ico-btn">←</a>
-    <div class="title-pill">
-      <img src="media/photos/logo.png" alt="UrbaPulse" onerror="this.style.display='none'" />
-      <span>URBAPULSE 3D · 1M × 1M</span>
-    </div>
+    <a href="mobile-index.html" class="ico-btn">&larr;</a>
+    <div class="title-pill">URBAPULSE 3D · 1M × 1M</div>
     <button type="button" id="layersBtn" class="ico-btn" title="Layers">☰</button>
   </div>
 
@@ -122,11 +113,11 @@
   <div id="labelsLayer"></div>
 
   <div class="layers-sheet" id="layersSheet">
-    <div class="l-head"><span>1M × 1M PROTOTYPE STACK</span><span style="cursor:pointer;" id="closeLayers">×</span></div>
-    <div class="l-item"><strong>L5 · Surface Control Hub & Wiring</strong><span>ESP32, Nano, Relay & color-coded cable channels</span></div>
-    <div class="l-item"><strong>L4 · Dual Ground Sensor + Road-Facing LCDs</strong><span>Shaded MQ + DHT11 & LCD 0x27 / 0x26 facing roads</span></div>
-    <div class="l-item"><strong>L3 · Urban vs. Green + Bus Stands</strong><span>Light towers, Central Park, solar roofs & mist bar</span></div>
-    <div class="l-item"><strong>L2 · Sidewalks & Yellow Dividers</strong><span>White sidewalks + live Blue/Green/Red divider LEDs</span></div>
+    <div class="l-head"><span>1M × 1M PROTOTYPE STACK</span><span style="cursor:pointer;" id="closeLayers">&times;</span></div>
+    <div class="l-item"><strong>L5 · Surface Control Hub &amp; Wiring</strong><span>ESP32, Nano, Relay &amp; color-coded cable channels</span></div>
+    <div class="l-item"><strong>L4 · Dual Ground Sensor + Road-Facing LCDs</strong><span>Shaded MQ + DHT11 &amp; LCD 0x27 / 0x26 facing roads</span></div>
+    <div class="l-item"><strong>L3 · Urban vs. Green + Bus Stands</strong><span>Light towers, Central Park, solar roofs &amp; mist bar</span></div>
+    <div class="l-item"><strong>L2 · Sidewalks &amp; Yellow Dividers</strong><span>White sidewalks + live Blue/Green/Red divider LEDs</span></div>
     <div class="l-item"><strong>L1 · 100 × 100 cm Base</strong><span>Flat exhibition board with zero floating poles</span></div>
   </div>
 
@@ -322,6 +313,7 @@
       mistPoints = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0x0284c7, size: 0.14, transparent: true, opacity: 0.8 }));
       mistPoints.visible = false; scene.add(mistPoints);
 
+      // Ground Sensor + Road-Facing LCD Bays
       const buildBay = (x, z, fR, l1, l2) => {
         const g = new THREE.Group();
         const sgn = fR ? 1 : -1;
@@ -370,6 +362,7 @@
       addCable([[0.12,0.18,-1.25],[1.34,0.14,-1.25],[2.35,0.16,-1.25]], 0x0284c7);
       addCable([[0.58,0.2,-1.75],[0.35,0.14,-2.45],[0.2,0.16,-2.62]], 0xdc2626);
 
+      // 3D Component Name Labels
       const labelDefs = [
         { text: "ESP32", cls: "mcu", layer: "wiring", pos: new THREE.Vector3(-0.68, 0.42, -1.25) },
         { text: "Nano", cls: "mcu", layer: "wiring", pos: new THREE.Vector3(-0.02, 0.42, -1.25) },
