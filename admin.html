@@ -658,7 +658,7 @@
                     <div class="sensor-mini"><div class="sm-label">AQI</div><div class="sm-val mono">${aqi !== undefined ? Math.round(aqi) : '—'}</div></div>
                 `;
                 const ts = telemetryLatest.timestamp || telemetryLatest.updatedAt || telemetryLatest.time;
-                st.textContent = ts ? `Last telemetry update: ${new Date(ts).toLocaleString()}` : 'Live reading from telemetry/latest';
+                const dTs = ts ? new Date(ts) : null; const tsLabel = dTs ? (isNaN(dTs.getTime()) ? String(ts) : dTs.toLocaleString()) : ''; st.textContent = tsLabel ? `Last telemetry update: ${tsLabel}` : 'Live reading from telemetry/latest';
             } else {
                 sg.innerHTML = `
                     <div class="sensor-mini"><div class="sm-label">Temp</div><div class="sm-val mono">—</div></div>
