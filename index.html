@@ -624,9 +624,13 @@
       else if (e.key === "ArrowLeft" && currentStep > 0) backBtn.click();
     });
 
-    if (!localStorage.getItem(TOUR_KEY)) {
-      setTimeout(openTour, 300);
-    }
+    let tourAutoStarted = false;
+    window.addEventListener("urba:auth-change", (e) => {
+      if (e.detail && e.detail.user && !tourAutoStarted && !localStorage.getItem(TOUR_KEY)) {
+        tourAutoStarted = true;
+        setTimeout(openTour, 350);
+      }
+    });
   </script>
 
   <script type="module" src="js/auth.js"></script>
