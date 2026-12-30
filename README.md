@@ -24,7 +24,7 @@
 
 ### 2. Smart Street Hardware (Works Even Without a Phone)
 We use two small microcontrollers so live Wi-Fi updates never slow down the street lights:
-- **Live Weather & Air Station (ESP32):** Measures real-time temperature, humidity (**DHT11**), and smoke/gas (**MQ-6 / MQ-135**) tucked 1 inch under the solar roof (Stevenson Screen style, so direct sun doesn't fake the temperature). It shows `SAFE AIR` or `ALERT!!` on Screen-2 and streams live data over Wi-Fi to Blynk Cloud.
+- **Live Weather, Air & Hazard Station (ESP32):** Measures real-time temperature, humidity (**DHT11**), smoke/gas (**MQ-135**), **waterlogging / flood level** (Water Level Sensor), and **earthquake tremors** (**MPU-6050**) tucked under the solar roof (Stevenson Screen style). Shows live air/heat status on 16×2 LCDs plus quake/flood alerts on **1.3" Blue SH1106 OLEDs**, drives 2× ultrasonic mist makers via relay, and streams live data over Wi-Fi to Blynk Cloud (`V0`, `V2`, `V4`, `V5`, `V6`).
 - **Smart Road Lights & Cooling (Arduino Nano):**
   - **Blue & Red Road LEDs:** Three corridors (**Main Road, School Road, Hut Road**) glow **Blue** when safe and turn **Red** during heatwaves, guiding walkers onto the cool Blue lane.
   - **Public Guide Screen (Screen-1) & Buzzer:** Displays simple English directions like `TAKE: HUT ROAD` and sounds an alert buzzer during peak heat.
@@ -48,8 +48,8 @@ Our website (with separate **Desktop** and **APK Mobile** pages) turns live stre
 ---
 
 ## Hardware Quick Reference
-- **Board #1 (ESP32 — Wi-Fi Telemetry):** `sketch_may5a.ino` — DHT11 (`GPIO 4`), MQ-6/MQ-135 (`GPIO 34`), Screen-2 (LCD #2).
-- **Board #2 (Arduino Nano — Street Signals & Cooling):** `sketch_may7a.ino` — Main/School/Hut Road PWM LEDs (`D3/D5`, `D6/D9`, `D10/D11`), Screen-1 (`A4/A5`), Buzzer (`D4`), 5V Relay + Water Mister (`D7`).
+- **Board #1 (ESP32 — Wi-Fi Telemetry & Safety):** `sketch_may5a.ino` — DHT11 (`GPIO 27`), MQ-135 (`GPIO 32`), Water Level / Flood Sensor (`GPIO 34`), MPU-6050 Quake Sensor (`I2C 0x68`), 2× 1.3" SH1106 OLEDs (`0x3C`, `Wire` 21/22 & `Wire1` 18/19), Screen-1 LCD (`0x27`), Buzzer (`GPIO 25`), 2× Ultrasonic Mist Makers Relay (`GPIO 26`). Live Blynk pins: `V0` (Temp), `V2` (Urban AQI), `V4` (Green AQI), `V5` (Flood %), `V6` (Quake `0`/`1`).
+- **Board #2 (Arduino Nano — Street Signals & LCD #2):** `sketch_may7a.ino` — 3-road PWM LEDs (`D3/D5`, `D6/D9`, `D10/D11`), Green Corridor 16×2 LCD #2 (`A4/A5`).
 
 ---
 
