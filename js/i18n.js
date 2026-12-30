@@ -59,14 +59,14 @@
     "CO₂ (PPM)": "CO₂ (PPM)",
     "Temp": "तापमान",
     "Humidity": "नमी",
-    "Lock": "लॉक"
+    "Lock": "लॉक",`n    "Temperature Unit": "तापमान इकाई",`n    "Default Map Layer": "डिफ़ॉल्ट मैप लेयर",`n    "AQI & Heat Alerts": "AQI और गर्मी अलर्ट",`n    "Reduce Animations (Low-End Phones)": "एनिमेशन कम करें",`n    "Save Settings": "सेटिंग सहेजें",`n    "Save Profile": "प्रोफ़ाइल सहेजें",`n    "Display Name": "नाम",`n    "Sign Out": "साइन आउट",`n    "Exit Guest Mode": "गेस्ट मोड बंद करें",`n    "Profile": "प्रोफ़ाइल",`n    "Settings": "सेटिंग्स"
   };
 
   const origText = new WeakMap();
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "TEXTAREA", "INPUT", "SELECT", "OPTION"]);
 
   function getLang() {
-    try { return localStorage.getItem(LS_KEY) === "hi" ? "hi" : "en"; } catch { return "en"; }
+    try { const s = JSON.parse(localStorage.getItem("up_user_settings_v1") || "{}"); if (s.language === "hi" || s.language === "en") return s.language; return localStorage.getItem(LS_KEY) === "hi" ? "hi" : "en"; } catch { return "en"; }
   }
 
   function applyLang(lang) {
@@ -125,7 +125,7 @@
     ].join(";");
     btn.addEventListener("click", () => {
       const next = getLang() === "hi" ? "en" : "hi";
-      try { localStorage.setItem(LS_KEY, next); } catch {}
+      try { localStorage.setItem(LS_KEY, next); const s = JSON.parse(localStorage.getItem("up_user_settings_v1") || "{}"); s.language = next; localStorage.setItem("up_user_settings_v1", JSON.stringify(s)); } catch {}
       applyLang(next);
     });
     document.body.appendChild(btn);
@@ -139,3 +139,4 @@
   }
   window.addEventListener("urba:auth-change", () => setTimeout(() => applyLang(getLang()), 120));
 })();
+window.UrbaI18n = { getLang, setLang: applyLang };
