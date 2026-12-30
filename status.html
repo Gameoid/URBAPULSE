@@ -336,7 +336,8 @@
                 const ppm  = !isNaN(aqi) ? Math.round(350 + (aqi * 1.4)) : 410;
                 const nowStr = new Date().toLocaleTimeString();
 
-                if (!isNaN(temp) || !isNaN(aqi)) { lastLiveTs = Date.now(); updateHeartbeat(); }`n                applyTelemetryUI(temp, hum, aqi, nowStr);
+                if (!isNaN(temp) || !isNaN(aqi)) { lastLiveTs = Date.now(); updateHeartbeat(); }
+                applyTelemetryUI(temp, hum, aqi, nowStr);
 
                 const nowMs = Date.now();
                 if (!isNaN(temp) && !isNaN(aqi) && (nowMs - lastLoggedAt >= 15000)) {
@@ -416,7 +417,9 @@
             }
         });
 
-        setInterval(fetchLiveTelemetry, 2000);`n        setInterval(updateHeartbeat, 5000);`n        window.addEventListener("urba:auth-change", () => { if (!isNaN(lastTempC)) applyTelemetryUI(lastTempC, lastHum, lastAqi, ""); });
+        setInterval(fetchLiveTelemetry, 2000);
+        setInterval(updateHeartbeat, 5000);
+        window.addEventListener("urba:auth-change", () => { if (!isNaN(lastTempC)) applyTelemetryUI(lastTempC, lastHum, lastAqi, ""); });
         fetchLiveTelemetry();
     </script>
   <script type="module" src="js/auth.js"></script>
