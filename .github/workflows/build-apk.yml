@@ -45,7 +45,7 @@ jobs:
             "webDir": "www",
             "backgroundColor": "#0b0f19",
             "server": {
-              "url": "https://gameoid.github.io/URBAPULSE/mobile-index.html",
+              "url": "https://kartikmanchan21.github.io/URBAPULSE/mobile-index.html",
               "cleartext": true,
               "allowNavigation": [
                 "gameoid.github.io",
@@ -162,8 +162,8 @@ jobs:
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
-              private static final String HOME_URL = "https://gameoid.github.io/URBAPULSE/mobile-index.html";
-              private static final String MAPS_URL = "https://gameoid.github.io/URBAPULSE/mobile-maps.html";
+              private static final String HOME_URL = "https://kartikmanchan21.github.io/URBAPULSE/mobile-index.html";
+              private static final String MAPS_URL = "https://kartikmanchan21.github.io/URBAPULSE/mobile-maps.html";
               private long lastBackPressMs = 0L;
 
               @Override
