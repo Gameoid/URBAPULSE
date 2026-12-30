@@ -180,7 +180,7 @@ function injectStyles() {
       background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.38);
       color: #f8fafc; font: 700 0.78rem/1 'Inter', system-ui, sans-serif;
       cursor: pointer; transition: border-color .18s, transform .15s;
-      white-space: nowrap; flex-shrink: 0;
+      white-space: nowrap; flex-shrink: 0; margin-left: auto; z-index: 20;
     }
     .up-auth-trigger:hover { border-color: #38bdf8; }
     .up-auth-trigger:active { transform: scale(0.96); }
