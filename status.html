@@ -181,7 +181,7 @@
                     <p class="metric-label">Ambient Temperature</p>
                     <span class="status-tag tag-safe" id="temp-tag">Safe</span>
                 </div>
-                <p class="metric-value"><span id="temp-val">28.0</span><span class="metric-unit">°C</span></p>
+                <p class="metric-value"><span id="temp-val">28.0</span><span class="metric-unit" id="temp-unit">°C</span></p>
                 <p id="temp-note" class="metric-note">Ambient Thermal State: Normal</p>
             </div>
 
@@ -268,10 +268,32 @@
         const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2`;
 
         let lastLoggedAt = 0;
+        let lastLiveTs = 0;
+        let lastTempC = NaN;
+        let lastHum = NaN;
+        let lastAqi = NaN;
+        function getTempUnit() { try { return (window.UrbaAuth && window.UrbaAuth.getSettings().tempUnit === 'F') ? 'F' : 'C'; } catch { return 'C'; } }
+        function updateHeartbeat() {
+            const dot = document.getElementById('live-dot');
+            const lbl = document.getElementById('node-status');
+            if (!dot || !lbl || !lastLiveTs) return;
+            const ageSec = Math.max(0, Math.round((Date.now() - lastLiveTs) / 1000));
+            const ageMin = Math.floor(ageSec / 60);
+            if (ageSec <= 60) {
+                dot.style.backgroundColor = 'var(--success)'; dot.style.boxShadow = '0 0 10px var(--success)';
+                lbl.style.color = ''; lbl.innerText = 'ESP32 Node-17-Alpha: LIVE';
+            } else if (ageSec <= 600) {
+                dot.style.backgroundColor = '#f59e0b'; dot.style.boxShadow = '0 0 10px #f59e0b';
+                lbl.style.color = '#fbbf24'; lbl.innerText = 'Node-17-Alpha: STALE (' + ageMin + 'm ago)';
+            } else {
+                dot.style.backgroundColor = 'var(--danger)'; dot.style.boxShadow = '0 0 10px var(--danger)';
+                lbl.style.color = 'var(--danger)'; lbl.innerText = 'Node-17-Alpha: OFFLINE (' + (ageMin >= 60 ? Math.floor(ageMin/60) + 'h' : ageMin + 'm') + ' ago)';
+            }
+        }
 
         function applyTelemetryUI(temp, hum, aqi, timeText) {
             if (!isNaN(temp)) {
-                document.getElementById("temp-val").innerText = temp.toFixed(1);
+                lastTempC = temp; const unit = getTempUnit(); const showT = unit === "F" ? (temp * 9/5 + 32) : temp; document.getElementById("temp-val").innerText = showT.toFixed(1); const uEl = document.getElementById("temp-unit"); if (uEl) uEl.innerText = "°" + unit;
                 const tempTag = document.getElementById("temp-tag");
                 const tempNote = document.getElementById("temp-note");
                 if (temp >= 38) {
@@ -284,10 +306,10 @@
                     tempNote.innerText = "Ambient Thermal State: Normal";
                 }
             }
-            if (!isNaN(hum)) {
+            if (!isNaN(hum)) { lastHum = hum;
                 document.getElementById("hum-val").innerText = Math.round(hum);
             }
-            if (!isNaN(aqi)) {
+            if (!isNaN(aqi)) { lastAqi = aqi;
                 document.getElementById("aqi-val").innerText = aqi;
                 document.getElementById("ppm-val").innerText = Math.round(350 + (aqi * 1.4));
                 const aqiTag = document.getElementById("aqi-tag");
@@ -314,7 +336,7 @@
                 const ppm  = !isNaN(aqi) ? Math.round(350 + (aqi * 1.4)) : 410;
                 const nowStr = new Date().toLocaleTimeString();
 
-                applyTelemetryUI(temp, hum, aqi, nowStr);
+                if (!isNaN(temp) || !isNaN(aqi)) { lastLiveTs = Date.now(); updateHeartbeat(); }`n                applyTelemetryUI(temp, hum, aqi, nowStr);
 
                 const nowMs = Date.now();
                 if (!isNaN(temp) && !isNaN(aqi) && (nowMs - lastLoggedAt >= 15000)) {
@@ -338,7 +360,7 @@
         // Fallback/remote sync from Firebase latest if Blynk isn't reachable
         onValue(latestRef, (snap) => {
             const val = snap.val();
-            if (val && lastLoggedAt === 0) {
+            if (val && lastLoggedAt === 0) { if (val.ts) lastLiveTs = Number(val.ts) || lastLiveTs; updateHeartbeat();
                 applyTelemetryUI(val.temp, val.hum, val.aqi, val.time || "Synced");
             }
         });
@@ -394,7 +416,7 @@
             }
         });
 
-        setInterval(fetchLiveTelemetry, 2000);
+        setInterval(fetchLiveTelemetry, 2000);`n        setInterval(updateHeartbeat, 5000);`n        window.addEventListener("urba:auth-change", () => { if (!isNaN(lastTempC)) applyTelemetryUI(lastTempC, lastHum, lastAqi, ""); });
         fetchLiveTelemetry();
     </script>
   <script type="module" src="js/auth.js"></script>
