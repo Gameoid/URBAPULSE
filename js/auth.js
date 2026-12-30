@@ -34,6 +34,7 @@ const LS_SETTINGS_KEY = "up_user_settings_v1";
 const DEFAULT_SETTINGS = {
   tempUnit: "C",          // "C" | "F"
   mapLayer: "dark",       // "dark" | "street" | "satellite"
+  language: "en",         // "en" | "hi"
   alertsEnabled: true,
   reduceMotion: false
 };
@@ -60,7 +61,79 @@ function loadLocalSettings() {
 
 function saveLocalSettings(s) {
   currentSettings = { ...DEFAULT_SETTINGS, ...s };
-  try { localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(currentSettings)); } catch {}
+  try {
+    localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(currentSettings));
+    localStorage.setItem("up_lang_v1", currentSettings.language === "hi" ? "hi" : "en");
+  } catch {}
+}
+
+// Global Celsius <-> Fahrenheit converter across every page
+const origTempText = new WeakMap();
+const TEMP_SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "TEXTAREA", "INPUT", "SELECT", "OPTION"]);
+let tempObsTimer = null;
+let tempApplying = false;
+
+function formatTemp(c, decimals = 1) {
+  const n = Number(c);
+  if (isNaN(n)) return String(c);
+  return currentSettings.tempUnit === "F"
+    ? (n * 9 / 5 + 32).toFixed(decimals) + "°F"
+    : n.toFixed(decimals) + "°C";
+}
+
+function applyGlobalTempUnit(unit) {
+  if (!document.body || tempApplying) return;
+  tempApplying = true;
+  try {
+    document.body.classList.toggle("up-reduce-motion", !!currentSettings.reduceMotion);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p || TEMP_SKIP_TAGS.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+        if (p.id === "temp-val" || p.id === "temp-unit") return NodeFilter.FILTER_REJECT;
+        const v = node.nodeValue || "";
+        return (origTempText.has(node) || /°\s*C|\u00b0C/i.test(v)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      const cur = node.nodeValue;
+      // If page JS overwrote the node with fresh Celsius data, update our cached original
+      if (origTempText.has(node)) {
+        const prev = origTempText.get(node);
+        if (unit === "F" && /(-?\d+(?:\.\d+)?)\s*°C/.test(cur)) {
+          origTempText.set(node, cur);
+        } else if (unit === "C" && cur !== prev && /(-?\d+(?:\.\d+)?)\s*°C/.test(cur)) {
+          origTempText.set(node, cur);
+        }
+      } else {
+        origTempText.set(node, cur);
+      }
+      const base = origTempText.get(node);
+      const target = unit === "F"
+        ? base.replace(/(-?\d+(?:\.\d+)?)\s*°C/g, (_, numStr) => {
+            const c = parseFloat(numStr);
+            const dec = numStr.includes(".") ? numStr.split(".")[1].length : 0;
+            return (c * 9 / 5 + 32).toFixed(dec) + "°F";
+          }).replace(/Temp\s*\(°C\)/g, "Temp (°F)")
+        : base;
+      if (node.nodeValue !== target) node.nodeValue = target;
+    }
+    const unitEl = document.getElementById("temp-unit");
+    if (unitEl) unitEl.textContent = unit === "F" ? "°F" : "°C";
+  } finally {
+    tempApplying = false;
+  }
+}
+
+function startTempObserver() {
+  if (typeof MutationObserver === "undefined" || !document.body) return;
+  const obs = new MutationObserver(() => {
+    if (tempApplying || currentSettings.tempUnit !== "F") return;
+    clearTimeout(tempObsTimer);
+    tempObsTimer = setTimeout(() => applyGlobalTempUnit(currentSettings.tempUnit), 120);
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 
 function loadGuest() {
@@ -80,6 +153,10 @@ function getInitials(name) {
 }
 
 function emitChange() {
+  applyGlobalTempUnit(currentSettings.tempUnit);
+  if (window.UrbaI18n && typeof window.UrbaI18n.setLang === "function") {
+    window.UrbaI18n.setLang(currentSettings.language === "hi" ? "hi" : "en");
+  }
   window.dispatchEvent(new CustomEvent("urba:auth-change", {
     detail: { user: currentProfile, settings: currentSettings, resolved: authResolved }
   }));
@@ -92,6 +169,7 @@ function injectStyles() {
   style.id = "up-auth-styles";
   style.textContent = `
     body.up-auth-locked { overflow: hidden !important; }
+    body.up-reduce-motion *, body.up-reduce-motion *::before, body.up-reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 
     .up-auth-trigger {
       display: inline-flex; align-items: center; gap: 8px;
@@ -493,6 +571,13 @@ function openProfileModal(tab = "profile") {
           </select>
         </div>
         <div class="up-field">
+          <label>Language / भाषा</label>
+          <select id="upSetLang">
+            <option value="en" ${s.language !== "hi" ? "selected" : ""}>English</option>
+            <option value="hi" ${s.language === "hi" ? "selected" : ""}>हिन्दी (Hindi)</option>
+          </select>
+        </div>
+        <div class="up-field">
           <label>Default Map Layer</label>
           <select id="upSetMap">
             <option value="dark" ${s.mapLayer === "dark" ? "selected" : ""}>Dark</option>
@@ -579,6 +664,7 @@ function openProfileModal(tab = "profile") {
     cardEl.querySelector("#upSaveSettingsBtn").onclick = async () => {
       const next = {
         tempUnit: cardEl.querySelector("#upSetTemp").value,
+        language: cardEl.querySelector("#upSetLang").value,
         mapLayer: cardEl.querySelector("#upSetMap").value,
         alertsEnabled: cardEl.querySelector("#upSetAlerts").checked,
         reduceMotion: cardEl.querySelector("#upSetMotion").checked
@@ -644,9 +730,13 @@ onAuthStateChanged(auth, async (user) => {
 window.UrbaAuth = {
   getUser: () => currentProfile,
   getSettings: () => currentSettings,
+  formatTemp,
   openLogin: () => openAuthModal("login", !currentProfile),
   openProfile: () => currentProfile ? openProfileModal("profile") : openAuthModal("login", true)
 };
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildUI);
 else buildUI();
+
+startTempObserver();
+applyGlobalTempUnit(currentSettings.tempUnit);
