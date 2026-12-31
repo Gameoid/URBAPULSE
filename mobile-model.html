@@ -260,21 +260,27 @@
       addBox(1.45, 0.32, 4.1, col,  23, 0.34, z, city, { roughness: 0.48, cast: false }); addBox(1.47, 0.06, 1.5, 0x0f172a,  23, 0.51, z, city, { roughness: 0.65, cast: false });
     }
 
-    // Glowing status LEDs down the middle of every divider: 9 on Main, 6 on Left Side, 6 on Right Side
-    const mainLedMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.1, roughness: 0.18 });
-    const urbanLedMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.1, roughness: 0.18 });
-    const greenLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.1, roughness: 0.18 });
+    // Dual Red + Blue LED pairs on every divider: 9 Red + 9 Blue (Main), 3 Red + 3 Blue (each Side Road)
+    const mainBlueMat  = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.25, roughness: 0.18 });
+    const mainRedMat   = new THREE.MeshStandardMaterial({ color: 0x3f1d1d, emissive: 0xef4444, emissiveIntensity: 0.05, roughness: 0.35 });
+    const leftBlueMat  = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.25, roughness: 0.18 });
+    const leftRedMat   = new THREE.MeshStandardMaterial({ color: 0x3f1d1d, emissive: 0xef4444, emissiveIntensity: 0.05, roughness: 0.35 });
+    const rightBlueMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.25, roughness: 0.18 });
+    const rightRedMat  = new THREE.MeshStandardMaterial({ color: 0x3f1d1d, emissive: 0xef4444, emissiveIntensity: 0.05, roughness: 0.35 });
+    const ledGeo = new THREE.SphereGeometry(0.46, 10, 8);
+    // Main Road: 9 Red + 9 Blue pairs
     for (let i = 0; i < 9; i++) {
       const lx = -40 + i * 10;
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), mainLedMat);
-      m.position.set(lx, 0.72, 39); city.add(m);
+      const b = new THREE.Mesh(ledGeo, mainBlueMat); b.position.set(lx - 0.6, 0.74, 39); city.add(b);
+      const r = new THREE.Mesh(ledGeo, mainRedMat);  r.position.set(lx + 0.6, 0.74, 39); city.add(r);
     }
+    // Left & Right Side Roads: 3 Red + 3 Blue pairs EACH
     for (let i = 0; i < 3; i++) {
       const lz = -30 + i * 24;
-      const u = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), urbanLedMat);
-      u.position.set(-23, 0.72, lz); city.add(u);
-      const g = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), greenLedMat);
-      g.position.set(23, 0.72, lz); city.add(g);
+      const lb = new THREE.Mesh(ledGeo, leftBlueMat);  lb.position.set(-23, 0.74, lz - 0.6); city.add(lb);
+      const lr = new THREE.Mesh(ledGeo, leftRedMat);   lr.position.set(-23, 0.74, lz + 0.6); city.add(lr);
+      const rb = new THREE.Mesh(ledGeo, rightBlueMat); rb.position.set(23, 0.74, lz - 0.6);  city.add(rb);
+      const rr = new THREE.Mesh(ledGeo, rightRedMat);  rr.position.set(23, 0.74, lz + 0.6);  city.add(rr);
     }
     for (let z = -38; z <= 24; z += 10) {
       const u = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.25, 2.2), urbanLedMat);
@@ -826,12 +832,13 @@
 
       const uAlert = state.uSmoke || uA >= 185 || state.temp >= 38 || state.quake || fp >= 36;
       const gAlert = state.gSmoke || gA >= 185 || state.temp >= 38 || state.quake;
-      mainLedMat.color.setHex((uAlert || gAlert) ? 0xef4444 : 0x0ea5e9);
-      mainLedMat.emissive.setHex((uAlert || gAlert) ? 0xef4444 : 0x0ea5e9);
-      urbanLedMat.color.setHex(uAlert ? 0xef4444 : 0x0ea5e9);
-      urbanLedMat.emissive.setHex(uAlert ? 0xef4444 : 0x0ea5e9);
-      greenLedMat.color.setHex(gAlert ? 0xef4444 : 0x22c55e);
-      greenLedMat.emissive.setHex(gAlert ? 0xef4444 : 0x22c55e);
+      const mAlert = uAlert || gAlert;
+      mainBlueMat.color.setHex(mAlert ? 0x1e293b : 0x0ea5e9);  mainBlueMat.emissiveIntensity  = mAlert ? 0.04 : 1.3;
+      mainRedMat.color.setHex(mAlert ? 0xef4444 : 0x3f1d1d);   mainRedMat.emissiveIntensity   = mAlert ? 1.35 : 0.04;
+      leftBlueMat.color.setHex(uAlert ? 0x1e293b : 0x0ea5e9);  leftBlueMat.emissiveIntensity  = uAlert ? 0.04 : 1.3;
+      leftRedMat.color.setHex(uAlert ? 0xef4444 : 0x3f1d1d);   leftRedMat.emissiveIntensity   = uAlert ? 1.35 : 0.04;
+      rightBlueMat.color.setHex(gAlert ? 0x1e293b : 0x0ea5e9); rightBlueMat.emissiveIntensity = gAlert ? 0.04 : 1.3;
+      rightRedMat.color.setHex(gAlert ? 0xef4444 : 0x3f1d1d);  rightRedMat.emissiveIntensity  = gAlert ? 1.35 : 0.04;
 
       mistPts.visible = uAlert || gAlert;
       floodPuddle.visible = fp >= 36;
