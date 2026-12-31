@@ -49,7 +49,7 @@ Our website (with separate **Desktop** and **APK Mobile** pages) turns live stre
 ---
 
 ## Hardware Quick Reference
-- **Board #1 (ESP32 — Wi-Fi Telemetry & Safety):** `sketch_may5a.ino` — DHT11 (`GPIO 27`), MQ-135 (`GPIO 32`), Water Level / Flood Sensor (`GPIO 34`), MPU-6050 Quake Sensor (`I2C 0x68`), 2× 1.3" SH1106 OLEDs (`0x3C`, `Wire` 21/22 & `Wire1` 18/19), Screen-1 LCD (`0x27`), Buzzer (`GPIO 25`), 2× Ultrasonic Mist Makers Relay (`GPIO 26`). Live Blynk pins: `V0` (Temp), `V2` (Urban AQI), `V4` (Green AQI), `V5` (Flood %), `V6` (Quake `0`/`1`).
+- **Board #1 (ESP32 — Wi-Fi Telemetry & Safety):** `sketch_may5a.ino` — DHT11 (`GPIO 27`), MQ-135 Urban (`GPIO 32`), optional MQ-135 Green (`GPIO 33`), Water Level / Flood Sensor (`GPIO 34`, alert `≥ 36%`), MPU-6050 Quake Sensor (dedicated Software I2C `GPIO 13/14`, `0x68/0x69`, threshold `0.22g`), LCD #1 (`0x27/0x3F`) + OLED #1 (`0x3C`) on `Wire` (`GPIO 21/22`), OLED #2 (`0x3C`) on `Wire1` (`GPIO 16/17`), Buzzer (`GPIO 25`), 5V Relay for 2× Ultrasonic Mist Makers / Carbon Fan (`GPIO 26`). Live Blynk pins: `v0` (Temp), `v1` (Humidity), `v2` (Urban AQI), `v4` (Green AQI), `v5` (Flood %), `v6` (Quake `0`/`1`).
 - **Board #2 (Arduino Nano — Street Signals & LCD #2):** `sketch_may7a.ino` — 3-road PWM LEDs (`D3/D5`, `D6/D9`, `D10/D11`), Green Corridor 16×2 LCD #2 (`A4/A5`).
 
 ---
