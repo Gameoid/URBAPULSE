@@ -355,16 +355,31 @@
     mistPts.visible = false; root.add(mistPts);
 
     // Wiring
-    const wires = reg(new THREE.Group(), 10); wires.visible = true; root.add(wires);
-    function addWire(pts, col) {
-      const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-      wires.add(new THREE.Mesh(new THREE.TubeGeometry(c, 18, 0.32, 6, false), new THREE.MeshBasicMaterial({ color: col })));
+        const wires = new THREE.Group(); wires.visible = true; root.add(wires);
+    const dynWiresM = [];
+    function rebuildWireM(w, t) {
+      if (w.mesh) { wires.remove(w.mesh); w.mesh.geometry.dispose(); }
+      const a = new THREE.Vector3(w.vA.x, w.vA.y + w.dyA * t, w.vA.z);
+      const b = new THREE.Vector3(w.vB.x, w.vB.y + w.dyB * t, w.vB.z);
+      const mid = a.clone().lerp(b, 0.5);
+      mid.y += 1.5 + Math.abs(w.dyB - w.dyA) * t * 0.1;
+      w.mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, mid, b]), 18, 0.24, 6, false), w.mat);
+      wires.add(w.mesh);
     }
-    addWire([[-5.5, 2.6, -14], [-36.5, 2.6, -1]], 0x22c55e);
-    addWire([[4.5, 2.6, -8.4], [36.5, 2.6, 3]], 0x38bdf8);
-    addWire([[4.5, 2.8, -14], [6.5, 2.6, -26.5]], 0xf59e0b);
-    addWire([[4.5, 2.8, -14], [-6.5, 2.6, -26.5]], 0xf59e0b);
-    addWire([[0, 2.6, 5], [0, 2.6, -4]], 0xef4444);
+    function addWireM(pA, dyA, pB, dyB, c) {
+      const mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 0.18, emissive: c, emissiveIntensity: 0.28 });
+      const w = { vA: new THREE.Vector3(pA[0], pA[1], pA[2]), dyA, vB: new THREE.Vector3(pB[0], pB[1], pB[2]), dyB, mat, mesh: null };
+      rebuildWireM(w, 0); dynWiresM.push(w);
+    }
+    function updateAllWiresM(t) { dynWiresM.forEach(w => rebuildWireM(w, t)); }
+    addWireM([-5.5, 3.0, -14], 20, [-36.5, 4.0, -1], 28, 0x22c55e); // I2C Wire -> Urban Bay
+    addWireM([4.5, 3.0, -8.4], 20, [36.5, 4.0, -1],  28, 0x38bdf8); // I2C Wire1 -> Green Bay
+    addWireM([4.5, 3.1, -14],  20, [6.5, 4.0, -26.5], 0, 0xf59e0b); // Relay -> Mist Right
+    addWireM([4.5, 3.1, -14],  20, [-6.5, 4.0, -26.5], 0, 0xf59e0b); // Relay -> Mist Left
+    addWireM([0, 4.2, 5],      0,  [-5.5, 3.0, -14], 20, 0xef4444); // Solar -> Hub
+    addWireM([-5.5, 2.9, -8],  20, [-25, 2.4, 6],    0,  0x2563eb); // Nano -> Urban LEDs
+    addWireM([-5.5, 2.9, -8],  20, [25, 2.4, 6],     0,  0x2563eb); // Nano -> Green LEDs
+    addWireM([8.8, 3.0, -13.5], 20, [-5.5, 3.0, -11], 20, 0xa855f7); // Water -> ESP32
 
     // Labels
     const labelDefs = [
@@ -427,6 +442,7 @@
     slider.oninput = () => {
       const t = slider.value / 100; exVal.textContent = slider.value + '%';
       explodables.forEach(o => o.position.y = o.userData.baseY + o.userData.explodeY * t);
+      updateAllWiresM(t);
     };
 
     const uBtn = document.getElementById('smokeUrbanBtn'), gBtn = document.getElementById('smokeGreenBtn');
@@ -442,7 +458,7 @@
     };
     const lBtn = document.getElementById('labelsBtn'), wBtn = document.getElementById('wireBtn'), lvBtn = document.getElementById('liveBtn');
     lBtn.onclick = () => { st.labels = !st.labels; labelsLayer.style.display = st.labels ? 'block' : 'none'; lBtn.classList.toggle('on', st.labels); };
-    wBtn.classList.add('active'); wBtn.onclick = () => { st.wire = !st.wire; wires.visible = st.wire; wBtn.classList.toggle('on', st.wire); };
+    wBtn.classList.add('on'); wBtn.onclick = () => { st.wire = !st.wire; wires.visible = st.wire; wBtn.classList.toggle('on', st.wire); };
     lvBtn.onclick = () => {
       st.live = !st.live; lvBtn.classList.toggle('on', st.live);
       if (st.live) poll(); else { syncPill.textContent = 'Manual'; syncPill.classList.remove('live'); }
