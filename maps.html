@@ -2157,5 +2157,58 @@
     })();
   </script>
   <script type="module" src="js/auth.js"></script>
+  <script id="upHazardBannerScript">
+    (function () {
+      const URL_HAZ = "https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v5&v6";
+      const banner = document.createElement("div");
+      banner.id = "upHazardBanner";
+      banner.setAttribute("role", "alert");
+      banner.style.cssText = [
+        "display:none",
+        "position:fixed",
+        "top:calc(env(safe-area-inset-top, 0px) + 74px)",
+        "left:50%",
+        "transform:translateX(-50%)",
+        "z-index:2500",
+        "max-width:min(92vw,460px)",
+        "padding:10px 16px",
+        "border-radius:14px",
+        "font:700 13px/1.35 Inter,system-ui,sans-serif",
+        "text-align:center",
+        "backdrop-filter:blur(12px)",
+        "box-shadow:0 10px 30px rgba(0,0,0,0.55)",
+        "pointer-events:auto"
+      ].join(";");
+      document.body.appendChild(banner);
+
+      async function checkHazards() {
+        try {
+          const res = await fetch(URL_HAZ + "&_=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) return;
+          const d = await res.json();
+          const fp = Number(d.v5 !== undefined ? d.v5 : d.V5) || 0;
+          const q = Number(d.v6 !== undefined ? d.v6 : d.V6) === 1;
+          if (q) {
+            banner.style.display = "block";
+            banner.style.background = "rgba(127,29,29,0.95)";
+            banner.style.border = "1.5px solid #ef4444";
+            banner.style.color = "#fee2e2";
+            banner.textContent = "Earthquake Alert (V6) — Move to an open area away from buildings";
+          } else if (fp >= 50) {
+            banner.style.display = "block";
+            banner.style.background = "rgba(12,74,110,0.95)";
+            banner.style.border = "1.5px solid #38bdf8";
+            banner.style.color = "#e0f2fe";
+            banner.textContent = "Flood Alert (V5): " + Math.round(fp) + "% Waterlogging — Avoid low-lying roads";
+          } else {
+            banner.style.display = "none";
+          }
+        } catch {}
+      }
+
+      checkHazards();
+      setInterval(checkHazards, 10000);
+    })();
+  </script>
 </body>
 </html>
