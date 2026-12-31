@@ -447,8 +447,8 @@
             return g;
         }
         // Moved cleanly onto left & right sidewalks facing their roads!
-        const bsUrban = buildBusStand(-37.2, 20, 0x0284c7); bsUrban.rotation.y = Math.PI / 2;
-        const bsEco   = buildBusStand(37.2, 20, 0x16a34a);  bsEco.rotation.y = -Math.PI / 2;
+        const bsUrban = buildBusStand(-38.0, -26.5, 0x0284c7); bsUrban.rotation.y = 0;
+        const bsEco   = buildBusStand(38.0, -26.5, 0x16a34a);  bsEco.rotation.y = 0;
 
         // 2× 5V 108kHz Ultrasonic Mist Makers flanking the Main Road mist zone
         const mistNozzles = [];
@@ -641,8 +641,8 @@
 
         // Non-Overlapping 3D Labels
         const labelDefs = [
-            { text: 'Urban Bus Stand (Sidewalk)', pos: new THREE.Vector3(-38.5, 11.2, 20), cls: 'amber', explodeY: 0 },
-            { text: 'Eco Bus Stand (Sidewalk)', pos: new THREE.Vector3(38.5, 11.2, 20), cls: 'eco', explodeY: 0 },
+            { text: 'Urban Bus Stand (Sidewalk)', pos: new THREE.Vector3(-38.0, 11.2, -26.5), cls: 'amber', explodeY: 0 },
+            { text: 'Eco Bus Stand (Sidewalk)', pos: new THREE.Vector3(38.0, 11.2, -26.5), cls: 'eco', explodeY: 0 },
             { text: '2× 108kHz Mist Makers', pos: new THREE.Vector3(0, 7.8, -28), cls: 'accent', explodeY: 20 },
             { text: 'Hardware Hub (ESP32 · Nano · DHT11 · MQ-135 · MPU · Relay)', pos: new THREE.Vector3(0, 6.2, -11), cls: 'accent', explodeY: 20 },
             { text: 'Main Solar Array', pos: new THREE.Vector3(0, 11.2, 12), cls: 'eco', explodeY: 28 },
