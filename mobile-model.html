@@ -150,8 +150,8 @@
       <p>Urban & Eco Bus Stands lined up facing Main Road (solar roofs) + 2× 5V 108kHz Ultrasonic Mist Makers on ESP32 Relay (GPIO 26).</p>
     </div>
     <div class="spec-card">
-      <strong>Central Park (Center)</strong>
-      <p>Main Solar Panel Array in the center + flat Control Hub: ESP32 (Wire 21/22, Wire1 18/19), Arduino Nano (3-road PWM LEDs + LCD #2), MPU-6050 (0x68), 5V Relay, Buzzer (GPIO 25).</p>
+      <strong>SolarBreeze Park (Center)</strong>
+      <p>Main Solar Panel Array in the center + flat Control Hub: ESP32 (Wire 21/22, Wire1 16/17), Arduino Nano (3-road PWM LEDs + LCD #2), MPU-6050 (13/14, 0x68), 5V Relay, Buzzer (GPIO 25).</p>
     </div>
     <div class="spec-card">
       <strong>Urban Road Bay (Left)</strong>
@@ -253,7 +253,7 @@
       box(4.5, 0.16, 0.8, 0xfacc15, x, 2.08, -37, roads); led(x, 2.45, -37, mLeds);
     }
 
-    // Central Park + Main Solar Array + Control Hub
+    // SolarBreeze Park + Main Solar Array + Control Hub
     const park = new THREE.Group(); root.add(park);
     box(28, 0.28, 66, 0x86efac, 0, 1.74, 12, park);
     box(2.6, 0.32, 62, 0xe2e8f0, 0, 1.78, 12, park);
@@ -274,7 +274,7 @@
     // Hardware-only explode layer (Control Hub + Sensors)
     const hwGroup = reg(new THREE.Group(), 20);
     root.add(hwGroup);
-    const hub = new THREE.Group(); hub.position.set(0, 2.0, -11);
+    const hub = new THREE.Group(); hub.position.set(0, 2.0, 18);
     box(2.6, 1.9, 1.7, 0x0ea5e9, 0.2, 1.5, -3.2, hub); // DHT11
     box(3.0, 0.6, 3.0, 0xdc2626, 0.2, 0.9, 2.8, hub);  // MQ-135 PCB
     box(2.2, 0.45, 4.0, 0xef4444, 8.8, 0.9, -2.5, hub); // Water PCB
@@ -362,7 +362,7 @@
       const a = new THREE.Vector3(w.vA.x, w.vA.y + w.dyA * t, w.vA.z);
       const b = new THREE.Vector3(w.vB.x, w.vB.y + w.dyB * t, w.vB.z);
       const mid = a.clone().lerp(b, 0.5);
-      mid.y += 1.5 + Math.abs(w.dyB - w.dyA) * t * 0.1;
+      mid.y += 0.12 + (t > 0.02 ? Math.abs(w.dyB - w.dyA) * t * 0.08 : 0);
       w.mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, mid, b]), 18, 0.24, 6, false), w.mat);
       wires.add(w.mesh);
     }
