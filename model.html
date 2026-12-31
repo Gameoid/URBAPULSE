@@ -324,7 +324,7 @@
             makeLed(x, 2.45, -37, mainLeds);
         }
 
-        // 3. Central Park + Main Solar Panel Array (Center) + Flat Control Hub
+        // 3. SolarBreeze Park + Main Solar Panel Array (Center) + Flat Control Hub
         const parkGroup = new THREE.Group(); // Grounded terrain & park layer
         root.add(parkGroup);
 
@@ -333,7 +333,7 @@
         box(2.6, 0.32, 62, 0xe2e8f0, 0, 1.78, 12, parkGroup);
         box(24, 0.32, 2.6, 0xe2e8f0, 0, 1.78, 12, parkGroup);
 
-        // Main Solar Panel Array mounted right in the middle of Central Park
+        // Main Solar Panel Array mounted right in the middle of SolarBreeze Park
         const solarGroup = new THREE.Group();
         solarGroup.position.set(0, 2.0, 12);
         parkGroup.add(solarGroup);
@@ -344,7 +344,8 @@
         box(1.2, 2.8, 1.2, 0x475569, 4.5, 1.9, 3.5, solarGroup);
 
         const panelPivot = new THREE.Group();
-        panelPivot.position.set(0, 4.4, 0.5);
+        panelPivot.position.set(0, 4.8, 0.0);
+        panelPivot.scale.set(1.38, 1.0, 1.38);
         panelPivot.rotation.x = 0.28;
         solarGroup.add(panelPivot);
         box(18, 0.6, 13, 0xe2e8f0, 0, 0, 0, panelPivot); // Aluminum frame
@@ -373,7 +374,7 @@
         root.add(hardwareGroup);
 
         const hubGroup = new THREE.Group();
-        hubGroup.position.set(0, 2.0, -11);
+        hubGroup.position.set(0, 2.0, 18);
         hardwareGroup.add(hubGroup);
         box(24, 0.7, 15.5, 0xf8fafc, 0, 0.35, 0, hubGroup); // Clear acrylic mounting tray
         // ESP32 DevKit (dark matte PCB + brushed metallic RF shield)
@@ -464,8 +465,8 @@
             hardwareGroup.add(g);
             mistNozzles.push(new THREE.Vector3(x, 5.2, z));
         }
-        buildMistMaker(-6.5, -26.5);
-        buildMistMaker(6.5, -26.5);
+        buildMistMaker(-37.0, 10.5);
+        buildMistMaker(37.0, 10.5);
 
         // 5. Left Flank (Urbanised City Buildings) & Right Flank (Lush Green Corridor)
         const flankGroup = new THREE.Group(); // Grounded buildings & trees
@@ -610,44 +611,51 @@
         root.add(mistPts);
 
         // Visible Color-Coded Surface Wiring (Toggleable)
-        const wireGroup = regExplode(new THREE.Group(), 10);
+        const wireGroup = new THREE.Group();
         wireGroup.visible = true;
         root.add(wireGroup);
-        function addWire(pts, color) {
-            const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-            const tube = new THREE.Mesh(
-                new THREE.TubeGeometry(curve, 24, 0.28, 6, false),
-                new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.15, emissive: color, emissiveIntensity: 0.25 })
-            );
-            wireGroup.add(tube);
-        }
-        // Wire1 (GPIO 21/22 -> Urban LCD + OLED)
-        addWire([[-5.5, 2.6, -14], [-18, 2.5, -14], [-36.5, 2.6, -1]], 0x22c55e);
-        // Wire2 (GPIO 18/19 -> Green OLED + MPU)
-        addWire([[4.5, 2.6, -8.4], [18, 2.5, -8.4], [36.5, 2.6, 3]], 0x38bdf8);
-        // Relay -> 2x Mist Makers
-        addWire([[4.5, 2.8, -14], [6.5, 2.6, -26.5]], 0xf59e0b);
-        addWire([[4.5, 2.8, -14], [-6.5, 2.6, -26.5]], 0xf59e0b);
-        // Solar Array -> Hub Power
-        addWire([[0, 2.6, 5], [0, 2.6, -4]], 0xef4444);
-        // Additional hardware wires (DHT11, MQ-135, Buzzer, LED dividers)
-        addWire([[0.2, 2.7, -14.6], [-5.5, 2.7, -14.5]], 0x0ea5e9); // DHT11 -> ESP32
-        addWire([[0.2, 2.7, -8.0], [-5.5, 2.7, -12.5]], 0xf97316);  // MQ-135 -> ESP32
-        addWire([[9.2, 2.7, -7.8], [-5.5, 2.7, -11.0]], 0xec4899);  // Buzzer -> ESP32
-        addWire([[-6.0, 2.6, -7.9], [-18, 2.5, -2], [-25, 2.4, 2]], 0x2563eb); // Nano -> Urban LEDs
-        addWire([[-6.0, 2.6, -7.9], [16, 2.5, -2], [25, 2.4, 2]], 0x2563eb);   // Nano -> Green LEDs
-        // Water Sensor -> ESP32 GPIO 34
-        addWire([[-33.7, 2.4, 8.5], [-16, 2.4, 8.5], [-5.5, 2.6, -11]], 0xa855f7);
 
-        // Non-Overlapping 3D Labels
+        const dynWires = [];
+        function addAttachedWire(pA, dyA, pB, dyB, color, midLift = 0.14) {
+            const mat = new THREE.MeshStandardMaterial({
+                color, roughness: 0.34, metalness: 0.16, emissive: color, emissiveIntensity: 0.25
+            });
+            const vA = new THREE.Vector3(pA[0], pA[1], pA[2]);
+            const vB = new THREE.Vector3(pB[0], pB[1], pB[2]);
+            const wObj = { vA, dyA, vB, dyB, midLift, mat, mesh: null };
+            rebuildWire(wObj, 0);
+            dynWires.push(wObj);
+        }
+        function rebuildWire(w, t) {
+            if (w.mesh) { wireGroup.remove(w.mesh); w.mesh.geometry.dispose(); }
+            const a = new THREE.Vector3(w.vA.x, w.vA.y + w.dyA * t, w.vA.z);
+            const b = new THREE.Vector3(w.vB.x, w.vB.y + w.dyB * t, w.vB.z);
+            const mid = a.clone().lerp(b, 0.5);
+            mid.y += w.midLift + (t > 0.02 ? Math.abs(w.dyB - w.dyA) * t * 0.08 : 0);
+            const curve = new THREE.CatmullRomCurve3([a, mid, b]);
+            w.mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.22, 6, false), w.mat);
+            wireGroup.add(w.mesh);
+        }
+        function updateAllWires(t) { dynWires.forEach(w => rebuildWire(w, t)); }
+
+        // Grounded at y=2.2 when Explode=0%, lifts attached as you explode!
+        addAttachedWire([-6.0, 2.2, 16.0], 20, [-36.5, 2.2, -1],   28, 0x22c55e, 0.12); // Wire (21/22) -> Urban LCD+OLED+S
+        addAttachedWire([4.4,  2.2, 16.0], 20, [36.5,  2.2, -1],   28, 0x38bdf8, 0.12); // Wire1 (16/17) -> Green OLED+S
+        addAttachedWire([4.8,  2.2, 16.0], 20, [37.0,  2.2, 10.5], 20, 0xf59e0b, 0.12); // Relay -> Right Mist Maker
+        addAttachedWire([-4.8, 2.2, 16.0], 20, [-37.0, 2.2, 10.5], 20, 0xf59e0b, 0.12); // Relay -> Left Mist Maker
+        addAttachedWire([0,    2.2, 4.0],  28, [0,     2.2, 15.0], 20, 0xef4444, 0.12); // Bigger Solar (SP) -> MC Power
+        addAttachedWire([-6.0, 2.2, 20.0], 20, [-25.0, 2.2, 6.0],   0, 0x2563eb, 0.10); // Nano PWM -> Urban Side LEDs
+        addAttachedWire([6.0,  2.2, 20.0], 20, [25.0,  2.2, 6.0],   0, 0x2563eb, 0.10); // Nano PWM -> Green Side LEDs
+        addAttachedWire([-37,  2.2, 8.0],  28, [-6.0,  2.2, 18.0], 20, 0xa855f7, 0.12); // Side Water Sensor -> ESP32 GPIO 34
+
         const labelDefs = [
-            { text: 'Urban Bus Stand (Sidewalk)', pos: new THREE.Vector3(-38.0, 11.2, -26.5), cls: 'amber', explodeY: 0 },
-            { text: 'Eco Bus Stand (Sidewalk)', pos: new THREE.Vector3(38.0, 11.2, -26.5), cls: 'eco', explodeY: 0 },
-            { text: '2× 108kHz Mist Makers', pos: new THREE.Vector3(0, 7.8, -28), cls: 'accent', explodeY: 20 },
-            { text: 'Hardware Hub (ESP32 · Nano · DHT11 · MQ-135 · MPU · Relay)', pos: new THREE.Vector3(0, 6.2, -11), cls: 'accent', explodeY: 20 },
-            { text: 'Main Solar Array', pos: new THREE.Vector3(0, 11.2, 12), cls: 'eco', explodeY: 28 },
-            { text: 'Urban Bay: LCD + OLED + Water', pos: new THREE.Vector3(-36.5, 10.0, -1), cls: 'warn', explodeY: 28 },
-            { text: 'Green Bay: LCD + OLED', pos: new THREE.Vector3(36.5, 10.0, -1), cls: 'eco', explodeY: 28 }
+            { text: 'SolarBreeze Park', pos: new THREE.Vector3(0, 9.8, -22), cls: 'eco', explodeY: 0 },
+            { text: 'SP · Solar Panel Array', pos: new THREE.Vector3(0, 12.2, 0), cls: 'accent', explodeY: 28 },
+            { text: 'MC · ESP32 · Nano · Relay · MPU · Buzzer', pos: new THREE.Vector3(0, 6.2, 18), cls: 'accent', explodeY: 20 },
+            { text: 'S · Urban Sensors + Mist + LCD/OLED', pos: new THREE.Vector3(-37.5, 10.2, 4), cls: 'warn', explodeY: 24 },
+            { text: 'S · Green Sensors + Mist + LCD/OLED', pos: new THREE.Vector3(37.5, 10.2, 4), cls: 'eco', explodeY: 24 },
+            { text: 'Urban Bus Stand', pos: new THREE.Vector3(-38.0, 11.2, -26.5), cls: 'amber', explodeY: 0 },
+            { text: 'Eco Bus Stand', pos: new THREE.Vector3(38.0, 11.2, -26.5), cls: 'eco', explodeY: 0 }
         ];
         const labelEls = labelDefs.map(d => {
             const el = document.createElement('div');
@@ -663,14 +671,14 @@
                 id: 'hub', name: 'Central Control Hub', sub: 'ESP32 · Nano · MPU-6050 · Relay', tag: 'Core',
                 kicker: 'FLAT SURFACE HUB (CENTRAL PARK)',
                 desc: 'Zero-soldering dual-microcontroller architecture powered via VIN 5V. ESP32 runs dual I2C buses (Wire 21/22 & Wire1 18/19), Blynk telemetry, and relay/buzzer triggers; Arduino Nano drives all 3 road PWM LED strips and LCD #2.',
-                specs: [['ESP32 I2C #1', 'GPIO 21 / 22'], ['ESP32 I2C #2', 'GPIO 18 / 19'], ['Sensors', 'DHT11 · 2×MQ · Water'], ['Actuators', 'Relay 26 · Buzzer 25']],
+                specs: [['ESP32 I2C #1', 'GPIO 21 / 22'], ['ESP32 I2C #2', 'GPIO 16 / 17'], ['Sensors', 'DHT11 · 2×MQ · Water'], ['Actuators', 'Relay 26 · Buzzer 25']],
                 cam: [0, 34, 24], target: [0, 2, -11]
             },
             {
-                id: 'solar', name: 'Central Park Main Solar Array', sub: 'Mounted in Park Center', tag: 'Power',
+                id: 'solar', name: 'SolarBreeze Park Main Solar Array', sub: 'Mounted in Park Center', tag: 'Power',
                 kicker: 'CLEAN ENERGY CORE',
-                desc: 'Main photovoltaic array mounted centrally inside Central Park, feeding the 5V power bus while shading the central greenery.',
-                specs: [['Position', 'Central Park (Center)'], ['Bus Stands', 'Solar Roofs Upfront'], ['Wiring', 'Visible Surface Bus'], ['Footprint', '100 × 100 cm Base']],
+                desc: 'Main photovoltaic array mounted centrally inside SolarBreeze Park, feeding the 5V power bus while shading the central greenery.',
+                specs: [['Position', 'SolarBreeze Park (Center)'], ['Bus Stands', 'Solar Roofs Upfront'], ['Wiring', 'Visible Surface Bus'], ['Footprint', '100 × 100 cm Base']],
                 cam: [26, 30, 36], target: [0, 4, 12]
             },
             {
