@@ -150,7 +150,7 @@
         <div class="page-top">
             <div>
                 <h1>3D Prototype Anatomy (100 × 100 cm)</h1>
-                <p class="page-sub">Main-Road Bus Stands · Central Park Solar Array · Dual 16×2 LCD (Air/Heat) + 1.3" SH1106 OLED (Quake/Flood) · Live Blynk Sync</p>
+                <p class="page-sub">Sidewalk Bus Stands · 3D Terrain · Hardware-Only Explode Anatomy · Dual LCD + SH1106 OLED · Live Blynk Sync</p>
             </div>
         </div>
 
@@ -178,7 +178,7 @@
                         </div>
                         <button class="close-insp-btn" id="closeInspBtn" aria-label="Close">✕</button>
                     </div>
-                    <p class="inspector-desc" id="inspDesc">Click any subsystem below to inspect the redesigned layout: Main-Road bus stands upfront, Central Park main solar array, dual LCD + SH1106 OLED road bays, 2× ultrasonic mist makers, and NTAG213 NFC tap zone.</p>
+                    <p class="inspector-desc" id="inspDesc">Drag Explode to lift ONLY the hardware components, displays, solar array, and color-coded wiring above the grounded 3D city model. Bus stands sit cleanly on both sidewalks.</p>
                     <div class="spec-grid" id="inspSpecs"></div>
                     <div class="part-list" id="partList"></div>
                 </aside>
@@ -220,12 +220,12 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.setClearColor(0xffffff, 1);
+        renderer.setClearColor(0xf1f5f9, 1);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.02;
+        renderer.toneMappingExposure = 1.08;
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0xffffff, 0.0028);
+        scene.fog = new THREE.FogExp2(0xf1f5f9, 0.0022);
         const root = new THREE.Group();
         scene.add(root);
 
@@ -289,7 +289,7 @@
         box(1.2, 1.8, 101.6, 0x334155, 50.6, 0.9, 0, baseGroup);
 
         // 2. Roads + White Sidewalks + Yellow Dividers + Red/Blue 5mm LEDs
-        const roadGroup = regExplode(new THREE.Group(), 6);
+        const roadGroup = new THREE.Group(); // Grounded city layer
         root.add(roadGroup);
 
         // Left Urban Road (x = -25, z = -34..46)
@@ -325,7 +325,7 @@
         }
 
         // 3. Central Park + Main Solar Panel Array (Center) + Flat Control Hub
-        const parkGroup = regExplode(new THREE.Group(), 12);
+        const parkGroup = new THREE.Group(); // Grounded terrain & park layer
         root.add(parkGroup);
 
         // Park walkways & lawn border
@@ -352,23 +352,64 @@
         for (let gx = -6; gx <= 6; gx += 3) box(0.18, 0.75, 11.8, 0x93c5fd, gx, 0.1, 0, panelPivot);
         for (let gz = -4; gz <= 4; gz += 4) box(16.8, 0.75, 0.18, 0x93c5fd, 0, 0.1, gz, panelPivot);
 
-        // Flat Surface-Mounted Control Hub (north of solar array, inside Central Park)
+        // 3D Sculpted Low-Poly Terrain Mounds (Grounded Park Relief)
+        const moundMat1 = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.86, metalness: 0.02, flatShading: true });
+        const moundMat2 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.84, metalness: 0.02, flatShading: true });
+        function addMound(x, z, rx, ry, rz, mat) {
+            const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), mat);
+            mound.scale.set(rx, ry, rz);
+            mound.position.set(x, 1.55, z);
+            mound.receiveShadow = true;
+            parkGroup.add(mound);
+        }
+        addMound(-10.5, 31, 6.2, 2.4, 7.5, moundMat1);
+        addMound(10.5, 31, 6.2, 2.4, 7.5, moundMat2);
+        addMound(41, 34, 7.5, 3.0, 9.5, moundMat1);
+        addMound(41, -18, 7.0, 2.7, 8.5, moundMat2);
+        addMound(0, 40, 12.5, 1.9, 5.5, moundMat2);
+
+        // Hardware Layer 2: Control Hub + Sensors (EXPLODES cleanly above grounded city!)
+        const hardwareGroup = regExplode(new THREE.Group(), 20);
+        root.add(hardwareGroup);
+
         const hubGroup = new THREE.Group();
         hubGroup.position.set(0, 2.0, -11);
-        parkGroup.add(hubGroup);
-        box(22, 0.7, 14, 0xf8fafc, 0, 0.35, 0, hubGroup); // Acrylic tray
-        box(7.5, 1.1, 4.2, 0x1e293b, -5.5, 1.1, -3, hubGroup); // ESP32 Dev Module
-        box(5.5, 0.9, 2.6, 0x1d4ed8, -5.5, 1.0, 2.8, hubGroup); // Arduino Nano
-        box(5.0, 1.6, 3.6, 0x2563eb, 4.5, 1.35, -3, hubGroup); // 5V Relay Module
-        box(3.4, 0.7, 3.0, 0x0ea5e9, 4.5, 0.95, 2.6, hubGroup); // MPU-6050 Gyro/Accel
-        // Active Buzzer cylinder
+        hardwareGroup.add(hubGroup);
+        box(24, 0.7, 15.5, 0xf8fafc, 0, 0.35, 0, hubGroup); // Clear acrylic mounting tray
+        // ESP32 DevKit (dark matte PCB + brushed metallic RF shield)
+        box(8.0, 1.0, 4.4, 0x0f172a, -6.0, 1.1, -3.5, hubGroup);
+        const rfShield = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.45, 3.2), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.22 }));
+        rfShield.position.set(-6.6, 1.82, -3.5); hubGroup.add(rfShield);
+        // Arduino Nano (vibrant teal/blue PCB + mini-USB)
+        box(6.0, 0.9, 2.8, 0x0284c7, -6.0, 1.0, 3.1, hubGroup);
+        const nanoUsb = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 1.4), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.2 }));
+        nanoUsb.position.set(-8.6, 1.35, 3.1); hubGroup.add(nanoUsb);
+        // 5V Relay Module (electric blue relay cube)
+        box(5.4, 1.8, 3.8, 0x2563eb, 4.8, 1.45, -3.5, hubGroup);
+        // MPU-6050 Quake Sensor (bright cyan PCB + QFN chip)
+        box(3.6, 0.65, 3.2, 0x06b6d4, 4.4, 0.95, 3.0, hubGroup);
+        box(1.1, 0.35, 1.1, 0x1e293b, 4.4, 1.4, 3.0, hubGroup);
+        // DHT11 Temp/Humidity Sensor (signature vibrant sky-blue housing)
+        box(2.8, 2.1, 1.8, 0x0ea5e9, 0.2, 1.55, -3.6, hubGroup);
+        // MQ-135 Gas/AQI Sensor (red PCB + stainless mesh dome)
+        box(3.2, 0.6, 3.2, 0xdc2626, 0.2, 0.95, 3.0, hubGroup);
+        const mqDome = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.1, 1.6, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.82, roughness: 0.28 }));
+        mqDome.position.set(0.2, 2.0, 3.0); hubGroup.add(mqDome);
+        // Water Level / Flood Sensor (red PCB + gold trace fingers)
+        box(2.4, 0.5, 4.4, 0xef4444, 9.2, 0.9, -2.5, hubGroup);
+        box(1.8, 0.15, 3.6, 0xfacc15, 9.2, 1.2, -2.5, hubGroup);
+        // Active Buzzer (matte black cylinder + chrome center)
         const buz = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.1, 1.1, 1.3, 16),
-            new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+            new THREE.CylinderGeometry(1.15, 1.15, 1.4, 18),
+            new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.38, metalness: 0.2 })
         );
-        buz.position.set(9.2, 1.25, 2.5);
+        buz.position.set(9.2, 1.35, 3.2);
         hubGroup.add(buz);
 
+        // Solar Array lifts smoothly in Hardware Layer 3 when exploding
+        const solarFloat = regExplode(new THREE.Group(), 28);
+        root.add(solarFloat);
+        solarFloat.add(panelPivot);
         // Park trees (south of solar array)
         function addTree(x, z, scale = 1, parent = parkGroup) {
             const g = new THREE.Group();
@@ -385,7 +426,7 @@
         addTree(-8.5, 39, 0.85); addTree(8.5, 39, 0.85);
 
         // 4. Main-Road-Facing Bus Stands (Upfront, lined with Top Main Road) + 2× Ultrasonic Mist Makers
-        const mainRoadFeatures = regExplode(new THREE.Group(), 18);
+        const mainRoadFeatures = new THREE.Group(); // Grounded sidewalk bus stands
         root.add(mainRoadFeatures);
 
         function buildBusStand(x, z, roofColor) {
@@ -405,9 +446,9 @@
             mainRoadFeatures.add(g);
             return g;
         }
-        // Lined up along the Main Road upfront (facing -Z toward Main Road)
-        buildBusStand(-23, -25.2, 0x334155); // Urban Bus Stand
-        buildBusStand(23, -25.2, 0x15803d);  // Eco Bus Stand
+        // Moved cleanly onto left & right sidewalks facing their roads!
+        const bsUrban = buildBusStand(-37.2, 20, 0x0284c7); bsUrban.rotation.y = Math.PI / 2;
+        const bsEco   = buildBusStand(37.2, 20, 0x16a34a);  bsEco.rotation.y = -Math.PI / 2;
 
         // 2× 5V 108kHz Ultrasonic Mist Makers flanking the Main Road mist zone
         const mistNozzles = [];
@@ -420,14 +461,14 @@
                 new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.3 })
             );
             disc.position.y = 3.0; g.add(disc);
-            mainRoadFeatures.add(g);
+            hardwareGroup.add(g);
             mistNozzles.push(new THREE.Vector3(x, 5.2, z));
         }
         buildMistMaker(-6.5, -26.5);
         buildMistMaker(6.5, -26.5);
 
         // 5. Left Flank (Urbanised City Buildings) & Right Flank (Lush Green Corridor)
-        const flankGroup = regExplode(new THREE.Group(), 15);
+        const flankGroup = new THREE.Group(); // Grounded buildings & trees
         root.add(flankGroup);
 
         function buildTower(x, z, w, h, d, color) {
@@ -452,7 +493,7 @@
         pineSpots.forEach(([px, pz], idx) => addTree(px, pz, idx % 2 === 0 ? 1.15 : 0.9, flankGroup));
 
         // 6. Dual Display Bays on BOTH Roads (16x2 LCD + 1.3" Blue SH1106 OLED facing their roads)
-        const displayGroup = regExplode(new THREE.Group(), 22);
+        const displayGroup = regExplode(new THREE.Group(), 28); // Hardware Layer 3: Displays
         root.add(displayGroup);
 
         function createScreenTex(w, h, bg, border, lines, textColor) {
@@ -525,23 +566,7 @@
         // Right Green Bay at x=+36.5 facing -X (toward Green Corridor)
         buildDisplayBay(36.5, -1, -1, lcdGreenTex, oledGreenTex, false);
 
-        // Front-Right Corner NTAG213 NFC Sticker Tag
-        const nfcGroup = regExplode(new THREE.Group(), 8);
-        nfcGroup.position.set(38, 1.75, 44);
-        root.add(nfcGroup);
-        const nfcDisc = new THREE.Mesh(
-            new THREE.CylinderGeometry(3.2, 3.2, 0.25, 24),
-            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
-        );
-        nfcGroup.add(nfcDisc);
-        const nfcRing = new THREE.Mesh(
-            new THREE.RingGeometry(1.4, 2.2, 24),
-            new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide })
-        );
-        nfcRing.rotation.x = -Math.PI / 2; nfcRing.position.y = 0.16;
-        nfcGroup.add(nfcRing);
-
-        // Animated Cars
+// Animated Cars
         const cars = [];
         function makeCar(x, z, color, dir, axis) {
             const g = new THREE.Group();
@@ -585,14 +610,14 @@
         root.add(mistPts);
 
         // Visible Color-Coded Surface Wiring (Toggleable)
-        const wireGroup = new THREE.Group();
-        wireGroup.visible = false;
+        const wireGroup = regExplode(new THREE.Group(), 10);
+        wireGroup.visible = true;
         root.add(wireGroup);
         function addWire(pts, color) {
             const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
             const tube = new THREE.Mesh(
                 new THREE.TubeGeometry(curve, 24, 0.28, 6, false),
-                new THREE.MeshBasicMaterial({ color })
+                new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.15, emissive: color, emissiveIntensity: 0.25 })
             );
             wireGroup.add(tube);
         }
@@ -605,19 +630,24 @@
         addWire([[4.5, 2.8, -14], [-6.5, 2.6, -26.5]], 0xf59e0b);
         // Solar Array -> Hub Power
         addWire([[0, 2.6, 5], [0, 2.6, -4]], 0xef4444);
+        // Additional hardware wires (DHT11, MQ-135, Buzzer, LED dividers)
+        addWire([[0.2, 2.7, -14.6], [-5.5, 2.7, -14.5]], 0x0ea5e9); // DHT11 -> ESP32
+        addWire([[0.2, 2.7, -8.0], [-5.5, 2.7, -12.5]], 0xf97316);  // MQ-135 -> ESP32
+        addWire([[9.2, 2.7, -7.8], [-5.5, 2.7, -11.0]], 0xec4899);  // Buzzer -> ESP32
+        addWire([[-6.0, 2.6, -7.9], [-18, 2.5, -2], [-25, 2.4, 2]], 0x2563eb); // Nano -> Urban LEDs
+        addWire([[-6.0, 2.6, -7.9], [16, 2.5, -2], [25, 2.4, 2]], 0x2563eb);   // Nano -> Green LEDs
         // Water Sensor -> ESP32 GPIO 34
         addWire([[-33.7, 2.4, 8.5], [-16, 2.4, 8.5], [-5.5, 2.6, -11]], 0xa855f7);
 
         // Non-Overlapping 3D Labels
         const labelDefs = [
-            { text: 'Urban Bus Stand (Main Rd)', pos: new THREE.Vector3(-23, 10.5, -25), cls: 'amber' },
-            { text: 'Eco Bus Stand (Main Rd)', pos: new THREE.Vector3(23, 10.5, -25), cls: 'eco' },
-            { text: '2× 108kHz Mist Makers', pos: new THREE.Vector3(0, 7.5, -28), cls: 'accent' },
-            { text: 'Control Hub (ESP32 · Nano · MPU · Relay)', pos: new THREE.Vector3(0, 5.2, -11), cls: 'accent' },
-            { text: 'Central Park · Main Solar Array', pos: new THREE.Vector3(0, 10.5, 12), cls: 'eco' },
-            { text: 'Urban Bay: LCD + SH1106 OLED + Water', pos: new THREE.Vector3(-36.5, 9.2, -1), cls: 'warn' },
-            { text: 'Green Bay: LCD + SH1106 OLED', pos: new THREE.Vector3(36.5, 9.2, -1), cls: 'eco' },
-            { text: 'NTAG213 NFC Tap', pos: new THREE.Vector3(38, 4.6, 44), cls: 'accent' }
+            { text: 'Urban Bus Stand (Sidewalk)', pos: new THREE.Vector3(-38.5, 11.2, 20), cls: 'amber', explodeY: 0 },
+            { text: 'Eco Bus Stand (Sidewalk)', pos: new THREE.Vector3(38.5, 11.2, 20), cls: 'eco', explodeY: 0 },
+            { text: '2× 108kHz Mist Makers', pos: new THREE.Vector3(0, 7.8, -28), cls: 'accent', explodeY: 20 },
+            { text: 'Hardware Hub (ESP32 · Nano · DHT11 · MQ-135 · MPU · Relay)', pos: new THREE.Vector3(0, 6.2, -11), cls: 'accent', explodeY: 20 },
+            { text: 'Main Solar Array', pos: new THREE.Vector3(0, 11.2, 12), cls: 'eco', explodeY: 28 },
+            { text: 'Urban Bay: LCD + OLED + Water', pos: new THREE.Vector3(-36.5, 10.0, -1), cls: 'warn', explodeY: 28 },
+            { text: 'Green Bay: LCD + OLED', pos: new THREE.Vector3(36.5, 10.0, -1), cls: 'eco', explodeY: 28 }
         ];
         const labelEls = labelDefs.map(d => {
             const el = document.createElement('div');
@@ -874,7 +904,7 @@
                 const w = stage.clientWidth, h = stage.clientHeight;
                 labelEls.forEach(item => {
                     vTmp.copy(item.pos);
-                    vTmp.y += (explodeSlider.value / 100) * 12;
+                    vTmp.y += (explodeSlider.value / 100) * (item.explodeY || 0);
                     vTmp.project(camera);
                     const vis = vTmp.z < 1 && vTmp.x > -0.95 && vTmp.x < 0.95 && vTmp.y > -0.95 && vTmp.y < 0.95;
                     item.el.style.display = vis ? 'block' : 'none';
