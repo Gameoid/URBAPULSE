@@ -121,7 +121,7 @@
         <button type="button" class="ctrl-btn" id="clearBtn">Clear</button>
         <button type="button" class="ctrl-btn on" id="labelsBtn">Labels: ON</button>
         <button type="button" class="ctrl-btn on" id="wireBtn">Wiring: ON</button>
-        <button type="button" class="ctrl-btn" id="liveBtn">Live Sync: OFF</button>
+        <button type="button" class="ctrl-btn on" id="liveBtn">Live Sync: ON</button>
         <button type="button" class="ctrl-btn" id="resetBtn">Reset View</button>
       </div>
     </div>
@@ -252,12 +252,12 @@
 
     // Yellow & black striped center dividers on ALL 3 roads (9 LEDs Main, 6 LEDs each Side Road)
     for (let x = -46; x <= 46; x += 4.0) {
-      addBox(3.8, 0.28, 1.35, (Math.floor((x + 50) / 4) % 2 === 0) ? 0xfacc15 : 0x0f172a, x, 0.34, 39, city, { roughness: 0.55, cast: false });
+      addBox(4.1, 0.32, 1.45, 0xfacc15, x, 0.34, 39, city, { roughness: 0.48, cast: false });
     }
     for (let z = -42; z <= 28; z += 4.0) {
-      const col = (Math.floor((z + 46) / 4) % 2 === 0) ? 0xfacc15 : 0x0f172a;
-      addBox(1.35, 0.28, 3.8, col, -23, 0.34, z, city, { roughness: 0.55, cast: false });
-      addBox(1.35, 0.28, 3.8, col,  23, 0.34, z, city, { roughness: 0.55, cast: false });
+      const col = 0xfacc15;
+      addBox(1.45, 0.32, 4.1, col, -23, 0.34, z, city, { roughness: 0.48, cast: false });
+      addBox(1.45, 0.32, 4.1, col,  23, 0.34, z, city, { roughness: 0.48, cast: false });
     }
 
     // Glowing status LEDs down the middle of every divider: 9 on Main, 6 on Left Side, 6 on Right Side
@@ -808,7 +808,7 @@
     });
 
     // ==================== STATE, CONTROLS & BLYNK ====================
-    const state = { uSmoke: false, gSmoke: false, quake: false, flood: false, labels: true, wire: true, live: false, temp: 24.5, uAqi: 118, gAqi: 46, floodPct: 0 };
+    const state = { uSmoke: false, gSmoke: false, quake: false, flood: false, labels: true, wire: true, live: true, temp: 24.5, uAqi: 118, gAqi: 46, floodPct: 0 };
     const uPill = document.getElementById("urbanPill"), gPill = document.getElementById("greenPill"), sPill = document.getElementById("safetyPill"), syncPill = document.getElementById("syncPill");
 
     function updateUI() {
@@ -824,8 +824,8 @@
       sPill.classList.toggle("alert", state.quake);
       sPill.classList.toggle("flood", !state.quake && fp >= 36);
 
-      const uAlert = state.uSmoke || uA >= 185 || state.quake || fp >= 36;
-      const gAlert = state.gSmoke || gA >= 185 || state.quake;
+      const uAlert = state.uSmoke || uA >= 185 || state.temp >= 38 || state.quake || fp >= 36;
+      const gAlert = state.gSmoke || gA >= 185 || state.temp >= 38 || state.quake;
       mainLedMat.color.setHex((uAlert || gAlert) ? 0xef4444 : 0x0ea5e9);
       mainLedMat.emissive.setHex((uAlert || gAlert) ? 0xef4444 : 0x0ea5e9);
       urbanLedMat.color.setHex(uAlert ? 0xef4444 : 0x0ea5e9);
@@ -903,7 +903,7 @@
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
     window.addEventListener("resize", resize);
-    resize(); updateUI();
+    resize(); updateUI(); if (state.live) { pollBlynk(); liveTimer = setInterval(pollBlynk, 2500); }
 
     const vTmp = new THREE.Vector3();
     function animate() {
