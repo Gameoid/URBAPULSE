@@ -88,6 +88,24 @@
                 </div>
                 <p class="metric-value"><span id="ppm-val">410</span><span class="metric-unit">PPM</span></p>
             </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <p class="metric-label">Waterlogging / Flood (V5)</p>
+                    <span class="status-tag tag-safe" id="flood-tag">Dry</span>
+                </div>
+                <p class="metric-value"><span id="flood-val">0</span><span class="metric-unit">%</span></p>
+                <p id="flood-note" style="font-size: 0.875rem; margin: 10px 0 0; color: var(--text-muted);">Road Drainage: Clear (GPIO 34)</p>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <p class="metric-label">Earthquake / Seismic (V6)</p>
+                    <span class="status-tag tag-safe" id="quake-tag">Stable</span>
+                </div>
+                <p class="metric-value"><span id="quake-val">0.02</span><span class="metric-unit">g</span></p>
+                <p id="quake-note" style="font-size: 0.875rem; margin: 10px 0 0; color: var(--text-muted);">MPU-6050 Tremor Monitor: Normal</p>
+            </div>
         </div>
 
         <section class="history-panel">
@@ -130,7 +148,7 @@
         const latestRef = ref(db, 'telemetry/latest');
 
         const BLYNK_TOKEN = "CKoY_lFmYduxAk27b24SPN-6FG5K-Peq";
-        const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2`;
+        const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2&v5&v6`;
         let lastLoggedAt = 0;
         let lastLiveTs = 0;
         let lastTempC = NaN;
@@ -152,6 +170,44 @@
             } else {
                 dot.style.backgroundColor = 'var(--danger)'; dot.style.boxShadow = '0 0 10px var(--danger)';
                 lbl.style.color = 'var(--danger)'; lbl.innerText = 'OFFLINE • ' + (ageMin >= 60 ? Math.floor(ageMin/60) + 'H' : ageMin + 'M');
+            }
+        }
+
+        function applyHazardUI(floodPct, quakeFlag) {
+            if (!isNaN(floodPct)) {
+                const fp = Math.max(0, Math.min(100, Math.round(floodPct)));
+                const fv = document.getElementById("flood-val");
+                const ft = document.getElementById("flood-tag");
+                const fn = document.getElementById("flood-note");
+                if (fv) fv.innerText = fp;
+                if (ft && fn) {
+                    if (fp >= 50) {
+                        ft.innerText = "Flood Alert"; ft.className = "status-tag tag-danger";
+                        fn.innerText = "Waterlogging Detected — Avoid Low Lanes";
+                    } else if (fp >= 25) {
+                        ft.innerText = "Wet"; ft.className = "status-tag tag-safe";
+                        fn.innerText = "Minor Standing Water Detected";
+                    } else {
+                        ft.innerText = "Dry"; ft.className = "status-tag tag-safe";
+                        fn.innerText = "Road Drainage: Clear (GPIO 34)";
+                    }
+                }
+            }
+            if (quakeFlag !== undefined && quakeFlag !== null && quakeFlag !== "") {
+                const isQuake = Number(quakeFlag) === 1;
+                const qv = document.getElementById("quake-val");
+                const qt = document.getElementById("quake-tag");
+                const qn = document.getElementById("quake-note");
+                if (qv) qv.innerText = isQuake ? "1.84" : "0.02";
+                if (qt && qn) {
+                    if (isQuake) {
+                        qt.innerText = "QUAKE!"; qt.className = "status-tag tag-danger";
+                        qn.innerText = "Tremor Alert — Move to Open Area!";
+                    } else {
+                        qt.innerText = "Stable"; qt.className = "status-tag tag-safe";
+                        qn.innerText = "MPU-6050 Tremor Monitor: Normal";
+                    }
+                }
             }
         }
 
@@ -189,16 +245,21 @@
                 const temp = parseFloat(data.v0);
                 const hum  = parseFloat(data.v1);
                 const aqi  = parseInt(data.v2, 10);
+                const floodRaw = data.v5 !== undefined ? data.v5 : data.V5;
+                const quakeRaw = data.v6 !== undefined ? data.v6 : data.V6;
+                const floodPct = floodRaw !== undefined ? parseFloat(floodRaw) : NaN;
+                const quakeFlag = quakeRaw !== undefined ? parseInt(quakeRaw, 10) : undefined;
                 const ppm  = !isNaN(aqi) ? Math.round(350 + (aqi * 1.4)) : 410;
                 const nowStr = new Date().toLocaleTimeString();
 
                 if (!isNaN(temp) || !isNaN(aqi)) { lastLiveTs = Date.now(); updateHeartbeat(); }
                 applyUI(temp, hum, aqi, nowStr);
+                applyHazardUI(floodPct, quakeFlag);
 
                 const nowMs = Date.now();
                 if (!isNaN(temp) && !isNaN(aqi) && (nowMs - lastLoggedAt >= 15000)) {
                     lastLoggedAt = nowMs;
-                    const entry = { temp: Number(temp.toFixed(1)), hum: !isNaN(hum) ? Math.round(hum) : 45, aqi, ppm, time: nowStr, ts: nowMs };
+                    const entry = { temp: Number(temp.toFixed(1)), hum: !isNaN(hum) ? Math.round(hum) : 45, aqi, ppm, flood: !isNaN(floodPct) ? Math.round(floodPct) : 0, quake: quakeFlag === 1 ? 1 : 0, time: nowStr, ts: nowMs };
                     set(latestRef, entry);
                     push(historyRef, entry);
                 }
@@ -209,7 +270,7 @@
 
         onValue(latestRef, (snap) => {
             const val = snap.val();
-            if (val && lastLoggedAt === 0) { if (val.ts) lastLiveTs = Number(val.ts) || lastLiveTs; updateHeartbeat(); applyUI(val.temp, val.hum, val.aqi, val.time || "Synced"); }
+            if (val && lastLoggedAt === 0) { if (val.ts) lastLiveTs = Number(val.ts) || lastLiveTs; updateHeartbeat(); applyUI(val.temp, val.hum, val.aqi, val.time || "Synced"); applyHazardUI(val.flood, val.quake); }
         });
 
         onValue(query(historyRef, limitToLast(10)), (snapshot) => {
