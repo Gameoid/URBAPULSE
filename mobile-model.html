@@ -99,6 +99,9 @@
     }
     .spec-card strong { display: block; font-size: 12.5px; color: #f8fafc; margin-bottom: 3px; }
     .spec-card p { margin: 0; font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+      .pill, #explodeVal { font-variant-numeric: tabular-nums slashed-zero; }
+    button { white-space: nowrap; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -181,8 +184,11 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0xffffff, 1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
 
     const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xffffff, 0.0026);
     const root = new THREE.Group();
     scene.add(root);
 
@@ -197,10 +203,13 @@
     controls.maxDistance = 200;
     controls.target.set(0, 2, 4);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-    const sun = new THREE.DirectionalLight(0xfffdf5, 0.8);
+    scene.add(new THREE.HemisphereLight(0xeef6ff, 0xdbe4ee, 0.62));
+    const sun = new THREE.DirectionalLight(0xfff8ec, 1.1);
     sun.position.set(40, 80, 50);
     scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xcfe5ff, 0.34);
+    fill.position.set(-48, 36, -40);
+    scene.add(fill);
 
     const grid = new THREE.GridHelper(126, 21, 0xcbd5e1, 0xe2e8f0);
     grid.position.y = -0.1;
