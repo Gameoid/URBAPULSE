@@ -282,12 +282,7 @@
       const rb = new THREE.Mesh(ledGeo, rightBlueMat); rb.position.set(23, 0.74, lz - 0.6);  city.add(rb);
       const rr = new THREE.Mesh(ledGeo, rightRedMat);  rr.position.set(23, 0.74, lz + 0.6);  city.add(rr);
     }
-    for (let z = -38; z <= 24; z += 10) {
-      const u = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.25, 2.2), urbanLedMat);
-      u.position.set(-16.2, 0.48, z); city.add(u);
-      const g = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.25, 2.2), greenLedMat);
-      g.position.set(16.2, 0.48, z); city.add(g);
-    }
+
 
     // SolarBreeze Park (back center island) with subtle 3D terrain mounds & pine trees
     const parkGroup = new THREE.Group();
