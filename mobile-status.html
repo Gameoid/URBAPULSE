@@ -181,10 +181,10 @@
                 const fn = document.getElementById("flood-note");
                 if (fv) fv.innerText = fp;
                 if (ft && fn) {
-                    if (fp >= 50) {
+                    if (fp >= 36) {
                         ft.innerText = "Flood Alert"; ft.className = "status-tag tag-danger";
                         fn.innerText = "Waterlogging Detected — Avoid Low Lanes";
-                    } else if (fp >= 25) {
+                    } else if (fp >= 18) {
                         ft.innerText = "Wet"; ft.className = "status-tag tag-safe";
                         fn.innerText = "Minor Standing Water Detected";
                     } else {
