@@ -310,7 +310,7 @@
       addBox(w - 1.2, 0.4, d - 1.2, 0x0f172a, 0, h + 0.2, 0, g, { roughness: 0.35, metalness: 0.35 });
       city.add(g);
     }
-    addBuilding(-43, 23, 8.5, 11, 9.5, 0x0ea5e9);
+    addBuilding(-43, 19, 8.2, 11, 8.8, 0x0ea5e9);
     addBuilding(43, -23, 8.5, 8.5, 9.0, 0x06b6d4);
 
     // Sidewalk Bus Stands (cleanly off the roads)
@@ -327,8 +327,8 @@
       city.add(g);
       return g;
     }
-    const bsUrban = addBusStand(-36.5, -31, 0x0284c7, -Math.PI / 2);
-    const bsEco   = addBusStand(36.5, -31, 0x16a34a, Math.PI / 2);
+    const bsUrban = addBusStand(-37.8, 27.6, 0x0284c7, 0);
+    const bsEco   = addBusStand(37.8, 27.6, 0x16a34a, 0);
     // Extra lush trees & bushes across SolarBreeze Park and both flanks
     function addBush(x, z, r = 1.25, col = 0x16a34a) {
       const b = new THREE.Mesh(
@@ -403,12 +403,12 @@
       return g;
     }
     const signLeft = buildBlueSignboard(
-      -37.5, 29.5, "URBAN NODE • LCD + OLED",
+      -8.2, 29.2, "URBAN • LCD + OLED",
       makeMainSignTex("#065f46", "#ecfdf5", "TEMP: 24.5C", "AQI: 118 SAFE", "#34d399"),
       makeMainSignTex("#020617", "#38bdf8", "QUAKE: 0.02g", "FLOOD: 0% OK", "#38bdf8")
     );
     const signRight = buildBlueSignboard(
-      37.5, 29.5, "GREEN NODE • LCD + OLED",
+      8.2, 29.2, "GREEN • LCD + OLED",
       makeMainSignTex("#065f46", "#ecfdf5", "TEMP: 21.8C", "AQI: 046 SAFE", "#34d399"),
       makeMainSignTex("#020617", "#38bdf8", "QUAKE: 0.02g", "FLOOD: 0% OK", "#38bdf8")
     );
@@ -682,8 +682,8 @@
     addOrthoWire([[-8, 0.6, 18.8], [-35.5, 0.6, 18.8], [-35.5, 0.6, 16]], [16, 18, 18], 0xf59e0b);
     addOrthoWire([[8, 0.6, 18.8], [35.5, 0.6, 18.8], [35.5, 0.6, 16]], [16, 18, 18], 0xf59e0b);
     addOrthoWire([[0, 0.6, 25], [0, 0.6, 31.2]], [16, 0], 0x2563eb);
-    addOrthoWire([[-8, 0.6, 23], [-37.5, 0.6, 23], [-37.5, 0.6, 29.5]], [16, 0, 0], 0x38bdf8);
-    addOrthoWire([[8, 0.6, 23], [37.5, 0.6, 23], [37.5, 0.6, 29.5]], [16, 0, 0], 0x22c55e);
+    addOrthoWire([[-8, 0.6, 24], [-8.2, 0.6, 29.2]], [16, 0], 0x38bdf8);
+    addOrthoWire([[8, 0.6, 24], [8.2, 0.6, 29.2]], [16, 0], 0x22c55e);
 
     // ==================== LABELS (OFF BY DEFAULT) ====================
     const labelDefs = [
@@ -696,8 +696,8 @@
       { t: "Mist Maker (R)", p: new THREE.Vector3(35.5, 5.2, 14), cls: "", dy: 18 },
       { t: "Urban LCD + OLED", p: new THREE.Vector3(-34.8, 6.2, -14), cls: "warn", dy: 24 },
       { t: "Green LCD + OLED", p: new THREE.Vector3(34.8, 6.2, -14), cls: "eco", dy: 24 },
-      { t: "Urban Bus Stand", p: new THREE.Vector3(-36.5, 7.6, -31), cls: "amber", dy: 0 },
-      { t: "Eco Bus Stand", p: new THREE.Vector3(36.5, 7.6, -31), cls: "eco", dy: 0 }
+      { t: "Urban Bus Stand", p: new THREE.Vector3(-37.8, 7.6, 27.6), cls: "amber", dy: 0 },
+      { t: "Eco Bus Stand", p: new THREE.Vector3(37.8, 7.6, 27.6), cls: "eco", dy: 0 }
     ];
     const labelEls = labelDefs.map(d => {
       const el = document.createElement("div");
@@ -744,7 +744,7 @@
     tag(esp32Obj, "esp32"); tag(nanoObj, "nano"); tag(mpuObj, "mpu"); tag(relayObj, "relay"); tag(buzObj, "buzzer");
     tag(spGroup, "solar"); tag(urbanSensors, "sensors"); tag(greenSensors, "sensors");
     tag(mistLeft, "relay"); tag(mistRight, "relay"); tag(urbanBay, "bays"); tag(greenBay, "bays");
-    tag(bsUrban, "bus"); tag(bsEco, "bus"); tag(signLeft, "bays"); tag(signRight, "bays");
+    tag(bsUrban, "bus"); tag(bsEco, "bus"); signLeft.scale.set(0.88, 0.88, 0.88); signRight.scale.set(0.88, 0.88, 0.88); tag(signLeft, "bays"); tag(signRight, "bays");
 
     const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
     let dx = 0, dy = 0;
