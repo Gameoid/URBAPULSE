@@ -250,20 +250,31 @@
     addBox(1.6, 0.42, 78, 0xffffff, 16.2, 0.21, -7, city, curb);
     addBox(1.6, 0.42, 78, 0xffffff, 29.8, 0.21, -7, city, curb);
 
-    // Dashed white lane stripes
-    for (let x = -44; x <= 44; x += 8) addBox(4.2, 0.08, 0.65, 0xf8fafc, x, 0.26, 39, city, { cast: false });
-    for (let z = -42; z <= 28; z += 8) {
-      addBox(0.65, 0.08, 4.0, 0xf8fafc, -23, 0.26, z, city, { cast: false });
-      addBox(0.65, 0.08, 4.0, 0xf8fafc, 23, 0.26, z, city, { cast: false });
+    // Yellow & black striped center dividers on ALL 3 roads (9 LEDs Main, 6 LEDs each Side Road)
+    for (let x = -46; x <= 46; x += 4.0) {
+      addBox(3.8, 0.28, 1.35, (Math.floor((x + 50) / 4) % 2 === 0) ? 0xfacc15 : 0x0f172a, x, 0.34, 39, city, { roughness: 0.55, cast: false });
+    }
+    for (let z = -42; z <= 28; z += 4.0) {
+      const col = (Math.floor((z + 46) / 4) % 2 === 0) ? 0xfacc15 : 0x0f172a;
+      addBox(1.35, 0.28, 3.8, col, -23, 0.34, z, city, { roughness: 0.55, cast: false });
+      addBox(1.35, 0.28, 3.8, col,  23, 0.34, z, city, { roughness: 0.55, cast: false });
     }
 
-    // 3-Road PWM LED strips
-    const mainLedMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 0.9, roughness: 0.2 });
-    const urbanLedMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 0.9, roughness: 0.2 });
-    const greenLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.9, roughness: 0.2 });
-    for (let x = -42; x <= 42; x += 10.5) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.25, 0.65), mainLedMat);
-      m.position.set(x, 0.48, 31.2); city.add(m);
+    // Glowing status LEDs down the middle of every divider: 9 on Main, 6 on Left Side, 6 on Right Side
+    const mainLedMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.1, roughness: 0.18 });
+    const urbanLedMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.1, roughness: 0.18 });
+    const greenLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.1, roughness: 0.18 });
+    for (let i = 0; i < 9; i++) {
+      const lx = -40 + i * 10;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), mainLedMat);
+      m.position.set(lx, 0.72, 39); city.add(m);
+    }
+    for (let i = 0; i < 6; i++) {
+      const lz = -36 + i * 12;
+      const u = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), urbanLedMat);
+      u.position.set(-23, 0.72, lz); city.add(u);
+      const g = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), greenLedMat);
+      g.position.set(23, 0.72, lz); city.add(g);
     }
     for (let z = -38; z <= 24; z += 10) {
       const u = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.25, 2.2), urbanLedMat);
@@ -409,12 +420,12 @@
       return g;
     }
     const signLeft = buildBlueSignboard(
-      -8.2, 29.2, "URBAN • LCD + OLED",
+      -8.2, 29.2, "LCD #1 + OLED #1",
       makeMainSignTex("#065f46", "#ecfdf5", "TEMP: 24.5C", "AQI: 118 SAFE", "#34d399"),
       makeMainSignTex("#020617", "#38bdf8", "QUAKE: 0.02g", "FLOOD: 0% OK", "#38bdf8")
     );
     const signRight = buildBlueSignboard(
-      8.2, 29.2, "GREEN • LCD + OLED",
+      8.2, 29.2, "LCD #2 + OLED #2",
       makeMainSignTex("#065f46", "#ecfdf5", "TEMP: 21.8C", "AQI: 046 SAFE", "#34d399"),
       makeMainSignTex("#020617", "#38bdf8", "QUAKE: 0.02g", "FLOOD: 0% OK", "#38bdf8")
     );
@@ -726,14 +737,14 @@
       { t: "SolarBreeze Park", p: new THREE.Vector3(0, 9.5, -33), cls: "eco", dy: 0 },
       { t: "SP · Solar Panel", p: new THREE.Vector3(0, 9.5, -1), cls: "", dy: 24 },
       { t: "MC · Microcontrollers", p: new THREE.Vector3(0, 4.2, 19), cls: "", dy: 16 },
-      { t: "S · Urban Sensors", p: new THREE.Vector3(-35.5, 4.8, 2), cls: "warn", dy: 18 },
-      { t: "S · Green Sensors", p: new THREE.Vector3(35.5, 4.8, 2), cls: "eco", dy: 18 },
+      { t: "DHT11 · MQ-135 · Water Sensor", p: new THREE.Vector3(-35.5, 4.8, 2), cls: "", dy: 18 },
+      { t: "MQ-135 · DHT11 Sensors", p: new THREE.Vector3(35.5, 4.8, 2), cls: "", dy: 18 },
       { t: "Mist Maker (L)", p: new THREE.Vector3(-35.5, 5.2, 14), cls: "", dy: 18 },
       { t: "Mist Maker (R)", p: new THREE.Vector3(35.5, 5.2, 14), cls: "", dy: 18 },
-      { t: "Urban LCD + OLED", p: new THREE.Vector3(-34.8, 6.2, -14), cls: "warn", dy: 24 },
-      { t: "Green LCD + OLED", p: new THREE.Vector3(34.8, 6.2, -14), cls: "eco", dy: 24 },
-      { t: "Urban Bus Stand", p: new THREE.Vector3(-37.8, 7.6, 27.6), cls: "amber", dy: 0 },
-      { t: "Eco Bus Stand", p: new THREE.Vector3(37.8, 7.6, 27.6), cls: "eco", dy: 0 }
+      { t: "LCD #1 + SH1106 OLED #1", p: new THREE.Vector3(-8.2, 11.2, 29.2), cls: "", dy: 0 },
+      { t: "LCD #2 + SH1106 OLED #2", p: new THREE.Vector3(8.2, 11.2, 29.2), cls: "", dy: 0 },
+      { t: "Bus Stand (Left)", p: new THREE.Vector3(-37.8, 7.6, 27.6), cls: "amber", dy: 0 },
+      { t: "Bus Stand (Right)", p: new THREE.Vector3(37.8, 7.6, 27.6), cls: "eco", dy: 0 }
     ];
     const labelEls = labelDefs.map(d => {
       const el = document.createElement("div");
