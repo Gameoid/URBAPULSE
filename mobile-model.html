@@ -252,12 +252,12 @@
 
     // Yellow & black striped center dividers on ALL 3 roads (9 LEDs Main, 6 LEDs each Side Road)
     for (let x = -46; x <= 46; x += 4.0) {
-      addBox(4.1, 0.32, 1.45, 0xfacc15, x, 0.34, 39, city, { roughness: 0.48, cast: false });
+      addBox(4.1, 0.32, 1.45, 0xfacc15, x, 0.34, 39, city, { roughness: 0.48, cast: false }); addBox(1.5, 0.06, 1.47, 0x0f172a, x, 0.51, 39, city, { roughness: 0.65, cast: false });
     }
     for (let z = -42; z <= 28; z += 4.0) {
       const col = 0xfacc15;
-      addBox(1.45, 0.32, 4.1, col, -23, 0.34, z, city, { roughness: 0.48, cast: false });
-      addBox(1.45, 0.32, 4.1, col,  23, 0.34, z, city, { roughness: 0.48, cast: false });
+      addBox(1.45, 0.32, 4.1, col, -23, 0.34, z, city, { roughness: 0.48, cast: false }); addBox(1.47, 0.06, 1.5, 0x0f172a, -23, 0.51, z, city, { roughness: 0.65, cast: false });
+      addBox(1.45, 0.32, 4.1, col,  23, 0.34, z, city, { roughness: 0.48, cast: false }); addBox(1.47, 0.06, 1.5, 0x0f172a,  23, 0.51, z, city, { roughness: 0.65, cast: false });
     }
 
     // Glowing status LEDs down the middle of every divider: 9 on Main, 6 on Left Side, 6 on Right Side
@@ -269,8 +269,8 @@
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), mainLedMat);
       m.position.set(lx, 0.72, 39); city.add(m);
     }
-    for (let i = 0; i < 6; i++) {
-      const lz = -36 + i * 12;
+    for (let i = 0; i < 3; i++) {
+      const lz = -30 + i * 24;
       const u = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), urbanLedMat);
       u.position.set(-23, 0.72, lz); city.add(u);
       const g = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), greenLedMat);
