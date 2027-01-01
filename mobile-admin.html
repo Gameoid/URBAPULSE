@@ -186,7 +186,7 @@
                     <button type="button" class="btn-sm btn-sm-danger" onclick="clearAllMobResolved()">Clear All</button>
                 </div>
                 <div class="m-export-grid" style="grid-template-columns:1fr;">
-                    <button type="button" class="btn-sm" id="mSmartExportBtn" onclick="exportMobPDF(selectedIds.size > 0)">Export PDF (All)</button>
+                    <button type="button" class="btn-sm" id="mSmartExportBtn" onclick="exportMobPDF()">Export PDF (All)</button>
                 </div>
             </div>
             <div id="historyList"></div>
@@ -396,6 +396,7 @@
         }
 
         window.exportMobPDF = function(selectedOnly) {
+            if (selectedOnly === undefined) selectedOnly = selectedIds.size > 0;
             const rows = getMobExportRows(selectedOnly);
             if (!rows || !window.jspdf) return;
             const { jsPDF } = window.jspdf;
