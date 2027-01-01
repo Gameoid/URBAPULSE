@@ -160,10 +160,14 @@
                 <p style="color: var(--text-muted); margin: 0;">Telemetry and street automation run on two dedicated microcontrollers so Wi-Fi delays never freeze pavement safety signals.</p>
 
                 <table class="tech-spec-table">
-                    <tr><td>Board #1 (Telemetry)</td><td>ESP32 NodeMCU (<code class="mono">sketch_may5a.ino</code>) — Wi-Fi & Blynk</td></tr>
-                    <tr><td>Board #2 (Street Control)</td><td>Arduino Nano (<code class="mono">sketch_may7a.ino</code>) — 4-Scene Cycle</td></tr>
-                    <tr><td>Air Quality Node</td><td>MQ-6 / MQ-135 (<code class="mono">GPIO 34</code>) — Smoke, CO₂, NH₃</td></tr>
-                    <tr><td>Thermal Sensing</td><td>DHT11 (<code class="mono">GPIO 4</code>) — Temperature & Humidity</td></tr>
+                    <tr><td>Board #1 (Telemetry)</td><td>ESP32 NodeMCU (<code class="mono">ESP32 Firmware</code>) — Wi-Fi & Blynk</td></tr>
+                    <tr><td>Board #2 (Street Control)</td><td>Arduino Nano (<code class="mono">Arduino Nano Firmware</code>) — 4-Scene Cycle</td></tr>
+                    <tr><td>Air Quality Node</td><td>MQ-135 (<code class="mono">GPIO 32</code> Urban, optional <code class="mono">GPIO 33</code> Green) — Smoke, CO₂, NH₃</td></tr>
+                    <tr><td>Flood / Waterlogging</td><td>Water Level Sensor (<code class="mono">GPIO 34</code>) — Standing water alert at ≥ 36%</td></tr>
+                    <tr><td>Earthquake Sensor</td><td>MPU-6050 (<code class="mono">GPIO 13/14</code>, I2C <code class="mono">0x68/0x69</code>) — Tremor alert at ≥ 0.22g</td></tr>
+                    <tr><td>Public Displays</td><td>LCD #1 (<code class="mono">0x27</code>) + SH1106 OLED #1 (<code class="mono">0x3C</code>) on <code class="mono">GPIO 21/22</code> · OLED #2 on <code class="mono">GPIO 16/17</code></td></tr>
+                    <tr><td>Cooling &amp; Alerts</td><td>2× 5V 108kHz Ultrasonic Mist Makers (Relay <code class="mono">GPIO 26</code>) + Active Buzzer (<code class="mono">GPIO 25</code>)</td></tr>
+                    <tr><td>Thermal Sensing</td><td>DHT11 (<code class="mono">GPIO 27</code>) — Temperature &amp; Humidity</td></tr>
                     <tr><td>Cooling & Alerts</td><td>5V Relay + DC Water Mister (<code class="mono">D7</code>), Buzzer (<code class="mono">D4</code>), 16×2 LCD</td></tr>
                     <tr><td>Solar & Battery</td><td>6V Monocrystalline PV Canopy + 3.7V 18650 Li-ion Buffer</td></tr>
                 </table>
@@ -172,7 +176,7 @@
             <section class="section-block" id="science">
                 <h2>Stevenson Screen Shielding</h2>
                 <p style="color: var(--text-muted); margin: 0; line-height: 1.75;">
-                    To prevent direct sunlight from overheating the sensor casing, both the DHT11 and MQ-6/MQ-135 sensors are recessed <strong style="color: var(--text-main);">1 inch beneath the solar panel canopy</strong>. This passive radiation shield blocks solar heat soak while letting natural street air flow through for ±0.5°C shade accuracy.
+                    To prevent direct sunlight from overheating the sensor casing, both the DHT11 and MQ-135 sensors are recessed <strong style="color: var(--text-main);">1 inch beneath the solar panel canopy</strong>. This passive radiation shield blocks solar heat soak while letting natural street air flow through for ±0.5°C shade accuracy.
                 </p>
             </section>
 
