@@ -847,3 +847,72 @@ window.UrbaI18n = {
   setLang: (l) => applyLanguage(l, false)
 };
 if (currentSettings.language === "hi") applyLanguage("hi", false);
+
+
+// ---------- GLOBAL SKELETON LOADING BAR (every page except showcase.html) ----------
+(function initGlobalSkeletonBar() {
+  if (!document.body || document.getElementById("upSkBar")) return;
+  const bar = document.createElement("div");
+  bar.id = "upSkBar";
+  bar.style.cssText = "position:fixed;top:0;left:0;right:0;height:3px;z-index:11000;background:linear-gradient(90deg,transparent,#38bdf8,#22c55e,transparent);background-size:200% 100%;animation:upSkSlide 1.1s linear infinite;pointer-events:none;transition:opacity 0.35s ease;";
+  const st = document.createElement("style");
+  st.textContent = "@keyframes upSkSlide{0%{background-position:200% 0}100%{background-position:-200% 0}}";
+  document.head.appendChild(st);
+  document.body.appendChild(bar);
+  const hide = () => { bar.style.opacity = "0"; setTimeout(() => bar.remove(), 400); };
+  window.addEventListener("urba:auth-change", () => setTimeout(hide, 120), { once: true });
+  setTimeout(hide, 4500);
+})();
+
+// ---------- GLOBAL EARTHQUAKE & WATERLOGGING ALERT + PUSH NOTIFICATION ----------
+(function initGlobalHazardAlerts() {
+  if (document.getElementById("upHazardBanner") || document.getElementById("upGlobalHazardBanner")) return;
+  const HAZ_URL = "https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v5&v6";
+  let lastQuake = false, lastFlood = false;
+  const b = document.createElement("div");
+  b.id = "upGlobalHazardBanner";
+  b.setAttribute("role", "alert");
+  b.style.cssText = "display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);z-index:9950;max-width:min(92vw,460px);padding:10px 16px;border-radius:14px;font:700 13px/1.35 Inter,system-ui,sans-serif;text-align:center;backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,0.55);";
+  document.body.appendChild(b);
+
+  function pushNotify(title, body) {
+    try {
+      if (currentSettings && currentSettings.alertsEnabled === false) return;
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        new Notification(title, { body, icon: "media/photos/logo.png" });
+      }
+    } catch {}
+  }
+
+  async function pollHazards() {
+    try {
+      const res = await fetch(HAZ_URL + "&_=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      const fp = Number(d.v5 !== undefined ? d.v5 : d.V5) || 0;
+      const q = Number(d.v6 !== undefined ? d.v6 : d.V6) === 1;
+      const f = fp >= 36;
+      if (q) {
+        b.style.display = "block";
+        b.style.background = "rgba(127,29,29,0.96)";
+        b.style.border = "1.5px solid #ef4444";
+        b.style.color = "#fee2e2";
+        b.textContent = "Earthquake / Seismic Activity Detected — Move to an open area away from buildings!";
+        if (!lastQuake) pushNotify("URBAPULSE Earthquake Alert", "Seismic tremor detected near Sector-17. Move away from buildings to an open area.");
+      } else if (f) {
+        b.style.display = "block";
+        b.style.background = "rgba(12,74,110,0.96)";
+        b.style.border = "1.5px solid #38bdf8";
+        b.style.color = "#e0f2fe";
+        b.textContent = `Waterlogging Alert (${Math.round(fp)}%) — Avoid low-lying roads!`;
+        if (!lastFlood) pushNotify("URBAPULSE Waterlogging Alert", `${Math.round(fp)}% standing water detected. Use alternate dry routes in Better Maps.`);
+      } else {
+        b.style.display = "none";
+      }
+      lastQuake = q;
+      lastFlood = f;
+    } catch {}
+  }
+  pollHazards();
+  setInterval(pollHazards, 10000);
+})();
