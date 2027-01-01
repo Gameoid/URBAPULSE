@@ -186,7 +186,7 @@
                     <button type="button" class="btn-sm btn-sm-danger" onclick="clearAllMobResolved()">Clear All</button>
                 </div>
                 <div class="m-export-grid" style="grid-template-columns:1fr;">
-                    <button type="button" class="btn-sm" id="mSmartExportBtn" onclick="exportMobPDF(selectedIds.size > 0)">Export PDF</button>
+                    <button type="button" class="btn-sm" id="mSmartExportBtn" onclick="exportMobPDF(selectedIds.size > 0)">Export PDF (All)</button>
                 </div>
             </div>
             <div id="historyList"></div>
@@ -359,7 +359,7 @@
 
         function updateMobSelectionUI() {
             const total = Object.keys(resolvedCache).length;
-            document.getElementById('mSelCount').innerText = selectedIds.size; const mseb = document.getElementById('mSmartExportBtn'); if (mseb) mseb.textContent = selectedIds.size > 0 ? `Export Selected (${selectedIds.size})` : 'Export PDF';
+            document.getElementById('mSelCount').innerText = total; const mseb = document.getElementById('mSmartExportBtn'); if (mseb) mseb.textContent = selectedIds.size > 0 ? `Export Selected (${selectedIds.size})` : 'Export PDF (All)';
             document.getElementById('mSelectAll').checked = total > 0 && selectedIds.size === total;
         }
 
