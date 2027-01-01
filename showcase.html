@@ -547,7 +547,7 @@
         if (h !== null) document.getElementById("liveHum").textContent = `${h}%`;
         if (a !== null) {
           document.getElementById("liveAqi").textContent = a;
-          document.getElementById("liveAqiNote").textContent = a > 150 ? "ALERT • Elevated Pollution" : "Safe Air Corridor Active";
+          document.getElementById("liveAqiNote").textContent = a > 150 ? "ALERT • Elevated Pollution" : "Moderate Air — Safer Route Active";
           document.getElementById("topLive").textContent = `${t ?? "--"}°C • AQI ${a}`;
         }
       } catch {}
