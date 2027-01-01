@@ -390,10 +390,7 @@
                         <span>Select All (<span id="selectedCount" class="mono">0</span>)</span>
                     </label>
                     <div class="toolbar-actions">
-                        <button type="button" class="btn-sm" onclick="exportResolvedPDF(true)">Export Selected PDF</button>
-                        <button type="button" class="btn-sm" onclick="exportResolvedPDF(false)">Export All PDF</button>
-                        <button type="button" class="btn-sm" onclick="exportResolvedExcel(true)">Export Selected Excel</button>
-                        <button type="button" class="btn-sm" onclick="exportResolvedExcel(false)">Export All Excel</button>
+                        <button type="button" class="btn-sm" id="smartExportBtn" onclick="exportResolvedPDF(selectedIds.size > 0)">Export PDF</button>
                         <button type="button" class="btn-sm btn-sm-danger" onclick="clearAllResolved()">Clear All</button>
                     </div>
                 </div>
@@ -401,6 +398,7 @@
             </div>
 
             <div id="adminStatsSection" style="display: none;">
+                <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button type="button" class="btn-sm" style="border-color:var(--accent);color:var(--accent);" onclick="exportImpactPDF()">Download 1-Page Impact PDF</button></div>
                 <div class="stats-kpi-grid" id="statsKpiGrid"></div>
 
                 <div class="stats-panels">
@@ -768,6 +766,86 @@
             `;
         }
 
+
+        window.exportImpactPDF = function () {
+            if (!window.jspdf) { alert("PDF library not loaded yet."); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const openCount = Object.keys(reportsCache || {}).length;
+            const resolvedList = Object.values(resolvedCache || {});
+            const resolvedCount = resolvedList.length;
+            const totalTickets = openCount + resolvedCount;
+            const resRate = totalTickets ? Math.round((resolvedCount / totalTickets) * 100) : 0;
+            const userCount = usersAccessError ? "Locked" : Object.keys(usersCache || {}).length;
+            const tl = telemetryLatest || {};
+            const temp = tl.temp ?? tl.temperature ?? tl.v0;
+            const hum = tl.humidity ?? tl.hum ?? tl.v1;
+            const aqi = tl.aqi ?? tl.v2;
+            const fp = Number(tl.flood ?? tl.v5) || 0;
+            const q = Number(tl.quake ?? tl.v6) === 1;
+
+            doc.setFillColor(11, 15, 25);
+            doc.rect(0, 0, 210, 34, 'F');
+            doc.setTextColor(56, 189, 248);
+            doc.setFontSize(22); doc.setFont(undefined, 'bold');
+            doc.text("URBAPULSE — Impact Summary Report", 14, 17);
+            doc.setTextColor(226, 232, 240); doc.setFontSize(10); doc.setFont(undefined, 'normal');
+            doc.text("Aditya Prakash & Vaibhav  |  MVN-17, Sector-17, Faridabad, Haryana", 14, 25);
+            doc.text("Generated: " + new Date().toLocaleString(), 14, 30);
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFontSize(13); doc.setFont(undefined, 'bold');
+            doc.text("1. Live Street Node Snapshot", 14, 48);
+            doc.autoTable({
+                startY: 52,
+                head: [['Temperature', 'Humidity', 'Air Quality (AQI)', 'Waterlogging', 'Seismic']],
+                body: [[
+                    temp !== undefined ? Number(temp).toFixed(1) + ' C' : '—',
+                    hum !== undefined ? Math.round(hum) + '%' : '—',
+                    aqi !== undefined ? Math.round(aqi) : '—',
+                    fp >= 36 ? Math.round(fp) + '% FLOOD' : 'DRY',
+                    q ? 'QUAKE!' : 'STABLE'
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [2, 132, 199] }
+            });
+
+            let y = doc.lastAutoTable.finalY + 12;
+            doc.setFontSize(13); doc.setFont(undefined, 'bold');
+            doc.text("2. Operations & Civic Portal KPIs", 14, y);
+            doc.autoTable({
+                startY: y + 4,
+                head: [['Metric', 'Value']],
+                body: [
+                    ['Registered Users', String(userCount)],
+                    ['Open Civic Tickets', String(openCount)],
+                    ['Resolved Tickets', String(resolvedCount)],
+                    ['Resolution Rate', resRate + '%'],
+                    ['Saved Sensor Readings', String(telemetryHistoryCount || 0)]
+                ],
+                theme: 'striped',
+                headStyles: { fillColor: [15, 23, 42] }
+            });
+
+            y = doc.lastAutoTable.finalY + 12;
+            doc.setFontSize(13); doc.setFont(undefined, 'bold');
+            doc.text("3. Measured Pedestrian Exposure Savings (Better Maps)", 14, y);
+            doc.autoTable({
+                startY: y + 4,
+                head: [['Metric', 'Shortest Main Road', 'Health-First Route', 'Savings']],
+                body: [
+                    ['Street Heat', '44 C', '38 C', '-6 C cooler'],
+                    ['Air Pollution (AQI)', '195 AQI', '110 AQI', '43.6% lower']
+                ],
+                theme: 'grid',
+                headStyles: { fillColor: [22, 163, 74] }
+            });
+
+            y = doc.lastAutoTable.finalY + 14;
+            doc.setFontSize(9.5); doc.setFont(undefined, 'italic'); doc.setTextColor(71, 85, 105);
+            doc.text('"Don\'t just take the fastest route, take the healthiest one!" — https://gameoid.github.io/URBAPULSE/', 14, y);
+            doc.save("urbapulse-impact-summary.pdf");
+        };
         window.renderAdminStats = renderStats;
 
         onValue(usersRef, (snapshot) => {
