@@ -77,7 +77,7 @@
     <div class="page-head">
       <div>
         <h1>3D Prototype Anatomy (100 × 100 cm)</h1>
-        <p class="page-sub">Main Road in front · Urban &amp; Green Side Roads · SolarBreeze Park · Bigger SP · Front MC Hub · Side Sensors &amp; Mist · Hardware-Only Explode</p>
+        <p class="page-sub">Interactive 3D view of the Sector-17 smart street kit — drag to rotate, slide Explode to inspect inside.</p>
       </div>
     </div>
 
@@ -742,8 +742,8 @@
       { t: "MQ-135 · DHT11 Sensors", p: new THREE.Vector3(35.5, 4.8, 2), cls: "", dy: 18 },
       { t: "Mist Maker (L)", p: new THREE.Vector3(-35.5, 5.2, 14), cls: "", dy: 18 },
       { t: "Mist Maker (R)", p: new THREE.Vector3(35.5, 5.2, 14), cls: "", dy: 18 },
-      { t: "LCD #1 + SH1106 OLED #1", p: new THREE.Vector3(-8.2, 11.2, 29.2), cls: "", dy: 0 },
-      { t: "LCD #2 + SH1106 OLED #2", p: new THREE.Vector3(8.2, 11.2, 29.2), cls: "", dy: 0 },
+      { t: "LCD #1 + OLED #1", p: new THREE.Vector3(-12.2, 11.6, 29.2), cls: "", dy: 0 },
+      { t: "LCD #2 + OLED #2", p: new THREE.Vector3(12.2, 14.4, 29.2), cls: "", dy: 0 },
       { t: "Bus Stand (Left)", p: new THREE.Vector3(-37.8, 7.6, 27.6), cls: "amber", dy: 0 },
       { t: "Bus Stand (Right)", p: new THREE.Vector3(37.8, 7.6, 27.6), cls: "eco", dy: 0 }
     ];
@@ -943,7 +943,7 @@
           const vis = vTmp.z < 1 && vTmp.x > -0.95 && vTmp.x < 0.95 && vTmp.y > -0.95 && vTmp.y < 0.95;
           it.el.style.display = vis ? "block" : "none";
           if (vis) {
-            it.el.style.left = ((vTmp.x * 0.5 + 0.5) * w) + "px";
+            const rawX = (vTmp.x * 0.5 + 0.5) * w; it.el.style.left = Math.max(68, Math.min(w - 68, rawX)) + "px";
             it.el.style.top = ((-vTmp.y * 0.5 + 0.5) * h) + "px";
           }
         });
