@@ -854,7 +854,7 @@ if (currentSettings.language === "hi") applyLanguage("hi", false);
   if (!document.body || document.getElementById("upSkBar")) return;
   const bar = document.createElement("div");
   bar.id = "upSkBar";
-  bar.style.cssText = "position:fixed;top:0;left:0;right:0;height:3px;z-index:11000;background:linear-gradient(90deg,transparent,#38bdf8,#22c55e,transparent);background-size:200% 100%;animation:upSkSlide 1.1s linear infinite;pointer-events:none;transition:opacity 0.35s ease;";
+  bar.style.cssText = "position:fixed;top:0;left:0;right:0;height:3px;z-index:11000;background:linear-gradient(90deg,transparent,#0ea5e9,#38bdf8,#7dd3fc,transparent);background-size:200% 100%;animation:upSkSlide 1.1s linear infinite;pointer-events:none;transition:opacity 0.35s ease;";
   const st = document.createElement("style");
   st.textContent = "@keyframes upSkSlide{0%{background-position:200% 0}100%{background-position:-200% 0}}";
   document.head.appendChild(st);
