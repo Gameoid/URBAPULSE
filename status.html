@@ -187,7 +187,7 @@
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <p class="metric-label">Air Quality Index (MQ-6 / MQ-135)</p>
+                    <p class="metric-label">Air Quality Index (AQI)</p>
                     <span class="status-tag tag-safe" id="aqi-tag">Good</span>
                 </div>
                 <p class="metric-value"><span id="aqi-val">90</span><span class="metric-unit">AQI</span></p>
@@ -212,16 +212,16 @@
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <p class="metric-label">Waterlogging / Flood (V5)</p>
+                    <p class="metric-label">Waterlogging / Flood Level</p>
                     <span class="status-tag tag-safe" id="flood-tag">Dry</span>
                 </div>
                 <p class="metric-value"><span id="flood-val">0</span><span class="metric-unit">%</span></p>
-                <p id="flood-note" class="metric-note">Road Drainage: Clear (GPIO 34)</p>
+                <p id="flood-note" class="metric-note">Road Drainage: Clear</p>
             </div>
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <p class="metric-label">Earthquake / Seismic (V6)</p>
+                    <p class="metric-label">Earthquake / Tremor Status</p>
                     <span class="status-tag tag-safe" id="quake-tag">Stable</span>
                 </div>
                 <p class="metric-value"><span id="quake-val">0.02</span><span class="metric-unit">g</span></p>
@@ -232,8 +232,9 @@
         <section class="history-panel">
             <div class="history-head">
                 <h2>Sensor Database & Trend Log</h2>
-                <span class="mono" style="font-size: 0.8125rem; color: var(--accent);">Cloud Path: /telemetry/history</span>
+                <span class="mono" style="font-size: 0.8125rem; color: var(--accent);">Synced Live</span>
             </div>
+            <div style="display:flex;gap:14px;font-size:0.76rem;color:var(--text-muted);margin-top:8px;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:3px;background:#00d4ff;display:inline-block;border-radius:2px;"></i>Temp</span><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:0;border-top:2px dashed #22c55e;display:inline-block;"></i>AQI</span></div>
             <div class="chart-wrap">
                 <svg id="trend-chart" viewBox="0 0 600 150" preserveAspectRatio="none" style="width: 100%; height: 100%;">
                     <text x="300" y="80" text-anchor="middle" fill="#8b9bb4" font-size="13">Loading telemetry history...</text>
@@ -325,7 +326,7 @@
                         fn.innerText = "Minor Standing Water Detected";
                     } else {
                         ft.innerText = "Dry"; ft.className = "status-tag tag-safe";
-                        fn.innerText = "Road Drainage: Clear (GPIO 34)";
+                        fn.innerText = "Road Drainage: Clear";
                     }
                 }
             }
@@ -355,7 +356,7 @@
                 if (temp >= 38) {
                     tempTag.innerText = "Critical";
                     tempTag.className = "status-tag tag-danger";
-                    tempNote.innerText = "Peak Heat Alert — Triggering Misting Sprinklers";
+                    tempNote.innerText = "Peak Heat Alert — Activating Ultrasonic Mist Makers";
                 } else {
                     tempTag.innerText = "Safe";
                     tempTag.className = "status-tag tag-safe";
@@ -444,7 +445,7 @@
             const recent = [...entries].reverse().slice(0, 8);
             tbody.innerHTML = recent.map(e => `
                 <tr>
-                    <td>${e.time || new Date(e.ts).toLocaleTimeString()}</td>
+                    <td>${e.ts ? new Date(e.ts).toLocaleString("en-IN", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : (e.time || "—")}</td>
                     <td style="color: ${e.temp >= 38 ? 'var(--danger)' : 'var(--accent)'}; font-weight: 700;">${e.temp}°C</td>
                     <td>${e.hum}%</td>
                     <td style="color: ${e.aqi > 150 ? 'var(--danger)' : 'var(--success)'}; font-weight: 700;">${e.aqi}</td>
