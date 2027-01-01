@@ -66,7 +66,7 @@
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <p class="metric-label">Air Quality Index (MQ-6 / MQ-135)</p>
+                    <p class="metric-label">Air Quality Index (AQI)</p>
                     <span class="status-tag tag-safe" id="aqi-tag">Good</span>
                 </div>
                 <p class="metric-value"><span id="aqi-val">90</span><span class="metric-unit">AQI</span></p>
@@ -91,16 +91,16 @@
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <p class="metric-label">Waterlogging / Flood (V5)</p>
+                    <p class="metric-label">Waterlogging / Flood Level</p>
                     <span class="status-tag tag-safe" id="flood-tag">Dry</span>
                 </div>
                 <p class="metric-value"><span id="flood-val">0</span><span class="metric-unit">%</span></p>
-                <p id="flood-note" style="font-size: 0.875rem; margin: 10px 0 0; color: var(--text-muted);">Road Drainage: Clear (GPIO 34)</p>
+                <p id="flood-note" style="font-size: 0.875rem; margin: 10px 0 0; color: var(--text-muted);">Road Drainage: Clear</p>
             </div>
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <p class="metric-label">Earthquake / Seismic (V6)</p>
+                    <p class="metric-label">Earthquake / Tremor Status</p>
                     <span class="status-tag tag-safe" id="quake-tag">Stable</span>
                 </div>
                 <p class="metric-value"><span id="quake-val">0.02</span><span class="metric-unit">g</span></p>
@@ -113,6 +113,7 @@
                 <h2 style="margin: 0; font-size: 0.95rem;">Cloud Trend Log</h2>
                 <span class="mono" style="font-size: 0.75rem; color: var(--accent);">Firebase DB</span>
             </div>
+            <div style="display:flex;gap:14px;font-size:0.74rem;color:var(--text-muted);margin-top:8px;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:3px;background:#00d4ff;display:inline-block;border-radius:2px;"></i>Temp</span><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:0;border-top:2px dashed #22c55e;display:inline-block;"></i>AQI</span></div>
             <div class="chart-wrap">
                 <svg id="trend-chart" viewBox="0 0 360 120" preserveAspectRatio="none" style="width: 100%; height: 100%;">
                     <text x="180" y="65" text-anchor="middle" fill="#8b9bb4" font-size="11">Syncing telemetry...</text>
@@ -189,7 +190,7 @@
                         fn.innerText = "Minor Standing Water Detected";
                     } else {
                         ft.innerText = "Dry"; ft.className = "status-tag tag-safe";
-                        fn.innerText = "Road Drainage: Clear (GPIO 34)";
+                        fn.innerText = "Road Drainage: Clear";
                     }
                 }
             }
@@ -219,7 +220,7 @@
                 if (temp >= 38) {
                     tempTag.innerText = "Critical";
                     tempTag.className = "status-tag tag-danger";
-                    tempNote.innerText = "Triggering Misting Sprinklers...";
+                    tempNote.innerText = "Activating Ultrasonic Mist Makers...";
                 } else {
                     tempTag.innerText = "Safe";
                     tempTag.className = "status-tag tag-safe";
@@ -231,8 +232,7 @@
                 document.getElementById("aqi-val").innerText = aqi;
                 document.getElementById("ppm-val").innerText = Math.round(350 + (aqi * 1.4));
                 const aqiTag = document.getElementById("aqi-tag");
-                aqiTag.innerText = aqi > 150 ? "Poor" : "Good";
-                aqiTag.className = aqi > 150 ? "status-tag tag-danger" : "status-tag tag-safe";
+                if (aqi > 200) { aqiTag.innerText = "Severe"; aqiTag.className = "status-tag tag-danger"; aqiTag.style.cssText = ""; } else if (aqi > 150) { aqiTag.innerText = "Poor"; aqiTag.className = "status-tag tag-danger"; aqiTag.style.cssText = ""; } else if (aqi > 50) { aqiTag.innerText = "Moderate"; aqiTag.className = "status-tag"; aqiTag.style.cssText = "color:#fbbf24;border-color:#f59e0b;background:rgba(245,158,11,0.14);"; } else { aqiTag.innerText = "Good"; aqiTag.className = "status-tag tag-safe"; aqiTag.style.cssText = ""; }
             }
             if (timeText) document.getElementById("time").innerText = timeText;
         }
