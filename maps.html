@@ -913,6 +913,8 @@
       .chips-bar { display: none; }
       .layers-fab.shifted { left: 16px; }
     }
+      .top-chips, .chip-row, .filter-chips { padding-right: 128px !important; }
+    .toast { bottom: auto !important; top: 76px !important; }
   </style>
 </head>
 <body>
@@ -1018,7 +1020,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h3>Share</h3>
-        <button class="icon-btn" onclick="closeModal('shareModal')">✕</button>
+        <button class="icon-btn" onclick="closeModal('shareModal'); const nh=document.getElementById('desktopNavHud'); if(nh) nh.style.opacity='1';">✕</button>
       </div>
       <div class="modal-body">
         <div class="share-preview">
@@ -2149,7 +2151,7 @@
     // =========================================================================
     // SHARE MODAL (COPY LINK, WHATSAPP, GMAIL, EMBED IFRAME)
     // =========================================================================
-    window.openShareModal = () => {
+    window.openShareModal = () => { const nh = document.getElementById("desktopNavHud"); if (nh) nh.style.opacity = "0";
       if (!selectedPlace) return;
       const url = getShareUrl(selectedPlace);
       document.getElementById("shareTitle").textContent = selectedPlace.name;
