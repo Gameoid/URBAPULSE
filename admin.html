@@ -390,7 +390,7 @@
                         <span>Select All (<span id="selectedCount" class="mono">0</span>)</span>
                     </label>
                     <div class="toolbar-actions">
-                        <button type="button" class="btn-sm" id="smartExportBtn" onclick="exportResolvedPDF(selectedIds.size > 0)">Export PDF</button>
+                        <button type="button" class="btn-sm" id="smartExportBtn" onclick="exportResolvedPDF(selectedResolvedIds.size > 0)">Export PDF (All)</button>
                         <button type="button" class="btn-sm btn-sm-danger" onclick="clearAllResolved()">Clear All</button>
                     </div>
                 </div>
@@ -771,8 +771,8 @@
             if (!window.jspdf) { alert("PDF library not loaded yet."); return; }
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            const openCount = Object.keys(reportsCache || {}).length;
-            const resolvedList = Object.values(resolvedCache || {});
+            const openCount = Object.keys(activeReportsCache || {}).length;
+            const resolvedList = Object.values(resolvedReportsCache || {});
             const resolvedCount = resolvedList.length;
             const totalTickets = openCount + resolvedCount;
             const resRate = totalTickets ? Math.round((resolvedCount / totalTickets) * 100) : 0;
@@ -937,7 +937,7 @@
 
         function updateSelectionUI() {
             const total = Object.keys(resolvedReportsCache).length;
-            document.getElementById('selectedCount').innerText = selectedResolvedIds.size;
+            document.getElementById('selectedCount').innerText = total; const seb = document.getElementById('smartExportBtn'); if (seb) seb.textContent = selectedResolvedIds.size > 0 ? `Export Selected (${selectedResolvedIds.size})` : 'Export PDF (All)';
             const selectAll = document.getElementById('selectAllResolved');
             selectAll.checked = total > 0 && selectedResolvedIds.size === total;
         }
