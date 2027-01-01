@@ -184,6 +184,8 @@ function injectStyles() {
     }
     .up-auth-trigger > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (max-width: 480px) { .up-auth-trigger { padding: 4px 9px 4px 4px; gap: 6px; font-size: 0.72rem; max-width: 128px; } .up-avatar-sm { width: 24px; height: 24px; } }
+    @keyframes upShimmer { 0% { background-position: -120px 0; } 100% { background-position: 120px 0; } }
+    .up-auth-trigger.loading .up-sk { width: 58px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(148,163,184,0.18) 25%, rgba(148,163,184,0.38) 50%, rgba(148,163,184,0.18) 75%); background-size: 240px 100%; animation: upShimmer 1.1s infinite linear; display: inline-block; }
     .up-auth-trigger:hover { border-color: #38bdf8; }
     .up-auth-trigger:active { transform: scale(0.96); }
     .up-auth-trigger.floating {
@@ -372,6 +374,12 @@ function avatarHTML(profile, cls) {
 
 function renderTrigger() {
   if (!triggerBtn) return;
+  if (!authResolved && !currentProfile) {
+    triggerBtn.classList.add("loading");
+    triggerBtn.innerHTML = `<span class="up-avatar-sm" style="background:#1e293b;opacity:.6"></span><span class="up-sk"></span>`;
+    return;
+  }
+  triggerBtn.classList.remove("loading");
   if (!currentProfile) {
     triggerBtn.innerHTML = `<span class="up-avatar-sm" style="background:#1e293b">👤</span><span>Sign In</span>`;
     return;
@@ -489,6 +497,7 @@ function openAuthModal(mode = "login", gated = !currentProfile) {
   }
 
   cardEl.querySelector("#upGuestBtn").onclick = async () => {
+    const gb = cardEl.querySelector("#upGuestBtn"); if (gb) { gb.disabled = true; gb.textContent = "Entering as Guest..."; }
     try {
       await signInAnonymously(auth);
       saveGuest(null);
@@ -818,6 +827,7 @@ function applyLanguage(lang, userInitiated = false) {
   });
   setGoogTransCookie(target);
   if (target === "hi") {
+    if (userInitiated) { setTimeout(() => location.reload(), 120); return; }
     loadGoogleTranslate();
     triggerGoogleTranslateCombo("hi");
   } else {
@@ -826,7 +836,7 @@ function applyLanguage(lang, userInitiated = false) {
       sel.value = "en";
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     }
-    if (userInitiated && document.documentElement.classList.contains("translated-ltr")) {
+    if (userInitiated && (target === "hi" || document.documentElement.classList.contains("translated-ltr"))) {
       setTimeout(() => location.reload(), 150);
     }
   }
