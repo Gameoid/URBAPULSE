@@ -17,7 +17,7 @@
     <title>UrbaPulse | Node Analytics</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        nav { height: 60px; padding: 0 16px; }
+        nav { height: 58px; padding: 0 12px; gap: 8px; } nav .logo { font-size: 0.94rem; flex-shrink: 0; } .live-indicator { font-size: 0.65rem !important; gap: 5px !important; margin-left: auto; } .m-wrap { overflow-x: hidden; }
         .live-indicator { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
         .dot { height: 8px; width: 8px; background-color: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); animation: blink 1.5s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
@@ -44,7 +44,7 @@
         <a href="mobile-index.html" class="logo">← URBAPULSE</a>
         <div class="live-indicator">
             <span class="dot" id="live-dot"></span>
-            <span id="node-status">NODE-17-ALPHA</span>
+            <span id="node-status">LIVE</span>
         </div>
     </nav>
 
@@ -163,13 +163,13 @@
             const ageMin = Math.floor(ageSec / 60);
             if (ageSec <= 60) {
                 dot.style.backgroundColor = 'var(--success)'; dot.style.boxShadow = '0 0 10px var(--success)';
-                lbl.style.color = ''; lbl.innerText = 'LIVE • NODE-17';
+                lbl.style.color = ''; lbl.innerText = 'LIVE';
             } else if (ageSec <= 600) {
                 dot.style.backgroundColor = '#f59e0b'; dot.style.boxShadow = '0 0 10px #f59e0b';
-                lbl.style.color = '#fbbf24'; lbl.innerText = 'STALE • ' + ageMin + 'M AGO';
+                lbl.style.color = '#fbbf24'; lbl.innerText = ageMin + 'm STALE';
             } else {
                 dot.style.backgroundColor = 'var(--danger)'; dot.style.boxShadow = '0 0 10px var(--danger)';
-                lbl.style.color = 'var(--danger)'; lbl.innerText = 'OFFLINE • ' + (ageMin >= 60 ? Math.floor(ageMin/60) + 'H' : ageMin + 'M');
+                lbl.style.color = 'var(--danger)'; lbl.innerText = 'OFFLINE';
             }
         }
 
