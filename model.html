@@ -1,886 +1,958 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b0f19">
-    <link rel="icon" type="image/png" href="media/photos/logo.png">
-    <link rel="shortcut icon" type="image/png" href="media/photos/logo.png">
-    <link rel="apple-touch-icon" href="media/photos/logo.png">
-    <title>UrbaPulse | 3D Anatomy & Blueprint</title>
-    <link rel="stylesheet" href="css/style.css">
-    <style>
-        html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-        body { display: flex; flex-direction: column; }
-        main.container {
-            flex: 1; min-height: 0; display: flex; flex-direction: column;
-            padding-top: 12px; padding-bottom: 14px; gap: 10px;
-        }
-        .page-top {
-            display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 10px; flex-shrink: 0;
-        }
-        .page-top h1 { margin: 0; font-size: clamp(1.3rem, 2.1vw, 1.7rem); font-weight: 800; letter-spacing: -0.02em; }
-        .page-sub { margin: 2px 0 0; color: var(--text-muted); font-size: 0.84rem; }
-
-        .blueprint-container {
-            flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px;
-            background: var(--surface); padding: 14px; border-radius: var(--radius-lg);
-            border: 1px solid var(--border); box-shadow: var(--shadow-card);
-        }
-        .canvas-stage {
-            position: relative; flex: 1; min-height: 0; width: 100%;
-            border-radius: var(--radius-md); border: 1px solid var(--border);
-            background: #ffffff; overflow: hidden;
-        }
-        #anatomy-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
-        #anatomy-canvas:active { cursor: grabbing; }
-
-        #labels-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
-        .tag-3d {
-            position: absolute; transform: translate(-50%, -100%);
-            background: rgba(255, 255, 255, 0.95); border: 1.5px solid #94a3b8;
-            color: #0f172a; font-size: 10px; font-weight: 800; padding: 3px 7px;
-            border-radius: 6px; white-space: nowrap;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
-        }
-        .tag-3d.accent { border-color: #0284c7; color: #0369a1; }
-        .tag-3d.warn { border-color: #dc2626; color: #b91c1c; }
-        .tag-3d.eco { border-color: #16a34a; color: #15803d; }
-        .tag-3d.amber { border-color: #d97706; color: #b45309; }
-
-        .hud-top {
-            position: absolute; top: 12px; left: 12px; right: 12px;
-            display: flex; justify-content: space-between; align-items: flex-start;
-            gap: 10px; pointer-events: none; z-index: 4;
-        }
-        .hud-top-left { display: flex; gap: 8px; flex-wrap: wrap; }
-        .hud-pill {
-            background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.32);
-            border-radius: 999px; padding: 5px 11px; font-size: 0.72rem; font-weight: 600;
-            color: #cbd5e1; backdrop-filter: blur(8px);
-        }
-        .hud-pill strong { color: var(--accent); }
-        .hud-pill.alert-on { border-color: rgba(239, 68, 68, 0.7); color: #fca5a5; background: rgba(69, 10, 10, 0.94); }
-        .hud-pill.flood-on { border-color: rgba(56, 189, 248, 0.75); color: #bae6fd; background: rgba(12, 74, 110, 0.94); }
-        .hud-pill.live-ok { border-color: rgba(74, 222, 128, 0.6); color: #4ade80; }
-
-        .layers-toggle-btn {
-            pointer-events: auto; background: rgba(15, 23, 42, 0.92);
-            border: 1px solid var(--accent-border); color: var(--accent);
-            padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-        }
-        .layers-toggle-btn:hover, .layers-toggle-btn.active { background: var(--accent); color: hsl(220, 45%, 8%); }
-
-        .inside-inspector {
-            position: absolute; top: 52px; right: 12px; bottom: 12px;
-            width: 330px; max-width: calc(100% - 24px);
-            background: hsla(218, 36%, 9%, 0.96); border: 1px solid var(--border-strong);
-            border-radius: var(--radius-md); padding: 15px; backdrop-filter: blur(14px);
-            z-index: 6; display: none; flex-direction: column; gap: 10px; overflow-y: auto;
-        }
-        .inside-inspector.open { display: flex; }
-        .insp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .inspector-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
-        .inspector-title { margin: 0; font-size: 0.98rem; font-weight: 700; }
-        .close-insp-btn { background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text-muted); width: 26px; height: 26px; border-radius: 6px; cursor: pointer; font-weight: 700; }
-        .inspector-desc { margin: 0; font-size: 0.81rem; color: var(--text-muted); line-height: 1.45; }
-        .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .spec-box { background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 9px; }
-        .spec-label { font-size: 0.64rem; text-transform: uppercase; color: var(--text-muted); display: block; }
-        .spec-val { font-size: 0.74rem; font-weight: 600; color: var(--text-main); }
-        .part-list { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
-        .part-btn {
-            text-align: left; background: var(--surface); border: 1px solid var(--border);
-            border-left: 3px solid var(--border-strong); border-radius: var(--radius-sm);
-            padding: 8px 10px; color: var(--text-main); cursor: pointer;
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        }
-        .part-btn.active { background: var(--surface-elevated); border-color: var(--accent-border); border-left-color: var(--accent); }
-        .part-btn strong { display: block; font-size: 0.79rem; }
-        .part-btn span { display: block; font-size: 0.69rem; color: var(--text-muted); }
-        .layer-tag { font-size: 0.65rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
-
-        .hud-bottom {
-            flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center;
-            justify-content: space-between; gap: 10px; padding: 10px 14px;
-            background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius-md);
-        }
-        .slider-group { flex: 1 1 170px; display: flex; align-items: center; gap: 10px; }
-        .slider-group label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-        .slider-group input[type="range"] { padding: 0; height: 6px; accent-color: var(--accent); cursor: pointer; flex: 1; }
-        .explode-readout { min-width: 36px; text-align: right; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
-        .control-actions { display: flex; gap: 7px; flex-wrap: wrap; }
-        .btn-heat {
-            background: var(--danger-soft); color: hsl(10, 95%, 74%);
-            border: 1px solid hsla(10, 92%, 60%, 0.45); padding: 6px 11px;
-            border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 700; cursor: pointer;
-        }
-        .btn-heat.active { background: var(--danger); color: #fff; }
-        .btn-flood {
-            background: rgba(14, 165, 233, 0.14); color: #7dd3fc;
-            border: 1px solid rgba(56, 189, 248, 0.45); padding: 6px 11px;
-            border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 700; cursor: pointer;
-        }
-        .btn-flood.active { background: #0284c7; color: #fff; }
-        .btn-ghost {
-            background: var(--surface); color: var(--text-main);
-            border: 1px solid var(--border-strong); padding: 6px 10px;
-            border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 600; cursor: pointer;
-        }
-        .btn-ghost:hover { border-color: var(--accent); }
-        .btn-ghost.on { border-color: var(--accent); color: var(--accent); }
-
-        @media (max-width: 760px) {
-            html, body { overflow: auto; }
-            .canvas-stage { min-height: 430px; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="URBAPULSE interactive 3D diorama matching the real Sector-17 Faridabad prototype with hardware-only explode view and live Blynk sync." />
+  <meta property="og:title" content="UrbaPulse | 3D Prototype Anatomy" />
+  <meta property="og:image" content="media/photos/og-banner.jpg" />
+  <title>UrbaPulse | 3D Prototype Anatomy</title>
+  <link rel="icon" type="image/png" href="media/photos/logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0b0f19; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    nav { display: flex; align-items: center; gap: 14px; padding: 0 20px; height: 58px; background: rgba(11,15,25,0.92); border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .logo { font-weight: 900; letter-spacing: 0.14em; color: #38bdf8; text-decoration: none; font-size: 1rem; white-space: nowrap; }
+    .nav-meta { font-size: 0.72rem; letter-spacing: 0.08em; color: #94a3b8; font-weight: 700; margin-left: auto; white-space: nowrap; }
+    .page-wrap { max-width: 1260px; margin: 0 auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .page-head h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .page-sub { margin: 3px 0 0; font-size: 0.8rem; color: #94a3b8; }
+    .stage-card { position: relative; width: 100%; height: min(68svh, 620px); min-height: 410px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(56,189,248,0.28); background: #eef2f7; box-shadow: 0 24px 64px rgba(0,0,0,0.45); }
+    #anatomyCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #anatomyCanvas:active { cursor: grabbing; }
+    #labelsLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+    .tag-3d { position: absolute; transform: translate(-50%, -100%); padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; white-space: nowrap; background: rgba(11,18,32,0.92); color: #f8fafc; border: 1px solid rgba(56,189,248,0.6); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .tag-3d.eco { border-color: #22c55e; color: #bbf7d0; }
+    .tag-3d.warn { border-color: #ef4444; color: #fecaca; }
+    .tag-3d.amber { border-color: #f59e0b; color: #fde68a; }
+    .hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 5; }
+    .hud-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hud-pill { pointer-events: auto; background: rgba(11,18,32,0.92); border: 1px solid rgba(148,163,184,0.32); color: #f8fafc; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums slashed-zero; backdrop-filter: blur(8px); white-space: nowrap; }
+    .hud-pill.live { border-color: #22c55e; color: #86efac; }
+    .hud-pill.alert { border-color: #ef4444; background: rgba(127,29,29,0.94); color: #fee2e2; }
+    .hud-pill.flood { border-color: #38bdf8; background: rgba(12,74,110,0.94); color: #bae6fd; }
+    .specs-toggle { pointer-events: auto; padding: 7px 14px; border-radius: 999px; border: 1px solid #38bdf8; background: rgba(11,18,32,0.94); color: #38bdf8; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .inspector { position: absolute; top: 52px; right: 12px; bottom: 12px; width: min(320px, 88vw); background: rgba(11,18,32,0.96); border: 1px solid rgba(56,189,248,0.42); border-radius: 14px; padding: 14px; display: none; flex-direction: column; gap: 10px; overflow-y: auto; z-index: 8; backdrop-filter: blur(12px); }
+    .inspector.open { display: flex; }
+    .insp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .insp-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: #38bdf8; text-transform: uppercase; }
+    .insp-title { margin: 2px 0 0; font-size: 1rem; font-weight: 800; }
+    .insp-close { border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #e2e8f0; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; flex-shrink: 0; }
+    .insp-desc { margin: 0; font-size: 0.8rem; color: #cbd5e1; line-height: 1.48; }
+    .part-list { display: flex; flex-direction: column; gap: 6px; }
+    .part-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #f8fafc; cursor: pointer; font-size: 0.78rem; }
+    .part-btn:hover, .part-btn.active { border-color: #38bdf8; background: rgba(56,189,248,0.14); }
+    .part-btn small { display: block; color: #94a3b8; font-size: 0.69rem; }
+    .part-tag { font-size: 0.64rem; font-weight: 800; color: #38bdf8; background: rgba(56,189,248,0.14); padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+    .controls-bar { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .slider-row { display: flex; align-items: center; gap: 12px; }
+    .slider-row label { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; white-space: nowrap; }
+    .slider-row input[type=range] { flex: 1; accent-color: #38bdf8; cursor: pointer; }
+    .explode-val { min-width: 38px; text-align: right; font-size: 0.84rem; font-weight: 800; color: #38bdf8; font-variant-numeric: tabular-nums slashed-zero; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ctrl-btn { padding: 7px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #e2e8f0; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s; }
+    .ctrl-btn:hover { border-color: #38bdf8; }
+    .ctrl-btn.on { border-color: #38bdf8; background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .ctrl-btn.heat.active { border-color: #ef4444; background: #dc2626; color: #fff; }
+    .ctrl-btn.flood.active { border-color: #38bdf8; background: #0284c7; color: #fff; }
+    .stage-card::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background: radial-gradient(circle at 50% 48%, rgba(255,248,230,0.03) 45%, rgba(11,18,32,0.22) 100%);
+    }
+    #anatomyCanvas { filter: contrast(1.06) saturate(1.12); transition: filter 0.2s ease; }
+    .stage-card.quake-blur #anatomyCanvas { filter: contrast(1.12) saturate(1.16) blur(0.6px); }
+    button:focus-visible, input:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  </style>
 </head>
 <body>
-    <nav>
-        <a href="index.html" class="logo">URBAPULSE</a>
-        <div class="nav-meta">1M × 1M 3D MODEL & LIVE HARDWARE TWIN</div>
-    </nav>
+  <nav>
+    <a href="index.html" class="logo">URBAPULSE</a>
+    <div class="nav-meta">SOLARBREEZE PARK • 3D HARDWARE TWIN</div>
+  </nav>
 
-    <main class="container">
-        <div class="page-top">
-            <div>
-                <h1>3D Prototype Anatomy (100 × 100 cm)</h1>
-                <p class="page-sub">Main-Road Bus Stands · Central Park Solar Array · Dual 16×2 LCD (Air/Heat) + 1.3" SH1106 OLED (Quake/Flood) · Live Blynk Sync</p>
-            </div>
+  <main class="page-wrap">
+    <div class="page-head">
+      <div>
+        <h1>3D Prototype Anatomy (100 × 100 cm)</h1>
+        <p class="page-sub">Interactive 3D view of the Sector-17 smart street kit — drag to rotate, slide Explode to inspect inside.</p>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <canvas id="anatomyCanvas"></canvas>
+      <div id="labelsLayer"></div>
+      <div class="hud-top">
+        <div class="hud-pills">
+          <div class="hud-pill" id="urbanPill">URBAN: 24.5°C · AQI 118</div>
+          <div class="hud-pill" id="greenPill">GREEN: 21.8°C · AQI 46</div>
+          <div class="hud-pill" id="safetyPill">0.02g · FLOOD 0%</div>
+          <div class="hud-pill" id="syncPill">MANUAL</div>
         </div>
+        <button type="button" class="specs-toggle" id="specsBtn">Layers &amp; Specs</button>
+      </div>
 
-        <section class="blueprint-container">
-            <div class="canvas-stage" id="canvasStage">
-                <canvas id="anatomy-canvas"></canvas>
-                <div id="labels-layer"></div>
+      <aside class="inspector" id="inspectorPanel">
+        <div class="insp-head">
+          <div>
+            <div class="insp-kicker" id="inspKicker">REAL BUILD LAYOUT</div>
+            <h2 class="insp-title" id="inspTitle">URBAPULSE 3D Twin</h2>
+          </div>
+          <button type="button" class="insp-close" id="closeInspBtn" aria-label="Close">✕</button>
+        </div>
+        <p class="insp-desc" id="inspDesc">Click any component in the 3D model or pick below to see its exact ESP32 / Nano pins and real-world use. Drag Explode to lift ONLY the hardware, solar panel, displays &amp; 90°-routed wires above the grounded city.</p>
+        <div class="part-list" id="partList"></div>
+      </aside>
+    </div>
 
-                <div class="hud-top">
-                    <div class="hud-top-left">
-                        <div class="hud-pill"><strong>1M × 1M</strong> LIVE TWIN</div>
-                        <div class="hud-pill" id="urbanPill">URBAN LCD [0x27]: 27.4°C · AQI 138</div>
-                        <div class="hud-pill" id="greenPill">GREEN LCD [0x27]: 22.1°C · AQI 46</div>
-                        <div class="hud-pill" id="safetyPill">OLEDs [0x3C]: 0.02g · FLOOD 0%</div>
-                        <div class="hud-pill" id="syncPill">SYNC: MANUAL</div>
-                    </div>
-                    <button class="layers-toggle-btn" id="layersBtn">Layers & Specs</button>
-                </div>
+    <div class="controls-bar">
+      <div class="slider-row">
+        <label for="explodeSlider">Explode Hardware</label>
+        <input type="range" id="explodeSlider" min="0" max="100" value="0" />
+        <span class="explode-val" id="explodeVal">0%</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn heat" id="smokeUrbanBtn">Urban Smoke</button>
+        <button type="button" class="ctrl-btn heat" id="smokeGreenBtn">Green Smoke</button>
+        <button type="button" class="ctrl-btn heat" id="quakeBtn">Quake (V6)</button>
+        <button type="button" class="ctrl-btn flood" id="floodBtn">Flood (V5)</button>
+        <button type="button" class="ctrl-btn" id="clearBtn">Clear</button>
+        <button type="button" class="ctrl-btn on" id="labelsBtn">Labels: ON</button>
+        <button type="button" class="ctrl-btn on" id="wireBtn">Wiring: ON</button>
+        <button type="button" class="ctrl-btn on" id="liveBtn">Live Sync: ON</button>
+        <button type="button" class="ctrl-btn" id="resetBtn">Reset View</button>
+      </div>
+    </div>
+  </main>
 
-                <aside class="inside-inspector" id="inspectorPanel">
-                    <div class="insp-head">
-                        <div>
-                            <div class="inspector-kicker" id="inspKicker">100 × 100 CM PROTOTYPE</div>
-                            <h2 class="inspector-title" id="inspTitle">URBAPULSE Smart City Twin</h2>
-                        </div>
-                        <button class="close-insp-btn" id="closeInspBtn" aria-label="Close">✕</button>
-                    </div>
-                    <p class="inspector-desc" id="inspDesc">Click any subsystem below to inspect the redesigned layout: Main-Road bus stands upfront, Central Park main solar array, dual LCD + SH1106 OLED road bays, 2× ultrasonic mist makers, and NTAG213 NFC tap zone.</p>
-                    <div class="spec-grid" id="inspSpecs"></div>
-                    <div class="part-list" id="partList"></div>
-                </aside>
-            </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+  (function () {
+    const BLYNK_URL = "https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v1&v2&v4&v5&v6";
+    const canvas = document.getElementById("anatomyCanvas");
+    const labelsLayer = document.getElementById("labelsLayer");
 
-            <div class="hud-bottom">
-                <div class="slider-group">
-                    <label for="explodeSlider">Explode</label>
-                    <input type="range" id="explodeSlider" min="0" max="100" value="0">
-                    <span class="explode-readout" id="explodeVal">0%</span>
-                </div>
-                <div class="control-actions">
-                    <button class="btn-heat" id="smokeUrbanBtn">🔥 Urban</button>
-                    <button class="btn-heat" id="smokeGreenBtn">🔥 Green</button>
-                    <button class="btn-heat" id="quakeBtn">🌋 Quake</button>
-                    <button class="btn-flood" id="floodBtn">🌊 Flood</button>
-                    <button class="btn-ghost" id="clearBtn">🌿 Clear</button>
-                    <button class="btn-ghost on" id="labelsBtn">🏷️ Labels: ON</button>
-                    <button class="btn-ghost" id="wireBtn">⚡ Wiring: OFF</button>
-                    <button class="btn-ghost" id="liveBtn">📡 Live Sync: OFF</button>
-                    <button class="btn-ghost" id="resetBtn">Reset View</button>
-                </div>
-            </div>
-        </section>
-    </main>
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.setClearColor(0xdbeafe, 1);
 
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <script>
-    (function () {
-        const BLYNK_TOKEN = 'CKoY_lFmYduxAk27b24SPN-6FG5K-Peq';
-        const BLYNK_HOST = 'https://blr1.blynk.cloud/external/api/get?token=' + BLYNK_TOKEN;
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xdbeafe, 0.0022);
 
-        const canvas = document.getElementById('anatomy-canvas');
-        const stage = document.getElementById('canvasStage');
-        const labelsLayer = document.getElementById('labels-layer');
+    const root = new THREE.Group();
+    scene.add(root);
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.setClearColor(0xffffff, 1);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 420);
+    camera.position.set(0, 72, 108);
 
-        const scene = new THREE.Scene();
-        const root = new THREE.Group();
-        scene.add(root);
+    const controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2.08;
+    controls.minDistance = 28;
+    controls.maxDistance = 190;
+    controls.target.set(0, 2, 4);
 
-        const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 400);
-        camera.position.set(0, 74, 88);
+    // Balanced studio lighting: readable shadows, crisp silhouettes
+    scene.add(new THREE.HemisphereLight(0xf0f7ff, 0xd8e3dc, 0.65));
+    const sun = new THREE.DirectionalLight(0xfff7e8, 1.15);
+    sun.position.set(42, 86, 62);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -64; sun.shadow.camera.right = 64;
+    sun.shadow.camera.top = 64; sun.shadow.camera.bottom = -64;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.04;
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0xbae6fd, 0.36);
+    rim.position.set(-55, 38, -50);
+    scene.add(rim);
 
-        const controls = new THREE.OrbitControls(camera, canvas);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.08;
-        controls.maxPolarAngle = Math.PI / 2.06;
-        controls.minDistance = 30;
-        controls.maxDistance = 175;
-        controls.target.set(0, 2, 2);
+    // Subtle studio floor grid
+    const grid = new THREE.GridHelper(160, 32, 0xcbd5e1, 0xdbe4ee);
+    grid.position.y = -2.2;
+    scene.add(grid);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-        const sun = new THREE.DirectionalLight(0xfffdf5, 0.85);
-        sun.position.set(45, 85, 55);
-        sun.castShadow = true;
-        sun.shadow.mapSize.set(2048, 2048);
-        sun.shadow.camera.left = -65; sun.shadow.camera.right = 65;
-        sun.shadow.camera.top = 65; sun.shadow.camera.bottom = -65;
-        scene.add(sun);
+    const explodables = [];
+    function regExplode(obj, dy) {
+      obj.userData.baseY = obj.position.y;
+      obj.userData.explodeY = dy;
+      explodables.push(obj);
+      return obj;
+    }
 
-        const fill = new THREE.DirectionalLight(0xdbeafe, 0.32);
-        fill.position.set(-50, 40, -40);
-        scene.add(fill);
+    function addBox(w, h, d, color, x, y, z, parent, opts = {}) {
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: opts.roughness ?? 0.62,
+        metalness: opts.metalness ?? 0.06,
+        emissive: opts.emissive ?? 0x000000,
+        emissiveIntensity: opts.emissiveIntensity ?? 0,
+        transparent: !!opts.opacity,
+        opacity: opts.opacity ?? 1
+      });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.castShadow = opts.cast !== false;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
 
-        // Subtle workplane grid
-        const grid = new THREE.GridHelper(130, 26, 0xcbd5e1, 0xe2e8f0);
-        grid.position.y = -0.1;
-        scene.add(grid);
+    function addCyl(rt, rb, h, seg, color, x, y, z, parent, opts = {}) {
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: opts.roughness ?? 0.55,
+        metalness: opts.metalness ?? 0.1,
+        flatShading: !!opts.flat
+      });
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
 
-        const explodables = [];
-        function regExplode(obj, dy) {
-            obj.userData.baseY = obj.position.y;
-            obj.userData.explodeY = dy;
-            explodables.push(obj);
-            return obj;
+    // ==================== GROUNDED CITY (y = 0, NEVER EXPLODES) ====================
+    const city = new THREE.Group();
+    root.add(city);
+
+    addBox(106, 1.4, 106, 0x334155, 0, -1.5, 0, city, { roughness: 0.72, cast: false });
+    addBox(100, 1.0, 100, 0xf8fafc, 0, -0.5, 0, city, { roughness: 0.7, cast: false });
+
+    const grass = { roughness: 0.88, metalness: 0.02, cast: false };
+    addBox(19, 0.25, 76, 0x22a54f, -39.5, 0.12, -7.5, city, grass);
+    addBox(31, 0.25, 76, 0x22a54f, 0, 0.12, -7.5, city, grass);
+    addBox(19, 0.25, 76, 0x22a54f, 39.5, 0.12, -7.5, city, grass);
+
+    // Asphalt roads (Main Road across FRONT +Z, two side roads running to -Z)
+    const asphalt = { roughness: 0.9, metalness: 0.04, cast: false };
+    addBox(100, 0.22, 14, 0x1e293b, 0, 0.11, 39, city, asphalt);
+    addBox(12, 0.22, 78, 0x1e293b, -23, 0.11, -7, city, asphalt);
+    addBox(12, 0.22, 78, 0x1e293b, 23, 0.11, -7, city, asphalt);
+
+    // White raised road borders (matching real photo)
+    const curb = { roughness: 0.65, cast: false };
+    addBox(100, 0.42, 1.8, 0xffffff, 0, 0.21, 46.8, city, curb);
+    addBox(19.5, 0.42, 1.8, 0xffffff, -40.2, 0.21, 31.2, city, curb);
+    addBox(32.5, 0.42, 1.8, 0xffffff, 0, 0.21, 31.2, city, curb);
+    addBox(19.5, 0.42, 1.8, 0xffffff, 40.2, 0.21, 31.2, city, curb);
+    addBox(1.6, 0.42, 78, 0xffffff, -29.8, 0.21, -7, city, curb);
+    addBox(1.6, 0.42, 78, 0xffffff, -16.2, 0.21, -7, city, curb);
+    addBox(1.6, 0.42, 78, 0xffffff, 16.2, 0.21, -7, city, curb);
+    addBox(1.6, 0.42, 78, 0xffffff, 29.8, 0.21, -7, city, curb);
+
+    // Yellow & black striped center dividers on ALL 3 roads (9 LEDs Main, 6 LEDs each Side Road)
+    for (let x = -46; x <= 46; x += 4.0) {
+      addBox(4.1, 0.32, 1.45, 0xfacc15, x, 0.34, 39, city, { roughness: 0.48, cast: false }); addBox(1.5, 0.06, 1.47, 0x0f172a, x, 0.51, 39, city, { roughness: 0.65, cast: false });
+    }
+    for (let z = -42; z <= 28; z += 4.0) {
+      const col = 0xfacc15;
+      addBox(1.45, 0.32, 4.1, col, -23, 0.34, z, city, { roughness: 0.48, cast: false }); addBox(1.47, 0.06, 1.5, 0x0f172a, -23, 0.51, z, city, { roughness: 0.65, cast: false });
+      addBox(1.45, 0.32, 4.1, col,  23, 0.34, z, city, { roughness: 0.48, cast: false }); addBox(1.47, 0.06, 1.5, 0x0f172a,  23, 0.51, z, city, { roughness: 0.65, cast: false });
+    }
+
+    // Dual Red + Blue LED pairs on every divider: 9 Red + 9 Blue (Main), 3 Red + 3 Blue (each Side Road)
+    const mainBlueMat  = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.25, roughness: 0.18 });
+    const mainRedMat   = new THREE.MeshStandardMaterial({ color: 0x3f1d1d, emissive: 0xef4444, emissiveIntensity: 0.05, roughness: 0.35 });
+    const leftBlueMat  = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.25, roughness: 0.18 });
+    const leftRedMat   = new THREE.MeshStandardMaterial({ color: 0x3f1d1d, emissive: 0xef4444, emissiveIntensity: 0.05, roughness: 0.35 });
+    const rightBlueMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.25, roughness: 0.18 });
+    const rightRedMat  = new THREE.MeshStandardMaterial({ color: 0x3f1d1d, emissive: 0xef4444, emissiveIntensity: 0.05, roughness: 0.35 });
+    const ledGeo = new THREE.SphereGeometry(0.46, 10, 8);
+    // Main Road: 9 Red + 9 Blue pairs
+    for (let i = 0; i < 9; i++) {
+      const lx = -40 + i * 10;
+      const b = new THREE.Mesh(ledGeo, mainBlueMat); b.position.set(lx - 0.6, 0.74, 39); city.add(b);
+      const r = new THREE.Mesh(ledGeo, mainRedMat);  r.position.set(lx + 0.6, 0.74, 39); city.add(r);
+    }
+    // Left & Right Side Roads: 3 Red + 3 Blue pairs EACH
+    for (let i = 0; i < 3; i++) {
+      const lz = -30 + i * 24;
+      const lb = new THREE.Mesh(ledGeo, leftBlueMat);  lb.position.set(-23, 0.74, lz - 0.6); city.add(lb);
+      const lr = new THREE.Mesh(ledGeo, leftRedMat);   lr.position.set(-23, 0.74, lz + 0.6); city.add(lr);
+      const rb = new THREE.Mesh(ledGeo, rightBlueMat); rb.position.set(23, 0.74, lz - 0.6);  city.add(rb);
+      const rr = new THREE.Mesh(ledGeo, rightRedMat);  rr.position.set(23, 0.74, lz + 0.6);  city.add(rr);
+    }
+
+
+    // SolarBreeze Park (back center island) with subtle 3D terrain mounds & pine trees
+    const parkGroup = new THREE.Group();
+    city.add(parkGroup);
+    function addPine(x, z, s = 1, parent = parkGroup) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.2, z);
+      addCyl(0.45 * s, 0.6 * s, 2.6 * s, 7, 0x78350f, 0, 1.3 * s, 0, g);
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(2.6 * s, 5.0 * s, 7), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85, flatShading: true }));
+      c1.position.y = 4.4 * s; c1.castShadow = true; g.add(c1);
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.9 * s, 3.8 * s, 7), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85, flatShading: true }));
+      c2.position.y = 6.8 * s; c2.castShadow = true; g.add(c2);
+      parent.add(g);
+    }
+    function addMound(x, z, rx, ry, rz, col) {
+      const md = new THREE.Mesh(new THREE.SphereGeometry(1, 9, 6), new THREE.MeshStandardMaterial({ color: col, roughness: 0.86, flatShading: true }));
+      md.scale.set(rx, ry, rz); md.position.set(x, 0.05, z); md.receiveShadow = true; parkGroup.add(md);
+    }
+    addMound(-8, -32, 6.5, 2.2, 7.5, 0x16a34a);
+    addMound(8, -31, 6.5, 2.0, 7.0, 0x15803d);
+    addMound(0, -39, 9.5, 1.7, 5.2, 0x22c55e);
+    addBox(3.4, 0.14, 22, 0xe2e8f0, 0, 0.3, -29, parkGroup, { cast: false });
+    addPine(-9, -35, 1.0); addPine(9, -34, 0.95);
+    addPine(-7.5, -24, 0.85); addPine(7.5, -24, 0.85);
+    addPine(0, -40, 0.8);
+
+    // Flank trees (matching photo)
+    addDetailedBuilding(43, -20, 8.4, 15.0, 9.2, 0x0369a1); addDetailedBuilding(43, -39, 8.0, 12.0, 8.4, 0x0284c7);
+    addPine(-35, -42, 1.0, city); addPine(-43, -41, 0.95, city);
+    addPine(-43, -31, 0.85, city); addPine(-43, 25, 0.9, city);
+    // Lush Rural / Green Corridor forest on Right flank (clear visual contrast vs. Urban left)
+    [[-34,-39,1.05],[-40,-37,1.15],[-45,-34,0.95],[-43,-24,1.1],[-37,-25,0.9],
+     [-44,-16,1.15],[-42,-5,1.0],[-44,8,1.05],[-43,19,1.1],[-40,22,0.85],
+     [-45,0,0.9],[-33,19,0.82]
+    ].forEach(([tx, tz, ts]) => addPine(tx, tz, ts, city));
+    [[-42,-19,1.5],[-41,1,1.4],[-44,12,1.35],[-35,-33,1.2],[-45,-28,1.3]].forEach(([bx,bz,br],i) => addBush(bx,bz,br, i%2 ? 0x15803d : 0x22c55e));
+
+    // Cyan architectural blocks on outer flanks (matching photo)
+    function addBuilding(x, z, w, h, d, col) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.25, z);
+      addBox(w, h, d, col, 0, h / 2, 0, g, { roughness: 0.45, metalness: 0.15 });
+      addBox(w - 1.2, 0.4, d - 1.2, 0x0f172a, 0, h + 0.2, 0, g, { roughness: 0.35, metalness: 0.35 });
+      city.add(g);
+    }
+    addBuilding(43, 19, 8.2, 11, 8.8, 0x0ea5e9);
+    // Rural/Green flank: replaced with lush trees & terrain
+
+    // Sidewalk Bus Stands (cleanly off the roads)
+    function addBusStand(x, z, roofCol, rotY) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.25, z);
+      g.rotation.y = rotY;
+      addBox(11, 0.3, 4.8, 0xcbd5e1, 0, 0.15, 0, g);
+      addBox(10.2, 4.8, 0.3, 0xbae6fd, 0, 2.6, 2.0, g, { opacity: 0.72, roughness: 0.12 });
+      addBox(0.45, 5.0, 0.45, 0x334155, -5.0, 2.6, -1.9, g);
+      addBox(0.45, 5.0, 0.45, 0x334155, 5.0, 2.6, -1.9, g);
+      addBox(11.6, 0.4, 5.6, roofCol, 0, 5.2, 0, g);
+      addBox(9.6, 0.28, 4.0, 0x1d4ed8, 0, 5.45, 0, g, { roughness: 0.18, metalness: 0.55 });
+      city.add(g);
+      return g;
+    }
+    const bsUrban = addBusStand(-37.8, 27.6, 0x0284c7, 0);
+    const bsEco   = addBusStand(37.8, 27.6, 0x16a34a, 0);
+    // Extra lush trees & bushes across SolarBreeze Park and both flanks
+    function addBush(x, z, r = 1.25, col = 0x16a34a) {
+      const b = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(r, 0),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.85, flatShading: true })
+      );
+      b.scale.set(1.2, 0.85, 1.1);
+      b.position.set(x, r * 0.65, z);
+      b.castShadow = true; b.receiveShadow = true;
+      city.add(b);
+    }
+    addPine(-12, -28, 0.9, city); addPine(12, -28, 0.9, city);
+    addPine(-11, -18, 0.8, city); addPine(11, -18, 0.8, city);
+    addPine(-33, -23, 0.85, city); addPine(33, -23, 0.85, city);
+     addPine(-44, -12, 0.95, city);
+       addPine(-44, 6, 0.9, city);
+    [[-13, -10, 1.1], [13, -10, 1.1], [-12, 8, 1.0], [12, 8, 1.0],
+     [-31, 22, 1.15], [31, 22, 1.15], [-42, -32, 1.2], [42, -32, 1.2],
+     [-5, -22, 0.95], [5, -22, 0.95], [-11, -40, 1.1], [11, -40, 1.1]
+    ].forEach(([bx, bz, br], idx) => addBush(bx, bz, br, idx % 2 === 0 ? 0x16a34a : 0x22c55e));
+
+    // Detailed skyline buildings on Left (Urban) & Right (Green) flanks (matching photo's cyan blocks + windows)
+    function addDetailedBuilding(x, z, w, h, d, col) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.25, z);
+      addBox(w, h, d, col, 0, h / 2, 0, g, { roughness: 0.42, metalness: 0.18 });
+      addBox(w - 1.0, 0.5, d - 1.0, 0x0f172a, 0, h + 0.25, 0, g, { roughness: 0.3, metalness: 0.4 });
+      for (let wy = 2.6; wy < h - 1.5; wy += 2.8) {
+        for (let wz = -d / 2 + 1.8; wz <= d / 2 - 1.8; wz += 2.6) {
+          addBox(0.22, 1.5, 1.4, 0xe0f2fe, (x < 0 ? w / 2 + 0.06 : -w / 2 - 0.06), wy, wz, g, { roughness: 0.12, metalness: 0.7 });
         }
+      }
+      city.add(g);
+    }
+    addDetailedBuilding(43, -4, 8.2, 13.5, 9.5, 0x0ea5e9);
+    addDetailedBuilding(43, 10, 8.0, 10.5, 8.5, 0x0284c7);
+    // Rural/Green flank: kept lush & natural
+    // Rural/Green flank: kept lush & natural
 
-        function box(w, h, d, color, x, y, z, parent = root) {
-            const m = new THREE.Mesh(
-                new THREE.BoxGeometry(w, h, d),
-                new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.08 })
-            );
-            m.position.set(x, y, z);
-            m.castShadow = true; m.receiveShadow = true;
-            parent.add(m);
-            return m;
+    // ==================== BLUE ROADSIDE SIGNBOARDS ON MAIN ROAD (WITH LCD + OLED) ====================
+    function makeMainSignTex(bg, fg, l1, l2, acc) {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = acc; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 122);
+      ctx.fillStyle = fg; ctx.font = "bold 24px monospace";
+      ctx.fillText(l1, 14, 48); ctx.fillText(l2, 14, 92);
+      return new THREE.CanvasTexture(c);
+    }
+    function buildBlueSignboard(x, z, title, lcdT, oledT) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.25, z);
+      // Twin sturdy dark steel poles
+      addCyl(0.38, 0.45, 7.0, 10, 0x1e293b, -4.6, 3.5, 0, g, { metalness: 0.75, roughness: 0.3 });
+      addCyl(0.38, 0.45, 7.0, 10, 0x1e293b,  4.6, 3.5, 0, g, { metalness: 0.75, roughness: 0.3 });
+      // Vibrant Blue Signboard Panel
+      addBox(12.2, 6.4, 0.85, 0x0284c7, 0, 7.2, 0, g, { roughness: 0.28, metalness: 0.22 });
+      addBox(12.6, 0.45, 1.0, 0x38bdf8, 0, 10.4, 0, g, { roughness: 0.2, emissive: 0x0ea5e9, emissiveIntensity: 0.35 });
+      // Mounted 16x2 LCD (left) + 1.3" SH1106 OLED (right) facing Main Road (+Z)
+      const lcdScr = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.7), new THREE.MeshBasicMaterial({ map: lcdT }));
+      lcdScr.position.set(-2.95, 6.9, 0.46); g.add(lcdScr);
+      const oledScr = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.7), new THREE.MeshBasicMaterial({ map: oledT }));
+      oledScr.position.set(2.95, 6.9, 0.46); g.add(oledScr);
+      // Header bar texture
+      const hc = document.createElement("canvas"); hc.width = 256; hc.height = 48;
+      const hx = hc.getContext("2d"); hx.fillStyle = "#0369a1"; hx.fillRect(0, 0, 256, 48);
+      hx.fillStyle = "#f8fafc"; hx.font = "bold 22px Inter, sans-serif"; hx.textAlign = "center";
+      hx.fillText(title, 128, 32);
+      const hdr = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hc) }));
+      hdr.position.set(0, 9.3, 0.46); g.add(hdr);
+      city.add(g);
+      return g;
+    }
+    const signLeft = buildBlueSignboard(
+      -8.2, 29.2, "LCD #1 + OLED #1",
+      makeMainSignTex("#065f46", "#ecfdf5", "TEMP: 24.5C", "AQI: 118 SAFE", "#34d399"),
+      makeMainSignTex("#020617", "#38bdf8", "QUAKE: 0.02g", "FLOOD: 0% OK", "#38bdf8")
+    );
+    const signRight = buildBlueSignboard(
+      8.2, 29.2, "LCD #2 + OLED #2",
+      makeMainSignTex("#065f46", "#ecfdf5", "TEMP: 21.8C", "AQI: 046 SAFE", "#34d399"),
+      makeMainSignTex("#020617", "#38bdf8", "QUAKE: 0.02g", "FLOOD: 0% OK", "#38bdf8")
+    );
+
+    // Flood puddle on Urban Side Road
+    const floodPuddle = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.8, 6.2, 0.2, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.72, roughness: 0.12, metalness: 0.25 })
+    );
+    floodPuddle.position.set(-23, 0.3, 6);
+    floodPuddle.visible = false;
+    city.add(floodPuddle);
+
+    // ==================== ANIMATED CARS ON ALL 3 ROADS ====================
+    const cars = [];
+    function addCar(x, z, bodyCol, dir, axis) {
+      const g = new THREE.Group();
+      addBox(2.9, 1.0, 5.2, bodyCol, 0, 0.72, 0, g, { roughness: 0.3, metalness: 0.45 });
+      addBox(2.4, 0.85, 2.7, 0xe0f2fe, 0, 1.55, -0.25, g, { roughness: 0.14, metalness: 0.65 });
+      // Wheels
+      [[-1.3, 1.6], [1.3, 1.6], [-1.3, -1.6], [1.3, -1.6]].forEach(([wx, wz]) => {
+        const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.35, 10), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 }));
+        wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.42, wz); g.add(wh);
+      });
+      // Headlights
+      const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const fz = dir > 0 ? 2.62 : -2.62;
+      [-0.85, 0.85].forEach(hx => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.28, 0.12), hlMat);
+        hl.position.set(hx, 0.78, fz); g.add(hl);
+      });
+      g.position.set(x, 0.25, z);
+      if (axis === "x") g.rotation.y = Math.PI / 2;
+      city.add(g);
+      cars.push({ g, dir, axis, speed: 0.18 + Math.random() * 0.1 });
+    }
+    addCar(-26.0, 14, 0xef4444, -1, "z"); // Urban Side Road (northbound)
+    addCar(-20.0, -18, 0xf59e0b, 1, "z"); // Urban Side Road (southbound)
+    addCar(20.0, 12, 0x10b981, -1, "z");  // Green Side Road (northbound)
+    addCar(26.0, -12, 0x3b82f6, 1, "z");  // Green Side Road (southbound)
+    addCar(-22, 36.2, 0xf97316, 1, "x");  // Main Road (eastbound)
+    addCar(22, 41.8, 0xa855f7, -1, "x");  // Main Road (westbound)
+
+    // ==================== VFX: ATMOSPHERIC SCATTERING, CLOUDS, PBR & WAVE SHADER ====================
+    // 1. Atmospheric Scattering Sky Dome (Rayleigh-inspired GLSL shader)
+    const skyGeo = new THREE.SphereGeometry(260, 32, 20);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        uSunDir: { value: new THREE.Vector3(0.45, 0.55, 0.65).normalize() },
+        uZenith: { value: new THREE.Color(0x1d4ed8) },
+        uHorizon: { value: new THREE.Color(0xdbeafe) },
+        uWarm: { value: new THREE.Color(0xfff1d6) }
+      },
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * viewMatrix * wp;
         }
-
-        // 1. 100 x 100 cm Base Board (1 unit = 1 cm)
-        const baseGroup = new THREE.Group();
-        root.add(baseGroup);
-        box(100, 1.6, 100, 0x4ade80, 0, 0.8, 0, baseGroup); // Grass terrain
-        box(101.6, 1.8, 1.2, 0x334155, 0, 0.9, 50.6, baseGroup);
-        box(101.6, 1.8, 1.2, 0x334155, 0, 0.9, -50.6, baseGroup);
-        box(1.2, 1.8, 101.6, 0x334155, -50.6, 0.9, 0, baseGroup);
-        box(1.2, 1.8, 101.6, 0x334155, 50.6, 0.9, 0, baseGroup);
-
-        // 2. Roads + White Sidewalks + Yellow Dividers + Red/Blue 5mm LEDs
-        const roadGroup = regExplode(new THREE.Group(), 6);
-        root.add(roadGroup);
-
-        // Left Urban Road (x = -25, z = -34..46)
-        box(19, 0.35, 82, 0xf1f5f9, -25, 1.75, 6, roadGroup); // Sidewalk
-        box(15, 0.45, 80, 0x1e293b, -25, 1.82, 6, roadGroup); // Asphalt
-
-        // Right Green Corridor Road (x = +25, z = -34..46)
-        box(19, 0.35, 82, 0xf1f5f9, 25, 1.75, 6, roadGroup);
-        box(15, 0.45, 80, 0x1e293b, 25, 1.82, 6, roadGroup);
-
-        // Top Main Road (z = -37, x = -45..45)
-        box(92, 0.35, 17, 0xf1f5f9, 0, 1.75, -37, roadGroup);
-        box(90, 0.45, 13, 0x1e293b, 0, 1.82, -37, roadGroup);
-
-        const urbanLeds = [], greenLeds = [], mainLeds = [];
-        function makeLed(x, y, z, list) {
-            const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 });
-            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 10), mat);
-            bulb.position.set(x, y, z);
-            roadGroup.add(bulb);
-            list.push(mat);
+      `,
+      fragmentShader: `
+        uniform vec3 uSunDir, uZenith, uHorizon, uWarm;
+        varying vec3 vDir;
+        void main() {
+          float h = clamp(vDir.y, 0.0, 1.0);
+          vec3 col = mix(uHorizon, uZenith, pow(h, 0.55));
+          float sunAmt = max(dot(normalize(vDir), uSunDir), 0.0);
+          col += uWarm * pow(sunAmt, 10.0) * 0.42;
+          col += vec3(1.0, 0.96, 0.88) * pow(sunAmt, 96.0) * 0.55;
+          gl_FragColor = vec4(col, 1.0);
         }
+      `
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-        for (let z = -26; z <= 42; z += 7.5) {
-            box(0.8, 0.16, 4, 0xfacc15, -25, 2.08, z, roadGroup);
-            makeLed(-25, 2.45, z, urbanLeds);
-            box(0.8, 0.16, 4, 0xfacc15, 25, 2.08, z, roadGroup);
-            makeLed(25, 2.45, z, greenLeds);
+    // 2. Soft Layered Volumetric Clouds (drifting overhead)
+    const cloudGroup = new THREE.Group();
+    scene.add(cloudGroup);
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.95, metalness: 0.0,
+      transparent: true, opacity: 0.62, depthWrite: false
+    });
+    const clouds = [];
+    for (let i = 0; i < 8; i++) {
+      const cg = new THREE.Group();
+      const puffs = 3 + (i % 3);
+      for (let p = 0; p < puffs; p++) {
+        const rad = 6 + Math.random() * 5;
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(rad, 10, 8), cloudMat);
+        puff.scale.set(1.4, 0.45, 1.1);
+        puff.position.set((p - puffs / 2) * 7.5, (Math.random() - 0.5) * 1.8, (Math.random() - 0.5) * 4.5);
+        cg.add(puff);
+      }
+      cg.position.set(-110 + i * 32, 62 + (i % 3) * 8, -95 + (i % 4) * 30);
+      cloudGroup.add(cg);
+      clouds.push({ g: cg, speed: 0.028 + (i % 3) * 0.012 });
+    }
+
+    // 3. Procedural PBR Surface Grain (subtle canvas bump/roughness detail)
+    function makeGrainTex(baseHex, dotHex, size = 128, count = 700) {
+      const c = document.createElement("canvas"); c.width = c.height = size;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle = dotHex;
+        ctx.globalAlpha = 0.08 + Math.random() * 0.14;
+        ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 6);
+      return tex;
+    }
+    const grassTex = makeGrainTex("#22a54f", "#14532d", 128, 900);
+    const asphaltTex = makeGrainTex("#1e293b", "#475569", 128, 1200);
+    city.children.forEach(ch => {
+      if (!ch.isMesh || !ch.material || !ch.material.color) return;
+      const hex = ch.material.color.getHex();
+      if (hex === 0x22a54f) { ch.material.map = grassTex; ch.material.roughness = 0.88; ch.material.needsUpdate = true; }
+      if (hex === 0x1e293b) { ch.material.map = asphaltTex; ch.material.roughness = 0.92; ch.material.needsUpdate = true; }
+    });
+
+    // 4. Custom GLSL Wave Shader on Flood Puddle (animated ripples + Fresnel shimmer)
+    const waveMat = new THREE.ShaderMaterial({
+      transparent: true,
+      uniforms: {
+        uTime: { value: 0 },
+        uDeep: { value: new THREE.Color(0x0369a1) },
+        uShallow: { value: new THREE.Color(0x38bdf8) }
+      },
+      vertexShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vWave;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float w = sin(p.x * 1.4 + uTime * 3.0) * 0.12 + cos(p.z * 1.6 - uTime * 2.4) * 0.1;
+          p.y += w;
+          vWave = w;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
         }
-        for (let x = -38; x <= 38; x += 9.5) {
-            box(4.5, 0.16, 0.8, 0xfacc15, x, 2.08, -37, roadGroup);
-            makeLed(x, 2.45, -37, mainLeds);
+      `,
+      fragmentShader: `
+        uniform vec3 uDeep, uShallow;
+        varying vec2 vUv;
+        varying float vWave;
+        void main() {
+          float dist = length(vUv - 0.5) * 2.0;
+          float crest = smoothstep(-0.1, 0.18, vWave);
+          vec3 col = mix(uDeep, uShallow, crest * 0.75 + dist * 0.25);
+          float foam = smoothstep(0.82, 0.98, dist);
+          col = mix(col, vec3(0.92, 0.98, 1.0), foam * 0.5);
+          gl_FragColor = vec4(col, 0.84 - foam * 0.28);
         }
+      `
+    });
+    floodPuddle.material = waveMat;
 
-        // 3. Central Park + Main Solar Panel Array (Center) + Flat Control Hub
-        const parkGroup = regExplode(new THREE.Group(), 12);
-        root.add(parkGroup);
+    // ==================== EXPLODING HARDWARE LAYERS (ONLY ELECTRONICS LIFT!) ====================
+    const mcLayer = regExplode(new THREE.Group(), 16);
+    root.add(mcLayer);
+    const mcHub = new THREE.Group();
+    mcHub.position.set(0, 0.25, 19);
+    mcLayer.add(mcHub);
+    addBox(24, 0.6, 12.5, 0xf8fafc, 0, 0.3, 0, mcHub, { roughness: 0.35 });
+    const esp32Obj = addBox(8.2, 0.9, 4.6, 0x0f172a, -6.2, 1.0, -2.5, mcHub, { roughness: 0.45 });
+    addBox(3.8, 0.45, 3.2, 0xcbd5e1, -6.8, 1.65, -2.5, mcHub, { metalness: 0.85, roughness: 0.22 });
+    const nanoObj = addBox(6.2, 0.85, 2.8, 0x0284c7, -6.2, 0.95, 3.0, mcHub, { roughness: 0.4 });
+    addBox(1.4, 0.55, 1.4, 0xe2e8f0, -8.8, 1.25, 3.0, mcHub, { metalness: 0.88, roughness: 0.2 });
+    const relayObj = addBox(5.2, 1.7, 3.8, 0x2563eb, 4.2, 1.4, -2.5, mcHub, { roughness: 0.38 });
+    const mpuObj = addBox(3.6, 0.65, 3.2, 0x06b6d4, 3.8, 0.9, 3.0, mcHub, { roughness: 0.38 });
+    const buzObj = addCyl(1.15, 1.15, 1.4, 18, 0x0f172a, 9.2, 1.25, 2.2, mcHub, { roughness: 0.38, metalness: 0.2 });
 
-        // Park walkways & lawn border
-        box(28, 0.28, 66, 0x86efac, 0, 1.74, 12, parkGroup);
-        box(2.6, 0.32, 62, 0xe2e8f0, 0, 1.78, 12, parkGroup);
-        box(24, 0.32, 2.6, 0xe2e8f0, 0, 1.78, 12, parkGroup);
+    // Side Sensors (S) & Side Mist Makers
+    const sideHwLayer = regExplode(new THREE.Group(), 18);
+    root.add(sideHwLayer);
+    function buildSensorPod(x, z, includeWater) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.25, z);
+      addBox(7.2, 0.5, 9.5, 0xf8fafc, 0, 0.25, 0, g, { roughness: 0.4 });
+      addBox(2.8, 2.1, 1.8, 0x0ea5e9, -1.3, 1.55, -2.2, g);
+      addBox(3.0, 0.55, 3.0, 0xdc2626, 1.4, 0.8, 1.8, g);
+      addCyl(1.0, 1.05, 1.5, 16, 0xe2e8f0, 1.4, 1.8, 1.8, g, { metalness: 0.82, roughness: 0.26 });
+      if (includeWater) {
+        addBox(2.0, 0.45, 3.8, 0xef4444, -1.4, 0.72, 2.0, g);
+        addBox(1.5, 0.14, 3.2, 0xfacc15, -1.4, 1.0, 2.0, g, { metalness: 0.65, roughness: 0.3 });
+      }
+      sideHwLayer.add(g);
+      return g;
+    }
+    const urbanSensors = buildSensorPod(-35.5, 2, true);
+    const greenSensors = buildSensorPod(35.5, 2, false);
 
-        // Main Solar Panel Array mounted right in the middle of Central Park
-        const solarGroup = new THREE.Group();
-        solarGroup.position.set(0, 2.0, 12);
-        parkGroup.add(solarGroup);
-        box(16, 0.8, 14, 0x94a3b8, 0, 0.4, 0, solarGroup); // Concrete pedestal
-        box(1.2, 4.2, 1.2, 0x475569, -4.5, 2.6, -2.5, solarGroup);
-        box(1.2, 4.2, 1.2, 0x475569, 4.5, 2.6, -2.5, solarGroup);
-        box(1.2, 2.8, 1.2, 0x475569, -4.5, 1.9, 3.5, solarGroup);
-        box(1.2, 2.8, 1.2, 0x475569, 4.5, 1.9, 3.5, solarGroup);
+    const mistNozzles = [];
+    function buildMistMaker(x, z) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.25, z);
+      addBox(5.2, 2.6, 4.6, 0xe0f2fe, 0, 1.3, 0, g, { roughness: 0.2, opacity: 0.88 });
+      addCyl(1.15, 1.15, 0.4, 18, 0x0284c7, 0, 2.8, 0, g, { metalness: 0.45, roughness: 0.25 });
+      sideHwLayer.add(g);
+      mistNozzles.push(new THREE.Vector3(x, 3.6, z));
+      return g;
+    }
+    const mistLeft = buildMistMaker(-35.5, 14);
+    const mistRight = buildMistMaker(35.5, 14);
 
-        const panelPivot = new THREE.Group();
-        panelPivot.position.set(0, 4.4, 0.5);
-        panelPivot.rotation.x = 0.28;
-        solarGroup.add(panelPivot);
-        box(18, 0.6, 13, 0xe2e8f0, 0, 0, 0, panelPivot); // Aluminum frame
-        box(16.8, 0.7, 11.8, 0x1d4ed8, 0, 0.08, 0, panelPivot); // Photovoltaic cells
-        for (let gx = -6; gx <= 6; gx += 3) box(0.18, 0.75, 11.8, 0x93c5fd, gx, 0.1, 0, panelPivot);
-        for (let gz = -4; gz <= 4; gz += 4) box(16.8, 0.75, 0.18, 0x93c5fd, 0, 0.1, gz, panelPivot);
+    // Layer 3 (+24): Bigger SP Solar Panel Array + Dual LCD/OLED Bays
+    const topHwLayer = regExplode(new THREE.Group(), 24);
+    root.add(topHwLayer);
 
-        // Flat Surface-Mounted Control Hub (north of solar array, inside Central Park)
-        const hubGroup = new THREE.Group();
-        hubGroup.position.set(0, 2.0, -11);
-        parkGroup.add(hubGroup);
-        box(22, 0.7, 14, 0xf8fafc, 0, 0.35, 0, hubGroup); // Acrylic tray
-        box(7.5, 1.1, 4.2, 0x1e293b, -5.5, 1.1, -3, hubGroup); // ESP32 Dev Module
-        box(5.5, 0.9, 2.6, 0x1d4ed8, -5.5, 1.0, 2.8, hubGroup); // Arduino Nano
-        box(5.0, 1.6, 3.6, 0x2563eb, 4.5, 1.35, -3, hubGroup); // 5V Relay Module
-        box(3.4, 0.7, 3.0, 0x0ea5e9, 4.5, 0.95, 2.6, hubGroup); // MPU-6050 Gyro/Accel
-        // Active Buzzer cylinder
-        const buz = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.1, 1.1, 1.3, 16),
-            new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
-        );
-        buz.position.set(9.2, 1.25, 2.5);
-        hubGroup.add(buz);
+    const spGroup = new THREE.Group();
+    spGroup.position.set(0, 0.25, -1);
+    topHwLayer.add(spGroup);
+    addBox(1.2, 4.2, 1.2, 0x475569, -6.5, 2.1, 0, spGroup, { metalness: 0.7, roughness: 0.3 });
+    addBox(1.2, 4.2, 1.2, 0x475569, 6.5, 2.1, 0, spGroup, { metalness: 0.7, roughness: 0.3 });
+    const spPivot = new THREE.Group();
+    spPivot.position.set(0, 4.6, 0);
+    spPivot.rotation.x = 0.22;
+    spGroup.add(spPivot);
+    addBox(23.5, 0.65, 16.5, 0xe2e8f0, 0, 0, 0, spPivot, { metalness: 0.8, roughness: 0.22 });
+    addBox(22.0, 0.72, 15.0, 0x1d4ed8, 0, 0.08, 0, spPivot, { roughness: 0.16, metalness: 0.55 });
+    for (let gx = -8; gx <= 8; gx += 4) addBox(0.2, 0.78, 15.0, 0x93c5fd, gx, 0.1, 0, spPivot, { cast: false });
+    for (let gz = -5; gz <= 5; gz += 5) addBox(22.0, 0.78, 0.2, 0x93c5fd, 0, 0.1, gz, spPivot, { cast: false });
 
-        // Park trees (south of solar array)
-        function addTree(x, z, scale = 1, parent = parkGroup) {
-            const g = new THREE.Group();
-            g.position.set(x, 1.9, z);
-            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.6 * scale, 0.8 * scale, 3.4 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-            trunk.position.y = 1.7 * scale; trunk.castShadow = true; g.add(trunk);
-            const cone1 = new THREE.Mesh(new THREE.ConeGeometry(3.1 * scale, 6.2 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-            cone1.position.y = 5.6 * scale; cone1.castShadow = true; g.add(cone1);
-            const cone2 = new THREE.Mesh(new THREE.ConeGeometry(2.3 * scale, 4.8 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-            cone2.position.y = 8.4 * scale; cone2.castShadow = true; g.add(cone2);
-            parent.add(g);
+    function makeScreenTex(bg, fg, lines, accent) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = accent; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 250, 122);
+      ctx.fillStyle = fg; ctx.font = "bold 24px monospace";
+      ctx.fillText(lines[0], 14, 48);
+      ctx.fillText(lines[1], 14, 92);
+      return new THREE.CanvasTexture(c);
+    }
+    const lcdUrbanTex = makeScreenTex("#065f46", "#ecfdf5", ["URB: 24.5C", "AQI: 118 SAFE"], "#34d399");
+    const lcdGreenTex = makeScreenTex("#065f46", "#ecfdf5", ["GRN: 21.8C", "AQI: 046 SAFE"], "#34d399");
+    const oledTex = makeScreenTex("#020617", "#38bdf8", ["QUAKE: 0.02g", "FLOOD: 0% OK"], "#38bdf8");
+
+    function buildDisplayBay(x, z, rotY, lcdT, oT) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.25, z);
+      g.rotation.y = rotY;
+      addBox(12.5, 0.6, 4.2, 0x334155, 0, 0.3, 0, g);
+      addBox(6.0, 3.6, 0.7, 0x1e293b, -3.0, 2.8, 0, g);
+      const lcdScr = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.6), new THREE.MeshBasicMaterial({ map: lcdT }));
+      lcdScr.position.set(-3.0, 2.8, 0.38); g.add(lcdScr);
+      addBox(4.8, 3.4, 0.7, 0x0284c7, 3.2, 2.8, 0, g);
+      const oledScr = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.4), new THREE.MeshBasicMaterial({ map: oT }));
+      oledScr.position.set(3.2, 2.8, 0.38); g.add(oledScr);
+      topHwLayer.add(g);
+      return g;
+    }
+    const urbanBay = buildDisplayBay(-34.8, -14, Math.PI / 2, lcdUrbanTex, oledTex);
+    const greenBay = buildDisplayBay(34.8, -14, -Math.PI / 2, lcdGreenTex, oledTex);
+
+    const mistGeo = new THREE.BufferGeometry();
+    const MIST_N = 72;
+    const mistPos = new Float32Array(MIST_N * 3);
+    for (let i = 0; i < MIST_N; i++) {
+      const nz = mistNozzles[i % mistNozzles.length];
+      mistPos[i * 3] = nz.x + (Math.random() - 0.5) * 3.5;
+      mistPos[i * 3 + 1] = nz.y + Math.random() * 8;
+      mistPos[i * 3 + 2] = nz.z + (Math.random() - 0.5) * 3.5;
+    }
+    mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPos, 3));
+    const mistPts = new THREE.Points(mistGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 1.4, transparent: true, opacity: 0.72 }));
+    mistPts.visible = false;
+    sideHwLayer.add(mistPts);
+
+    // ==================== GROUNDED 90° ATTACHED WIRES ====================
+    const wireGroup = new THREE.Group();
+    wireGroup.visible = true;
+    root.add(wireGroup);
+
+    const dynWires = [];
+    function addOrthoWire(pts, dyList, color) {
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.15, emissive: color, emissiveIntensity: 0.25 });
+      const w = { pts: pts.map(p => new THREE.Vector3(p[0], p[1], p[2])), dyList, mat, mesh: null };
+      rebuildOrthoWire(w, 0);
+      dynWires.push(w);
+    }
+    function rebuildOrthoWire(w, t) {
+      if (w.mesh) { wireGroup.remove(w.mesh); w.mesh.geometry.dispose(); }
+      const v = w.pts.map((p, i) => new THREE.Vector3(p.x, p.y + (w.dyList[i] || 0) * t, p.z));
+      const curve = new THREE.CatmullRomCurve3(v, false, "catmullrom", 0.08);
+      w.mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.2, 6, false), w.mat);
+      wireGroup.add(w.mesh);
+    }
+    function updateAllWires(t) { dynWires.forEach(w => rebuildOrthoWire(w, t)); }
+
+    addOrthoWire([[0, 0.6, 12.8], [0, 0.6, 6.5]], [16, 24], 0xef4444);
+    addOrthoWire([[-8, 0.6, 16.5], [-16.2, 0.6, 16.5], [-16.2, 0.6, 2], [-32, 0.6, 2]], [16, 16, 18, 18], 0x0ea5e9);
+    addOrthoWire([[8, 0.6, 16.5], [16.2, 0.6, 16.5], [16.2, 0.6, 2], [32, 0.6, 2]], [16, 16, 18, 18], 0x22c55e);
+    addOrthoWire([[-8, 0.6, 14.2], [-16.2, 0.6, 14.2], [-16.2, 0.6, -14], [-32.5, 0.6, -14]], [16, 16, 24, 24], 0x22c55e);
+    addOrthoWire([[8, 0.6, 14.2], [16.2, 0.6, 14.2], [16.2, 0.6, -14], [32.5, 0.6, -14]], [16, 16, 24, 24], 0x38bdf8);
+    addOrthoWire([[-8, 0.6, 18.8], [-35.5, 0.6, 18.8], [-35.5, 0.6, 16]], [16, 18, 18], 0xf59e0b);
+    addOrthoWire([[8, 0.6, 18.8], [35.5, 0.6, 18.8], [35.5, 0.6, 16]], [16, 18, 18], 0xf59e0b);
+    addOrthoWire([[0, 0.6, 25], [0, 0.6, 31.2]], [16, 0], 0x2563eb);
+    addOrthoWire([[-8, 0.6, 24], [-8.2, 0.6, 29.2]], [16, 0], 0x38bdf8);
+    addOrthoWire([[8, 0.6, 24], [8.2, 0.6, 29.2]], [16, 0], 0x22c55e);
+
+    // ==================== LABELS (OFF BY DEFAULT) ====================
+    const labelDefs = [
+      { t: "SolarBreeze Park", p: new THREE.Vector3(0, 9.5, -33), cls: "eco", dy: 0 },
+      { t: "SP · Solar Panel", p: new THREE.Vector3(0, 9.5, -1), cls: "", dy: 24 },
+      { t: "MC · Microcontrollers", p: new THREE.Vector3(0, 4.2, 19), cls: "", dy: 16 },
+      { t: "DHT11 · MQ-135 · Water Sensor", p: new THREE.Vector3(-35.5, 4.8, 2), cls: "", dy: 18 },
+      { t: "MQ-135 · DHT11 Sensors", p: new THREE.Vector3(35.5, 4.8, 2), cls: "", dy: 18 },
+      { t: "Mist Maker (L)", p: new THREE.Vector3(-35.5, 5.2, 14), cls: "", dy: 18 },
+      { t: "Mist Maker (R)", p: new THREE.Vector3(35.5, 5.2, 14), cls: "", dy: 18 },
+      { t: "LCD #1 + OLED #1", p: new THREE.Vector3(-12.2, 11.6, 29.2), cls: "", dy: 0 },
+      { t: "LCD #2 + OLED #2", p: new THREE.Vector3(12.2, 14.4, 29.2), cls: "", dy: 0 },
+      { t: "Bus Stand (Left)", p: new THREE.Vector3(-37.8, 7.6, 27.6), cls: "amber", dy: 0 },
+      { t: "Bus Stand (Right)", p: new THREE.Vector3(37.8, 7.6, 27.6), cls: "eco", dy: 0 }
+    ];
+    const labelEls = labelDefs.map(d => {
+      const el = document.createElement("div");
+      el.className = "tag-3d " + d.cls;
+      el.textContent = d.t;
+      el.style.display = "none";
+      labelsLayer.appendChild(el);
+      return { el, pos: d.p, dy: d.dy };
+    });
+
+    // ==================== INSPECTOR & CLICK-TO-INSPECT ====================
+    const catalog = [
+      { key: "esp32", name: "ESP32 DevKit (MC)", tag: "GPIO 25–34", desc: "Main Wi-Fi brain in the front MC Hub. Reads DHT11, MQ-135, Water Level, and MPU-6050, drives both SH1106 OLEDs, relay & buzzer, and pushes v0/v1/v2/v4/v5/v6 to Blynk." },
+      { key: "nano", name: "Arduino Nano (MC)", tag: "PWM D3–D11", desc: "Dedicated road-lighting controller in the front MC Hub running Main Road, Urban Side Road & Green Side Road LEDs with zero Wi-Fi lag." },
+      { key: "mpu", name: "MPU-6050 Quake Sensor", tag: "GPIO 13/14", desc: "Dedicated open-drain Software I2C (0x68/0x69) checking tremors every 150ms. Triggers OLED + buzzer quake alert above 0.22g." },
+      { key: "relay", name: "5V Relay + 2× Mist Makers", tag: "GPIO 26", desc: "Switches both side 5V 108kHz ultrasonic mist makers during peak heat (≥ 38°C) or high AQI (≥ 185) for evaporative cooling." },
+      { key: "buzzer", name: "Active Warning Buzzer", tag: "GPIO 25", desc: "Pulses loudly during earthquake tremors, severe smog (AQI ≥ 300), or waterlogging alerts for pedestrians without phones." },
+      { key: "solar", name: "SP · Solar Panel Array", tag: "6V PV", desc: "Larger central solar canopy powering the entire URBAPULSE node off-grid while charging the 3.7V 18650 Li-ion battery." },
+      { key: "sensors", name: "S · Side Sensors (DHT11/MQ/Water)", tag: "27/32/33/34", desc: "Mounted along both side flanks: DHT11 (GPIO 27), Urban MQ-135 (GPIO 32), optional Green MQ-135 (GPIO 33), and Water Level flood sensor (GPIO 34, alert ≥ 36%)." },
+      { key: "bays", name: "Dual 16×2 LCD + SH1106 OLEDs", tag: "21/22 · 16/17", desc: "LCD #1 + OLED #1 on Wire (GPIO 21/22) and OLED #2 on Wire1 (GPIO 16/17) display live Temp/AQI + Quake/Flood warnings to passersby." },
+      { key: "bus", name: "Sidewalk Smart Bus Stands", tag: "Sidewalks", desc: "Solar-roofed shelters positioned off the driving lanes on both left and right sidewalks." }
+    ];
+
+    const inspector = document.getElementById("inspectorPanel");
+    const partList = document.getElementById("partList");
+    function showSpec(key) {
+      const item = catalog.find(c => c.key === key);
+      if (!item) return;
+      inspector.classList.add("open");
+      document.getElementById("inspKicker").textContent = item.tag;
+      document.getElementById("inspTitle").textContent = item.name;
+      document.getElementById("inspDesc").textContent = item.desc;
+      partList.querySelectorAll(".part-btn").forEach(b => b.classList.toggle("active", b.dataset.key === key));
+    }
+    catalog.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "part-btn"; b.dataset.key = c.key;
+      b.innerHTML = `<div><strong>${c.name}</strong><small>${c.tag}</small></div><span class="part-tag">VIEW</span>`;
+      b.onclick = () => showSpec(c.key);
+      partList.appendChild(b);
+    });
+
+    function tag(obj, key) { obj.traverse(c => { if (c.isMesh) c.userData.specKey = key; }); }
+    tag(esp32Obj, "esp32"); tag(nanoObj, "nano"); tag(mpuObj, "mpu"); tag(relayObj, "relay"); tag(buzObj, "buzzer");
+    tag(spGroup, "solar"); tag(urbanSensors, "sensors"); tag(greenSensors, "sensors");
+    tag(mistLeft, "relay"); tag(mistRight, "relay"); tag(urbanBay, "bays"); tag(greenBay, "bays");
+    tag(bsUrban, "bus"); tag(bsEco, "bus"); signLeft.scale.set(0.88, 0.88, 0.88); signRight.scale.set(0.88, 0.88, 0.88); tag(signLeft, "bays"); tag(signRight, "bays");
+
+    const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
+    let dx = 0, dy = 0;
+    canvas.addEventListener("pointerdown", e => { dx = e.clientX; dy = e.clientY; });
+    canvas.addEventListener("pointerup", e => {
+      if (Math.hypot(e.clientX - dx, e.clientY - dy) > 6) return;
+      const r = canvas.getBoundingClientRect();
+      pt.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pt.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      rc.setFromCamera(pt, camera);
+      for (const h of rc.intersectObjects(root.children, true)) {
+        if (h.object.userData && h.object.userData.specKey) { showSpec(h.object.userData.specKey); return; }
+      }
+    });
+
+    // ==================== STATE, CONTROLS & BLYNK ====================
+    const state = { uSmoke: false, gSmoke: false, quake: false, flood: false, labels: true, wire: true, live: true, temp: 24.5, uAqi: 118, gAqi: 46, floodPct: 0 };
+    const uPill = document.getElementById("urbanPill"), gPill = document.getElementById("greenPill"), sPill = document.getElementById("safetyPill"), syncPill = document.getElementById("syncPill");
+
+    function updateUI() {
+      const uA = state.uSmoke ? 285 : state.uAqi;
+      const gA = state.gSmoke ? 245 : state.gAqi;
+      const fp = state.flood ? 68 : state.floodPct;
+      const qg = state.quake ? "1.84g" : "0.02g";
+      uPill.textContent = `URBAN: ${state.temp.toFixed(1)}°C · AQI ${uA}`;
+      gPill.textContent = `GREEN: ${(state.temp - 2.7).toFixed(1)}°C · AQI ${gA}`;
+      if (state.quake && fp >= 36) sPill.textContent = `QUAKE ${qg} · FLOOD ${fp}%`; else if (state.quake) sPill.textContent = `QUAKE ALERT: ${qg}`; else if (fp >= 36) sPill.textContent = `FLOOD ALERT: ${fp}%`; else sPill.textContent = `SAFE · ${qg} · FLOOD ${fp}%`;
+      uPill.classList.toggle("alert", state.uSmoke || uA >= 185);
+      gPill.classList.toggle("alert", state.gSmoke || gA >= 185);
+      sPill.classList.toggle("alert", state.quake);
+      sPill.classList.toggle("flood", !state.quake && fp >= 36);
+
+      const uAlert = state.uSmoke || uA >= 185 || state.temp >= 38 || state.quake || fp >= 36;
+      const gAlert = state.gSmoke || gA >= 185 || state.temp >= 38 || state.quake;
+      const mAlert = uAlert || gAlert;
+      mainBlueMat.color.setHex(mAlert ? 0x1e293b : 0x0ea5e9);  mainBlueMat.emissiveIntensity  = mAlert ? 0.04 : 1.3;
+      mainRedMat.color.setHex(mAlert ? 0xef4444 : 0x3f1d1d);   mainRedMat.emissiveIntensity   = mAlert ? 1.35 : 0.04;
+      leftBlueMat.color.setHex(uAlert ? 0x1e293b : 0x0ea5e9);  leftBlueMat.emissiveIntensity  = uAlert ? 0.04 : 1.3;
+      leftRedMat.color.setHex(uAlert ? 0xef4444 : 0x3f1d1d);   leftRedMat.emissiveIntensity   = uAlert ? 1.35 : 0.04;
+      rightBlueMat.color.setHex(gAlert ? 0x1e293b : 0x0ea5e9); rightBlueMat.emissiveIntensity = gAlert ? 0.04 : 1.3;
+      rightRedMat.color.setHex(gAlert ? 0xef4444 : 0x3f1d1d);  rightRedMat.emissiveIntensity  = gAlert ? 1.35 : 0.04;
+
+      mistPts.visible = uAlert || gAlert;
+      floodPuddle.visible = fp >= 36;
+    }
+
+    let liveTimer = null;
+    async function pollBlynk() {
+      try {
+        const d = await (await fetch(BLYNK_URL + "&_=" + Date.now(), { cache: "no-store" })).json();
+        if (d.v0 !== undefined) state.temp = parseFloat(d.v0) || state.temp;
+        if (d.v2 !== undefined) state.uAqi = parseInt(d.v2, 10) || state.uAqi;
+        if (d.v4 !== undefined) state.gAqi = parseInt(d.v4, 10) || state.gAqi;
+        if (d.v5 !== undefined) state.floodPct = parseInt(d.v5, 10) || 0;
+        if (d.v6 !== undefined) state.quake = parseInt(d.v6, 10) === 1;
+        syncPill.textContent = "BLYNK LIVE"; syncPill.classList.add("live");
+        updateUI();
+      } catch {
+        syncPill.textContent = "RETRYING"; syncPill.classList.remove("live");
+      }
+    }
+
+    const explodeSlider = document.getElementById("explodeSlider");
+    const explodeVal = document.getElementById("explodeVal");
+    explodeSlider.addEventListener("input", () => {
+      const pct = Number(explodeSlider.value);
+      const t = pct / 100;
+      explodeVal.textContent = pct + "%";
+      explodables.forEach(o => { o.position.y = o.userData.baseY + o.userData.explodeY * t; });
+      updateAllWires(t);
+    });
+
+    document.getElementById("specsBtn").onclick = () => inspector.classList.toggle("open");
+    document.getElementById("closeInspBtn").onclick = () => inspector.classList.remove("open");
+    document.getElementById("smokeUrbanBtn").onclick = e => { state.uSmoke = !state.uSmoke; e.target.classList.toggle("active", state.uSmoke); updateUI(); };
+    document.getElementById("smokeGreenBtn").onclick = e => { state.gSmoke = !state.gSmoke; e.target.classList.toggle("active", state.gSmoke); updateUI(); };
+    document.getElementById("quakeBtn").onclick = e => { state.quake = !state.quake; e.target.classList.toggle("active", state.quake); updateUI(); };
+    document.getElementById("floodBtn").onclick = e => { state.flood = !state.flood; e.target.classList.toggle("active", state.flood); updateUI(); };
+    document.getElementById("clearBtn").onclick = () => {
+      state.uSmoke = state.gSmoke = state.quake = state.flood = false;
+      ["smokeUrbanBtn","smokeGreenBtn","quakeBtn","floodBtn"].forEach(id => document.getElementById(id).classList.remove("active"));
+      updateUI();
+    };
+    document.getElementById("labelsBtn").onclick = e => {
+      state.labels = !state.labels;
+      e.target.textContent = state.labels ? "Labels: ON" : "Labels: OFF";
+      e.target.classList.toggle("on", state.labels);
+      labelEls.forEach(it => { if (!state.labels) it.el.style.display = "none"; });
+    };
+    document.getElementById("wireBtn").onclick = e => {
+      state.wire = !state.wire; wireGroup.visible = state.wire;
+      e.target.textContent = state.wire ? "Wiring: ON" : "Wiring: OFF";
+      e.target.classList.toggle("on", state.wire);
+    };
+    document.getElementById("liveBtn").onclick = e => {
+      state.live = !state.live;
+      e.target.textContent = state.live ? "Live Sync: ON" : "Live Sync: OFF";
+      e.target.classList.toggle("on", state.live);
+      if (state.live) { pollBlynk(); liveTimer = setInterval(pollBlynk, 2500); }
+      else { clearInterval(liveTimer); syncPill.textContent = "MANUAL"; syncPill.classList.remove("live"); }
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      camera.position.set(0, 72, 108); controls.target.set(0, 2, 4);
+      explodeSlider.value = 0; explodeSlider.dispatchEvent(new Event("input"));
+    };
+
+    function resize() {
+      const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+    resize(); updateUI(); if (state.live) { pollBlynk(); liveTimer = setInterval(pollBlynk, 2500); }
+
+    const vTmp = new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
+      const nowS = performance.now() * 0.001;
+      waveMat.uniforms.uTime.value = nowS;
+      clouds.forEach(c => { c.g.position.x += c.speed; if (c.g.position.x > 140) c.g.position.x = -140; });
+      canvas.parentElement.classList.toggle('quake-blur', !!state.quake);
+      controls.update();
+      cars.forEach(c => {
+        if (c.axis === "z") {
+          c.g.position.z += c.dir * c.speed;
+          if (c.g.position.z < -42) c.g.position.z = 29;
+          if (c.g.position.z > 29) c.g.position.z = -42;
+        } else {
+          c.g.position.x += c.dir * c.speed;
+          if (c.g.position.x > 46) c.g.position.x = -46;
+          if (c.g.position.x < -46) c.g.position.x = 46;
         }
-        addTree(-8.5, 29, 0.95); addTree(8.5, 29, 0.95);
-        addTree(-8.5, 39, 0.85); addTree(8.5, 39, 0.85);
-
-        // 4. Main-Road-Facing Bus Stands (Upfront, lined with Top Main Road) + 2× Ultrasonic Mist Makers
-        const mainRoadFeatures = regExplode(new THREE.Group(), 18);
-        root.add(mainRoadFeatures);
-
-        function buildBusStand(x, z, roofColor) {
-            const g = new THREE.Group();
-            g.position.set(x, 2.0, z);
-            box(14, 0.4, 5.5, 0xcbd5e1, 0, 0.2, 0, g); // Concrete pad
-            // Back glass wall (on the south side so open front faces Main Road at z=-37)
-            box(13.2, 5.8, 0.4, 0xbae6fd, 0, 3.1, 2.3, g);
-            // Side pillars
-            box(0.5, 6.0, 0.5, 0x334155, -6.4, 3.2, -2.2, g);
-            box(0.5, 6.0, 0.5, 0x334155, 6.4, 3.2, -2.2, g);
-            // Bench
-            box(9.5, 1.0, 1.4, 0x94a3b8, 0, 1.1, 1.1, g);
-            // Slanted Solar Roof
-            box(15, 0.5, 6.6, roofColor, 0, 6.3, 0, g);
-            box(12.5, 0.35, 4.6, 0x1d4ed8, 0, 6.65, 0, g); // Solar cells on roof
-            mainRoadFeatures.add(g);
-            return g;
-        }
-        // Lined up along the Main Road upfront (facing -Z toward Main Road)
-        buildBusStand(-23, -25.2, 0x334155); // Urban Bus Stand
-        buildBusStand(23, -25.2, 0x15803d);  // Eco Bus Stand
-
-        // 2× 5V 108kHz Ultrasonic Mist Makers flanking the Main Road mist zone
-        const mistNozzles = [];
-        function buildMistMaker(x, z) {
-            const g = new THREE.Group();
-            g.position.set(x, 2.0, z);
-            box(4.8, 2.8, 4.2, 0xe0f2fe, 0, 1.4, 0, g); // Water reservoir cup
-            const disc = new THREE.Mesh(
-                new THREE.CylinderGeometry(1.1, 1.1, 0.4, 16),
-                new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.3 })
-            );
-            disc.position.y = 3.0; g.add(disc);
-            mainRoadFeatures.add(g);
-            mistNozzles.push(new THREE.Vector3(x, 5.2, z));
-        }
-        buildMistMaker(-6.5, -26.5);
-        buildMistMaker(6.5, -26.5);
-
-        // 5. Left Flank (Urbanised City Buildings) & Right Flank (Lush Green Corridor)
-        const flankGroup = regExplode(new THREE.Group(), 15);
-        root.add(flankGroup);
-
-        function buildTower(x, z, w, h, d, color) {
-            const g = new THREE.Group();
-            g.position.set(x, 1.6, z);
-            box(w, h, d, color, 0, h / 2, 0, g);
-            // Windows facing road (+X)
-            for (let wy = 3.5; wy < h - 2; wy += 3.6) {
-                for (let wz = -d / 2 + 2.5; wz <= d / 2 - 2.5; wz += 3.5) {
-                    box(0.25, 1.8, 2.0, 0x38bdf8, w / 2 + 0.08, wy, wz, g);
-                }
-            }
-            box(w - 1.5, 0.5, d - 1.5, 0x1e3a8a, 0, h + 0.25, 0, g); // Roof detail
-            flankGroup.add(g);
-        }
-        buildTower(-42, -16, 11, 16, 12, 0xfef3c7);
-        buildTower(-42, 30, 11, 20, 14, 0xe0e7ff);
-        buildTower(-42, 13, 9.5, 12, 10, 0xfce7f3);
-
-        // Lush Green Corridor Pine Forest on Right Flank
-        const pineSpots = [[41, -18], [44, -8], [41, 16], [44, 26], [40, 36], [45, 42], [38, -24]];
-        pineSpots.forEach(([px, pz], idx) => addTree(px, pz, idx % 2 === 0 ? 1.15 : 0.9, flankGroup));
-
-        // 6. Dual Display Bays on BOTH Roads (16x2 LCD + 1.3" Blue SH1106 OLED facing their roads)
-        const displayGroup = regExplode(new THREE.Group(), 22);
-        root.add(displayGroup);
-
-        function createScreenTex(w, h, bg, border, lines, textColor) {
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            const ctx = c.getContext('2d');
-            function draw(ls) {
-                ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-                ctx.strokeStyle = border; ctx.lineWidth = 8; ctx.strokeRect(4, 4, w - 8, h - 8);
-                ctx.fillStyle = textColor;
-                ctx.font = 'bold 34px monospace';
-                ls.forEach((txt, i) => ctx.fillText(txt, 22, 54 + i * 48));
-            }
-            draw(lines);
-            const tex = new THREE.CanvasTexture(c);
-            return { tex, update(ls) { draw(ls); tex.needsUpdate = true; } };
-        }
-
-        const lcdUrbanTex = createScreenTex(512, 160, '#14532d', '#4ade80', ['T:27.4C H:52%', 'URBAN AQI: 138'], '#bbf7d0');
-        const lcdGreenTex = createScreenTex(512, 160, '#14532d', '#4ade80', ['T:22.1C H:58%', 'GREEN AQI: 46'], '#bbf7d0');
-        const oledUrbanTex = createScreenTex(256, 160, '#020617', '#38bdf8', ['QUAKE: 0.02g', 'FLOOD: 0% OK'], '#38bdf8');
-        const oledGreenTex = createScreenTex(256, 160, '#020617', '#38bdf8', ['QUAKE: 0.02g', 'FLOOD: 0% OK'], '#38bdf8');
-
-        function buildDisplayBay(x, z, facingSign, lcdTex, oledTex, hasWaterSensor) {
-            const g = new THREE.Group();
-            g.position.set(x, 1.8, z);
-            // Ground kiosk plinth
-            box(5.5, 0.8, 16, 0x334155, 0, 0.4, 0, g);
-            // 16x2 LCD angled toward road
-            const lcdBody = box(1.2, 4.2, 8.2, 0x0f172a, 0, 3.2, -3.4, g);
-            const lcdFace = new THREE.Mesh(
-                new THREE.PlaneGeometry(7.4, 3.0),
-                new THREE.MeshBasicMaterial({ map: lcdTex.tex })
-            );
-            lcdFace.position.set(facingSign * 0.65, 3.2, -3.4);
-            lcdFace.rotation.y = facingSign > 0 ? Math.PI / 2 : -Math.PI / 2;
-            g.add(lcdFace);
-
-            // 1.3" Blue SH1106 OLED right beside LCD, facing road
-            box(1.1, 3.8, 5.2, 0x1e3a8a, 0, 3.0, 4.0, g);
-            const oledFace = new THREE.Mesh(
-                new THREE.PlaneGeometry(4.4, 2.8),
-                new THREE.MeshBasicMaterial({ map: oledTex.tex })
-            );
-            oledFace.position.set(facingSign * 0.6, 3.0, 4.0);
-            oledFace.rotation.y = facingSign > 0 ? Math.PI / 2 : -Math.PI / 2;
-            g.add(oledFace);
-
-            // MQ-135 + DHT11 ground sensor pod
-            const mq = new THREE.Mesh(
-                new THREE.CylinderGeometry(1.1, 1.1, 1.8, 14),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 })
-            );
-            mq.position.set(0, 1.7, -9.2); g.add(mq);
-            box(1.6, 2.0, 1.4, 0x0284c7, 0, 1.8, -11.4, g); // DHT11 blue module
-
-            // Water Level Depth Sensor (red PCB on Urban road roadside drain)
-            if (hasWaterSensor) {
-                box(2.2, 0.3, 5.2, 0xdc2626, facingSign * 2.8, 0.25, 9.5, g);
-                for (let s = -1.6; s <= 1.6; s += 0.8) {
-                    box(1.5, 0.34, 0.2, 0xfbbf24, facingSign * 2.8, 0.28, 9.5 + s, g);
-                }
-            }
-
-            displayGroup.add(g);
-            return g;
-        }
-        // Left Urban Bay at x=-36.5 facing +X (toward Urban Road)
-        buildDisplayBay(-36.5, -1, 1, lcdUrbanTex, oledUrbanTex, true);
-        // Right Green Bay at x=+36.5 facing -X (toward Green Corridor)
-        buildDisplayBay(36.5, -1, -1, lcdGreenTex, oledGreenTex, false);
-
-        // Front-Right Corner NTAG213 NFC Sticker Tag
-        const nfcGroup = regExplode(new THREE.Group(), 8);
-        nfcGroup.position.set(38, 1.75, 44);
-        root.add(nfcGroup);
-        const nfcDisc = new THREE.Mesh(
-            new THREE.CylinderGeometry(3.2, 3.2, 0.25, 24),
-            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
-        );
-        nfcGroup.add(nfcDisc);
-        const nfcRing = new THREE.Mesh(
-            new THREE.RingGeometry(1.4, 2.2, 24),
-            new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide })
-        );
-        nfcRing.rotation.x = -Math.PI / 2; nfcRing.position.y = 0.16;
-        nfcGroup.add(nfcRing);
-
-        // Animated Cars
-        const cars = [];
-        function makeCar(x, z, color, dir, axis) {
-            const g = new THREE.Group();
-            box(3.2, 1.3, 5.4, color, 0, 0.9, 0, g);
-            box(2.6, 1.0, 2.8, 0xe2e8f0, 0, 1.9, -0.3, g);
-            g.position.set(x, 2.05, z);
-            if (axis === 'x') g.rotation.y = Math.PI / 2;
-            roadGroup.add(g);
-            cars.push({ g, dir, axis });
-        }
-        makeCar(-28.5, 20, 0xef4444, -1, 'z');
-        makeCar(-21.5, -10, 0xf59e0b, 1, 'z');
-        makeCar(21.5, 18, 0x10b981, -1, 'z');
-        makeCar(10, -40, 0x3b82f6, -1, 'x');
-
-        // Flood Puddle Mesh (hidden until flood active)
-        const floodPuddle = new THREE.Mesh(
-            new THREE.CylinderGeometry(7.2, 7.6, 0.35, 28),
-            new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.72, roughness: 0.15, metalness: 0.25 })
-        );
-        floodPuddle.position.set(-28, 2.02, 8.5);
-        floodPuddle.visible = false;
-        roadGroup.add(floodPuddle);
-
-        // Mist Particles
-        const mistGeo = new THREE.BufferGeometry();
-        const MIST_N = 90;
-        const mistPos = new Float32Array(MIST_N * 3);
+      });
+      root.position.x = state.quake ? (Math.random() - 0.5) * 1.1 : 0;
+      root.position.z = state.quake ? (Math.random() - 0.5) * 1.1 : 0;
+      if (mistPts.visible) {
+        const arr = mistGeo.attributes.position.array;
         for (let i = 0; i < MIST_N; i++) {
-            const nz = mistNozzles[i % mistNozzles.length];
-            mistPos[i * 3] = nz.x + (Math.random() - 0.5) * 4;
-            mistPos[i * 3 + 1] = nz.y + Math.random() * 10;
-            mistPos[i * 3 + 2] = nz.z + (Math.random() - 0.5) * 4;
+          arr[i * 3 + 1] += 0.12;
+          if (arr[i * 3 + 1] > 12) arr[i * 3 + 1] = 3.6;
         }
-        mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
-        const mistPts = new THREE.Points(
-            mistGeo,
-            new THREE.PointsMaterial({ color: 0x38bdf8, size: 1.5, transparent: true, opacity: 0.7 })
-        );
-        mistPts.visible = false;
-        root.add(mistPts);
-
-        // Visible Color-Coded Surface Wiring (Toggleable)
-        const wireGroup = new THREE.Group();
-        wireGroup.visible = false;
-        root.add(wireGroup);
-        function addWire(pts, color) {
-            const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-            const tube = new THREE.Mesh(
-                new THREE.TubeGeometry(curve, 24, 0.28, 6, false),
-                new THREE.MeshBasicMaterial({ color })
-            );
-            wireGroup.add(tube);
-        }
-        // Wire1 (GPIO 21/22 -> Urban LCD + OLED)
-        addWire([[-5.5, 2.6, -14], [-18, 2.5, -14], [-36.5, 2.6, -1]], 0x22c55e);
-        // Wire2 (GPIO 18/19 -> Green OLED + MPU)
-        addWire([[4.5, 2.6, -8.4], [18, 2.5, -8.4], [36.5, 2.6, 3]], 0x38bdf8);
-        // Relay -> 2x Mist Makers
-        addWire([[4.5, 2.8, -14], [6.5, 2.6, -26.5]], 0xf59e0b);
-        addWire([[4.5, 2.8, -14], [-6.5, 2.6, -26.5]], 0xf59e0b);
-        // Solar Array -> Hub Power
-        addWire([[0, 2.6, 5], [0, 2.6, -4]], 0xef4444);
-        // Water Sensor -> ESP32 GPIO 34
-        addWire([[-33.7, 2.4, 8.5], [-16, 2.4, 8.5], [-5.5, 2.6, -11]], 0xa855f7);
-
-        // Non-Overlapping 3D Labels
-        const labelDefs = [
-            { text: 'Urban Bus Stand (Main Rd)', pos: new THREE.Vector3(-23, 10.5, -25), cls: 'amber' },
-            { text: 'Eco Bus Stand (Main Rd)', pos: new THREE.Vector3(23, 10.5, -25), cls: 'eco' },
-            { text: '2× 108kHz Mist Makers', pos: new THREE.Vector3(0, 7.5, -28), cls: 'accent' },
-            { text: 'Control Hub (ESP32 · Nano · MPU · Relay)', pos: new THREE.Vector3(0, 5.2, -11), cls: 'accent' },
-            { text: 'Central Park · Main Solar Array', pos: new THREE.Vector3(0, 10.5, 12), cls: 'eco' },
-            { text: 'Urban Bay: LCD + SH1106 OLED + Water', pos: new THREE.Vector3(-36.5, 9.2, -1), cls: 'warn' },
-            { text: 'Green Bay: LCD + SH1106 OLED', pos: new THREE.Vector3(36.5, 9.2, -1), cls: 'eco' },
-            { text: 'NTAG213 NFC Tap', pos: new THREE.Vector3(38, 4.6, 44), cls: 'accent' }
-        ];
-        const labelEls = labelDefs.map(d => {
-            const el = document.createElement('div');
-            el.className = 'tag-3d ' + d.cls;
-            el.textContent = d.text;
-            labelsLayer.appendChild(el);
-            return { el, pos: d.pos };
+        mistGeo.attributes.position.needsUpdate = true;
+      }
+      if (state.labels) {
+        const w = canvas.clientWidth, h = canvas.clientHeight, t = explodeSlider.value / 100;
+        labelEls.forEach(it => {
+          vTmp.copy(it.pos); vTmp.y += it.dy * t; vTmp.project(camera);
+          const vis = vTmp.z < 1 && vTmp.x > -0.95 && vTmp.x < 0.95 && vTmp.y > -0.95 && vTmp.y < 0.95;
+          it.el.style.display = vis ? "block" : "none";
+          if (vis) {
+            const rawX = (vTmp.x * 0.5 + 0.5) * w; it.el.style.left = Math.max(68, Math.min(w - 68, rawX)) + "px";
+            it.el.style.top = ((-vTmp.y * 0.5 + 0.5) * h) + "px";
+          }
         });
-
-        // Inspector Parts Data
-        const parts = [
-            {
-                id: 'hub', name: 'Central Control Hub', sub: 'ESP32 · Nano · MPU-6050 · Relay', tag: 'Core',
-                kicker: 'FLAT SURFACE HUB (CENTRAL PARK)',
-                desc: 'Zero-soldering dual-microcontroller architecture powered via VIN 5V. ESP32 runs dual I2C buses (Wire 21/22 & Wire1 18/19), Blynk telemetry, and relay/buzzer triggers; Arduino Nano drives all 3 road PWM LED strips and LCD #2.',
-                specs: [['ESP32 I2C #1', 'GPIO 21 / 22'], ['ESP32 I2C #2', 'GPIO 18 / 19'], ['Sensors', 'DHT11 · 2×MQ · Water'], ['Actuators', 'Relay 26 · Buzzer 25']],
-                cam: [0, 34, 24], target: [0, 2, -11]
-            },
-            {
-                id: 'solar', name: 'Central Park Main Solar Array', sub: 'Mounted in Park Center', tag: 'Power',
-                kicker: 'CLEAN ENERGY CORE',
-                desc: 'Main photovoltaic array mounted centrally inside Central Park, feeding the 5V power bus while shading the central greenery.',
-                specs: [['Position', 'Central Park (Center)'], ['Bus Stands', 'Solar Roofs Upfront'], ['Wiring', 'Visible Surface Bus'], ['Footprint', '100 × 100 cm Base']],
-                cam: [26, 30, 36], target: [0, 4, 12]
-            },
-            {
-                id: 'bus', name: 'Main-Road Bus Stands & Mist', sub: '2× Solar Shelters + 2× 108kHz Mist', tag: 'Cooling',
-                kicker: 'TOP MAIN ROAD CORRIDOR',
-                desc: 'Both Urban and Eco Bus Stands are lined up upfront facing the Main Road. Two 5V 108kHz ultrasonic mist makers auto-trigger via the 5V relay when AQI or heat spikes.',
-                specs: [['Mist Modules', '2× 5V 108kHz USB'], ['Trigger', 'ESP32 GPIO 26 Relay'], ['Orientation', 'Facing Main Road'], ['Cooling', 'Evaporative Micro-Mist']],
-                cam: [0, 34, -2], target: [0, 4, -28]
-            },
-            {
-                id: 'urban', name: 'Urban Road Dual Display Bay', sub: '16×2 LCD + 1.3" SH1106 OLED + Water', tag: 'Urban',
-                kicker: 'LEFT FLANK — HIGH HEAT ZONE',
-                desc: 'Road-facing 16×2 LCD (0x27) shows Temp, Humidity & AQI while the 1.3" Blue SH1106 OLED (0x3C) shows live Earthquake (g) and Waterlogging (%). Paired with MQ-135 (GPIO 32), DHT11 (GPIO 27), and Water Sensor (GPIO 34).',
-                specs: [['LCD #1 (Air)', 'I2C 0x27 (Wire)'], ['OLED #1 (Safety)', 'SH1106 0x3C (Wire)'], ['MQ / DHT', 'GPIO 32 / GPIO 27'], ['Water Sensor', 'GPIO 34 Analog']],
-                cam: [-10, 26, 20], target: [-36, 3, -1]
-            },
-            {
-                id: 'green', name: 'Green Corridor Dual Display Bay', sub: '16×2 LCD + 1.3" SH1106 OLED', tag: 'Eco',
-                kicker: 'RIGHT FLANK — COOL CORRIDOR',
-                desc: 'Demonstrates 4–5°C cooler microclimate and cleaner AQI beside the pine canopy. Road-facing LCD #2 (Nano A4/A5) shows environmental metrics; SH1106 OLED #2 (ESP32 Wire1 18/19) mirrors real-time Quake & Flood alerts.',
-                specs: [['LCD #2 (Air)', 'Nano A4 / A5 (0x27)'], ['OLED #2 (Safety)', 'SH1106 0x3C (Wire1)'], ['Green MQ', 'GPIO 33 (Optional)'], ['NFC Tag', 'NTAG213 Front Corner']],
-                cam: [10, 26, 20], target: [36, 3, -1]
-            }
-        ];
-
-        const partListEl = document.getElementById('partList');
-        const inspKicker = document.getElementById('inspKicker');
-        const inspTitle = document.getElementById('inspTitle');
-        const inspDesc = document.getElementById('inspDesc');
-        const inspSpecs = document.getElementById('inspSpecs');
-
-        function selectPart(p) {
-            inspKicker.textContent = p.kicker;
-            inspTitle.textContent = p.name;
-            inspDesc.textContent = p.desc;
-            inspSpecs.innerHTML = p.specs.map(([l, v]) => `<div class="spec-box"><span class="spec-label">${l}</span><span class="spec-val">${v}</span></div>`).join('');
-            document.querySelectorAll('.part-btn').forEach(b => b.classList.toggle('active', b.dataset.id === p.id));
-            camera.position.set(...p.cam);
-            controls.target.set(...p.target);
-        }
-        parts.forEach(p => {
-            const btn = document.createElement('button');
-            btn.className = 'part-btn'; btn.dataset.id = p.id;
-            btn.innerHTML = `<div><strong>${p.name}</strong><span>${p.sub}</span></div><span class="layer-tag">${p.tag}</span>`;
-            btn.onclick = () => selectPart(p);
-            partListEl.appendChild(btn);
-        });
-
-        // Simulation & Live Sync State
-        const state = {
-            urbanSmoke: false, greenSmoke: false, quake: false, flood: false,
-            labels: true, wiring: false, live: false,
-            temp: 27.4, aqiUrban: 138, aqiGreen: 46, floodPct: 0, quakeG: 0.02
-        };
-
-        const urbanPill = document.getElementById('urbanPill');
-        const greenPill = document.getElementById('greenPill');
-        const safetyPill = document.getElementById('safetyPill');
-        const syncPill = document.getElementById('syncPill');
-
-        function refreshTelemetryUI() {
-            const uAqi = state.urbanSmoke ? 412 : state.aqiUrban;
-            const gAqi = state.greenSmoke ? 320 : state.aqiGreen;
-            const uTemp = state.urbanSmoke ? +(state.temp + 4.8).toFixed(1) : state.temp;
-            const gTemp = +(state.temp - 4.9).toFixed(1);
-            const qG = state.quake ? 1.84 : state.quakeG;
-            const fPct = state.flood ? 82 : state.floodPct;
-
-            urbanPill.textContent = `URBAN LCD [0x27]: ${uTemp}°C · AQI ${uAqi}`;
-            urbanPill.classList.toggle('alert-on', uAqi > 220);
-
-            greenPill.textContent = `GREEN LCD [0x27]: ${gTemp}°C · AQI ${gAqi}`;
-            greenPill.classList.toggle('alert-on', gAqi > 220);
-
-            safetyPill.textContent = `OLEDs [0x3C]: ${qG.toFixed(2)}g ${state.quake ? '⚠ QUAKE' : ''} · FLOOD ${fPct}%`;
-            safetyPill.classList.toggle('alert-on', state.quake);
-            safetyPill.classList.toggle('flood-on', !state.quake && fPct >= 50);
-
-            lcdUrbanTex.update([`T:${uTemp}C H:52%`, `URBAN AQI: ${uAqi}`]);
-            lcdGreenTex.update([`T:${gTemp}C H:58%`, `GREEN AQI: ${gAqi}`]);
-            const qLine = state.quake ? '!! QUAKE 1.84g' : `QUAKE: ${qG.toFixed(2)}g`;
-            const fLine = fPct >= 50 ? `!! FLOOD ${fPct}%` : `FLOOD: ${fPct}% OK`;
-            oledUrbanTex.update([qLine, fLine]);
-            oledGreenTex.update([qLine, fLine]);
-
-            // Update LEDs
-            const uDanger = state.urbanSmoke || state.quake || fPct >= 50;
-            const gDanger = state.greenSmoke || state.quake;
-            urbanLeds.forEach(m => { m.color.setHex(uDanger ? 0xef4444 : 0x38bdf8); m.emissive.setHex(uDanger ? 0xdc2626 : 0x0284c7); });
-            greenLeds.forEach(m => { m.color.setHex(gDanger ? 0xef4444 : 0x38bdf8); m.emissive.setHex(gDanger ? 0xdc2626 : 0x0284c7); });
-            mainLeds.forEach(m => { m.color.setHex((uDanger && gDanger) ? 0xef4444 : 0x38bdf8); m.emissive.setHex((uDanger && gDanger) ? 0xdc2626 : 0x0284c7); });
-
-            mistPts.visible = state.urbanSmoke || state.greenSmoke;
-            floodPuddle.visible = fPct >= 40;
-        }
-
-        async function pollBlynk() {
-            if (!state.live) return;
-            try {
-                const res = await fetch(BLYNK_HOST + '&V0&V2&V4&V5&V6');
-                const data = await res.json();
-                if (data.V0 !== undefined) state.temp = parseFloat(data.V0) || state.temp;
-                if (data.V2 !== undefined) state.aqiUrban = parseInt(data.V2, 10) || state.aqiUrban;
-                if (data.V4 !== undefined) state.aqiGreen = parseInt(data.V4, 10) || state.aqiGreen;
-                if (data.V5 !== undefined) state.floodPct = parseInt(data.V5, 10) || 0;
-                if (data.V6 !== undefined) state.quake = parseInt(data.V6, 10) === 1;
-                state.flood = state.floodPct >= 50;
-                syncPill.textContent = 'SYNC: BLYNK LIVE';
-                syncPill.classList.add('live-ok');
-                refreshTelemetryUI();
-            } catch (e) {
-                syncPill.textContent = 'SYNC: OFFLINE';
-                syncPill.classList.remove('live-ok');
-            }
-        }
-        setInterval(pollBlynk, 3000);
-
-        // UI Wiring
-        const inspectorPanel = document.getElementById('inspectorPanel');
-        const layersBtn = document.getElementById('layersBtn');
-        layersBtn.onclick = () => {
-            const open = inspectorPanel.classList.toggle('open');
-            layersBtn.classList.toggle('active', open);
-        };
-        document.getElementById('closeInspBtn').onclick = () => {
-            inspectorPanel.classList.remove('open');
-            layersBtn.classList.remove('active', false);
-        };
-
-        const explodeSlider = document.getElementById('explodeSlider');
-        const explodeVal = document.getElementById('explodeVal');
-        explodeSlider.oninput = () => {
-            const t = explodeSlider.value / 100;
-            explodeVal.textContent = explodeSlider.value + '%';
-            explodables.forEach(o => { o.position.y = o.userData.baseY + o.userData.explodeY * t; });
-        };
-
-        const smokeUrbanBtn = document.getElementById('smokeUrbanBtn');
-        const smokeGreenBtn = document.getElementById('smokeGreenBtn');
-        const quakeBtn = document.getElementById('quakeBtn');
-        const floodBtn = document.getElementById('floodBtn');
-
-        smokeUrbanBtn.onclick = () => { state.urbanSmoke = !state.urbanSmoke; smokeUrbanBtn.classList.toggle('active', state.urbanSmoke); refreshTelemetryUI(); };
-        smokeGreenBtn.onclick = () => { state.greenSmoke = !state.greenSmoke; smokeGreenBtn.classList.toggle('active', state.greenSmoke); refreshTelemetryUI(); };
-        quakeBtn.onclick = () => { state.quake = !state.quake; quakeBtn.classList.toggle('active', state.quake); refreshTelemetryUI(); };
-        floodBtn.onclick = () => { state.flood = !state.flood; floodBtn.classList.toggle('active', state.flood); refreshTelemetryUI(); };
-        document.getElementById('clearBtn').onclick = () => {
-            state.urbanSmoke = state.greenSmoke = state.quake = state.flood = false;
-            [smokeUrbanBtn, smokeGreenBtn, quakeBtn, floodBtn].forEach(b => b.classList.remove('active'));
-            refreshTelemetryUI();
-        };
-
-        const labelsBtn = document.getElementById('labelsBtn');
-        labelsBtn.onclick = () => {
-            state.labels = !state.labels;
-            labelsLayer.style.display = state.labels ? 'block' : 'none';
-            labelsBtn.textContent = state.labels ? '🏷️ Labels: ON' : '🏷️ Labels: OFF';
-            labelsBtn.classList.toggle('on', state.labels);
-        };
-
-        const wireBtn = document.getElementById('wireBtn');
-        wireBtn.onclick = () => {
-            state.wiring = !state.wiring;
-            wireGroup.visible = state.wiring;
-            wireBtn.textContent = state.wiring ? '⚡ Wiring: ON' : '⚡ Wiring: OFF';
-            wireBtn.classList.toggle('on', state.wiring);
-        };
-
-        const liveBtn = document.getElementById('liveBtn');
-        liveBtn.onclick = () => {
-            state.live = !state.live;
-            liveBtn.textContent = state.live ? '📡 Live Sync: ON' : '📡 Live Sync: OFF';
-            liveBtn.classList.toggle('on', state.live);
-            if (state.live) pollBlynk();
-            else { syncPill.textContent = 'SYNC: MANUAL'; syncPill.classList.remove('live-ok'); }
-        };
-
-        document.getElementById('resetBtn').onclick = () => {
-            camera.position.set(0, 74, 88);
-            controls.target.set(0, 2, 2);
-            explodeSlider.value = 0; explodeSlider.oninput();
-        };
-
-        function resize() {
-            const w = stage.clientWidth, h = stage.clientHeight;
-            renderer.setSize(w, h, false);
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-        }
-        window.addEventListener('resize', resize);
-        resize();
-        refreshTelemetryUI();
-
-        const vTmp = new THREE.Vector3();
-        function animate() {
-            requestAnimationFrame(animate);
-            controls.update();
-
-            // Traffic motion
-            cars.forEach(c => {
-                if (c.axis === 'z') {
-                    c.g.position.z += c.dir * 0.22;
-                    if (c.g.position.z > 42) c.g.position.z = -24;
-                    if (c.g.position.z < -24) c.g.position.z = 42;
-                } else {
-                    c.g.position.x += c.dir * 0.22;
-                    if (c.g.position.x < -40) c.g.position.x = 40;
-                }
-            });
-
-            // Quake 3D board shake
-            if (state.quake) {
-                root.position.x = (Math.random() - 0.5) * 1.4;
-                root.position.z = (Math.random() - 0.5) * 1.4;
-            } else {
-                root.position.x = 0; root.position.z = 0;
-            }
-
-            // Mist rise
-            if (mistPts.visible) {
-                const arr = mistGeo.attributes.position.array;
-                for (let i = 0; i < MIST_N; i++) {
-                    arr[i * 3 + 1] += 0.14;
-                    if (arr[i * 3 + 1] > 16) arr[i * 3 + 1] = 5.2;
-                }
-                mistGeo.attributes.position.needsUpdate = true;
-            }
-
-            // Project 3D labels
-            if (state.labels) {
-                const w = stage.clientWidth, h = stage.clientHeight;
-                labelEls.forEach(item => {
-                    vTmp.copy(item.pos);
-                    vTmp.y += (explodeSlider.value / 100) * 12;
-                    vTmp.project(camera);
-                    const vis = vTmp.z < 1 && vTmp.x > -0.95 && vTmp.x < 0.95 && vTmp.y > -0.95 && vTmp.y < 0.95;
-                    item.el.style.display = vis ? 'block' : 'none';
-                    if (vis) {
-                        item.el.style.left = ((vTmp.x * 0.5 + 0.5) * w) + 'px';
-                        item.el.style.top = ((-vTmp.y * 0.5 + 0.5) * h) + 'px';
-                    }
-                });
-            }
-
-            renderer.render(scene, camera);
-        }
-        animate();
-    })();
-    </script>
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+  })();
+  </script>
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>

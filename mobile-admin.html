@@ -122,6 +122,31 @@
         }
         .modal-field { margin-bottom: 14px; }
         .modal-field label { display: block; margin-bottom: 6px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+        .m-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .m-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; }
+        .m-kpi-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+        .m-kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--text-main); }
+        .m-kpi-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+        .m-stats-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px; }
+        .m-stats-card h3 { margin: 0 0 10px; font-size: 0.92rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+        .m-sensor-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .m-sensor-box { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; text-align: center; }
+        .m-sensor-lbl { font-size: 0.7rem; color: var(--text-muted); }
+        .m-sensor-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+        .m-bar-row { margin-bottom: 8px; }
+        .m-bar-top { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; gap: 8px; }
+        .m-bar-track { height: 7px; background: var(--bg-deep); border-radius: 999px; overflow: hidden; }
+        .m-bar-fill { height: 100%; border-radius: 999px; background: var(--success); }
+        .m-bar-fill.amber { background: #f59e0b; }
+        .m-pref-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .m-pref-pill { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; color: var(--text-muted); }
+        .m-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .m-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 380px; }
+        .m-table th, .m-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+        .m-table th { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
+        .m-user-cell { display: flex; align-items: center; gap: 7px; }
+        .m-user-av { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 800; color: #fff; overflow: hidden; flex-shrink: 0; }
+        .m-user-av img { width: 100%; height: 100%; object-fit: cover; }
     </style>
 </head>
 <body>
@@ -148,6 +173,7 @@
         <div class="tab-bar" style="width: 100%; margin-bottom: 16px;">
             <button type="button" class="tab-btn active" id="mTabActive" style="flex: 1;" onclick="switchMobTab('active')">Active</button>
             <button type="button" class="tab-btn" id="mTabHistory" style="flex: 1;" onclick="switchMobTab('history')">Resolved</button>
+            <button type="button" class="tab-btn" id="mTabStats" style="flex: 1;" onclick="switchMobTab('stats')">Stats</button>
         </div>
         <div id="reportList"></div>
         <div id="historySection" style="display: none;">
@@ -159,14 +185,36 @@
                     </label>
                     <button type="button" class="btn-sm btn-sm-danger" onclick="clearAllMobResolved()">Clear All</button>
                 </div>
-                <div class="m-export-grid">
-                    <button type="button" class="btn-sm" onclick="exportMobPDF(true)">Selected PDF</button>
-                    <button type="button" class="btn-sm" onclick="exportMobPDF(false)">All PDF</button>
-                    <button type="button" class="btn-sm" onclick="exportMobExcel(true)">Selected Excel</button>
-                    <button type="button" class="btn-sm" onclick="exportMobExcel(false)">All Excel</button>
+                <div class="m-export-grid" style="grid-template-columns:1fr;">
+                    <button type="button" class="btn-sm" id="mSmartExportBtn" onclick="exportMobPDF()">Export PDF (All)</button>
                 </div>
             </div>
             <div id="historyList"></div>
+        </div>
+        <div id="mStatsSection" style="display: none;">
+            <button type="button" class="btn-sm" style="width:100%;margin-bottom:12px;border-color:var(--accent);color:var(--accent);padding:10px;" onclick="exportMobImpactPDF()">Download 1-Page Impact PDF</button>
+            <div class="m-stats-grid" id="mStatsKpis"></div>
+            <div class="m-stats-card">
+                <h3>Live Node Snapshot</h3>
+                <div class="m-sensor-row" id="mStatsSensors"></div>
+                <p id="mStatsSensorTime" style="margin:8px 0 0;font-size:0.74rem;color:var(--text-muted);"></p>
+            </div>
+            <div class="m-stats-card">
+                <h3>Resolution Breakdown</h3>
+                <div id="mStatsActions"></div>
+            </div>
+            <div class="m-stats-card">
+                <h3>Engineers / Officers</h3>
+                <div id="mStatsEngineers"></div>
+            </div>
+            <div class="m-stats-card">
+                <h3>User Preferences</h3>
+                <div id="mStatsPrefs"></div>
+            </div>
+            <div class="m-stats-card">
+                <h3>Registered Users <span id="mStatsUsersBadge" class="mono" style="font-size:0.72rem;color:var(--text-muted);">—</span></h3>
+                <div id="mStatsUsersWrap"></div>
+            </div>
         </div>
     </div>
 
@@ -202,11 +250,11 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+            apiKey: "AIzaSyAmUH2z_Dy8Opclydl3lAKtlyT8dLCSkmc",
             authDomain: "urbapulse-dbms.firebaseapp.com",
             databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "urbapulse-dbms",
@@ -215,15 +263,22 @@
             appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const reportsRef = ref(db, 'reports');
         const resolvedRef = ref(db, 'resolved_reports');
+        const usersRef = ref(db, 'users');
+        const telemetryLatestRef = ref(db, 'telemetry/latest');
+        const telemetryHistoryRef = ref(db, 'telemetry/history');
 
         let cache = {};
         let resolvedCache = {};
         let selectedIds = new Set();
         let pendingId = null;
+        let usersCache = {};
+        let usersAccessError = false;
+        let telemetryLatest = null;
+        let telemetryHistoryCount = 0;
 
         window.moveToNext = function(currentInput, event, index) {
             if (event.key === 'Backspace' && index > 1) { document.getElementById('pin' + (index - 1)).focus(); return; }
@@ -252,11 +307,13 @@
         }
 
         window.switchMobTab = function(tab) {
-            const isActive = tab === 'active';
-            document.getElementById('mTabActive').classList.toggle('active', isActive);
-            document.getElementById('mTabHistory').classList.toggle('active', !isActive);
-            document.getElementById('reportList').style.display = isActive ? 'block' : 'none';
-            document.getElementById('historySection').style.display = isActive ? 'none' : 'block';
+            document.getElementById('mTabActive').classList.toggle('active', tab === 'active');
+            document.getElementById('mTabHistory').classList.toggle('active', tab === 'history');
+            document.getElementById('mTabStats').classList.toggle('active', tab === 'stats');
+            document.getElementById('reportList').style.display = tab === 'active' ? 'block' : 'none';
+            document.getElementById('historySection').style.display = tab === 'history' ? 'block' : 'none';
+            document.getElementById('mStatsSection').style.display = tab === 'stats' ? 'block' : 'none';
+            if (tab === 'stats' && typeof renderMobStats === 'function') renderMobStats();
         }
 
         onValue(reportsRef, (snapshot) => {
@@ -302,7 +359,7 @@
 
         function updateMobSelectionUI() {
             const total = Object.keys(resolvedCache).length;
-            document.getElementById('mSelCount').innerText = selectedIds.size;
+            document.getElementById('mSelCount').innerText = total; const mseb = document.getElementById('mSmartExportBtn'); if (mseb) mseb.textContent = selectedIds.size > 0 ? `Export Selected (${selectedIds.size})` : 'Export PDF (All)';
             document.getElementById('mSelectAll').checked = total > 0 && selectedIds.size === total;
         }
 
@@ -339,6 +396,7 @@
         }
 
         window.exportMobPDF = function(selectedOnly) {
+            if (selectedOnly === undefined) selectedOnly = selectedIds.size > 0;
             const rows = getMobExportRows(selectedOnly);
             if (!rows || !window.jspdf) return;
             const { jsPDF } = window.jspdf;
@@ -395,6 +453,198 @@
                 .then(() => closeMobModal())
                 .catch((error) => alert("Error: " + error));
         }
+
+        function escapeHTML(str) {
+            const d = document.createElement('div');
+            d.textContent = str == null ? '' : String(str);
+            return d.innerHTML;
+        }
+        function getInitials(name) {
+            return String(name || 'E').trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'E';
+        }
+        function renderMobBars(elId, counts, total, cls) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            if (!entries.length) { el.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:0.8rem;">No data yet.</p>'; return; }
+            el.innerHTML = entries.map(([k, v]) => {
+                const pct = total ? Math.round((v / total) * 100) : 0;
+                return `<div class="m-bar-row"><div class="m-bar-top"><span>${escapeHTML(k)}</span><span class="mono">${v} (${pct}%)</span></div><div class="m-bar-track"><div class="m-bar-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+            }).join('');
+        }
+
+        window.exportMobImpactPDF = function () {
+            if (!window.jspdf) { alert("PDF library not loaded yet."); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const openCount = Object.keys(cache || {}).length;
+            const resolvedList = Object.values(resolvedCache || {});
+            const resolvedCount = resolvedList.length;
+            const totalTickets = openCount + resolvedCount;
+            const resRate = totalTickets ? Math.round((resolvedCount / totalTickets) * 100) : 0;
+            const userCount = usersAccessError ? "Locked" : Object.keys(usersCache || {}).length;
+            const tl = telemetryLatest || {};
+            const temp = tl.temp ?? tl.temperature ?? tl.v0;
+            const hum = tl.humidity ?? tl.hum ?? tl.v1;
+            const aqi = tl.aqi ?? tl.v2;
+            const fp = Number(tl.flood ?? tl.v5) || 0;
+            const q = Number(tl.quake ?? tl.v6) === 1;
+
+            doc.setFillColor(11, 15, 25);
+            doc.rect(0, 0, 210, 34, 'F');
+            doc.setTextColor(56, 189, 248);
+            doc.setFontSize(22); doc.setFont(undefined, 'bold');
+            doc.text("URBAPULSE — Impact Summary Report", 14, 17);
+            doc.setTextColor(226, 232, 240); doc.setFontSize(10); doc.setFont(undefined, 'normal');
+            doc.text("Aditya Prakash & Vaibhav  |  MVN-17, Sector-17, Faridabad, Haryana", 14, 25);
+            doc.text("Generated: " + new Date().toLocaleString(), 14, 30);
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFontSize(13); doc.setFont(undefined, 'bold');
+            doc.text("1. Live Street Node Snapshot", 14, 48);
+            doc.autoTable({
+                startY: 52,
+                head: [['Temperature', 'Humidity', 'Air Quality (AQI)', 'Waterlogging', 'Seismic']],
+                body: [[
+                    temp !== undefined ? Number(temp).toFixed(1) + ' C' : '—',
+                    hum !== undefined ? Math.round(hum) + '%' : '—',
+                    aqi !== undefined ? Math.round(aqi) : '—',
+                    fp >= 36 ? Math.round(fp) + '% FLOOD' : 'DRY',
+                    q ? 'QUAKE!' : 'STABLE'
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [2, 132, 199] }
+            });
+
+            let y = doc.lastAutoTable.finalY + 12;
+            doc.setFontSize(13); doc.setFont(undefined, 'bold');
+            doc.text("2. Operations & Civic Portal KPIs", 14, y);
+            doc.autoTable({
+                startY: y + 4,
+                head: [['Metric', 'Value']],
+                body: [
+                    ['Registered Users', String(userCount)],
+                    ['Open Civic Tickets', String(openCount)],
+                    ['Resolved Tickets', String(resolvedCount)],
+                    ['Resolution Rate', resRate + '%'],
+                    ['Saved Sensor Readings', String(telemetryHistoryCount || 0)]
+                ],
+                theme: 'striped',
+                headStyles: { fillColor: [15, 23, 42] }
+            });
+
+            y = doc.lastAutoTable.finalY + 12;
+            doc.setFontSize(13); doc.setFont(undefined, 'bold');
+            doc.text("3. Measured Pedestrian Exposure Savings (Better Maps)", 14, y);
+            doc.autoTable({
+                startY: y + 4,
+                head: [['Metric', 'Shortest Main Road', 'Health-First Route', 'Savings']],
+                body: [
+                    ['Street Heat', '44 C', '38 C', '-6 C cooler'],
+                    ['Air Pollution (AQI)', '195 AQI', '110 AQI', '43.6% lower']
+                ],
+                theme: 'grid',
+                headStyles: { fillColor: [22, 163, 74] }
+            });
+
+            y = doc.lastAutoTable.finalY + 14;
+            doc.setFontSize(9.5); doc.setFont(undefined, 'italic'); doc.setTextColor(71, 85, 105);
+            doc.text('"Don\'t just take the fastest route, take the healthiest one!" — https://gameoid.github.io/URBAPULSE/', 14, y);
+            doc.save("urbapulse-impact-summary.pdf");
+        };
+        function renderMobStats() {
+            const kpis = document.getElementById('mStatsKpis');
+            if (!kpis) return;
+            const openList = Object.values(cache || {});
+            const openCount = openList.length;
+            const photoCount = openList.filter(r => r && r.image).length;
+            const resolvedList = Object.values(resolvedCache || {});
+            const resolvedCount = resolvedList.length;
+            const totalTickets = openCount + resolvedCount;
+            const resRate = totalTickets ? Math.round((resolvedCount / totalTickets) * 100) : 0;
+            const userEntries = Object.entries(usersCache || {});
+
+            kpis.innerHTML = `
+                <div class="m-kpi"><div class="m-kpi-label">Users</div><div class="m-kpi-val mono">${usersAccessError ? 'Locked' : userEntries.length}</div><div class="m-kpi-sub">Registered</div></div>
+                <div class="m-kpi"><div class="m-kpi-label">Open Tickets</div><div class="m-kpi-val mono">${openCount}</div><div class="m-kpi-sub">${photoCount} with photo</div></div>
+                <div class="m-kpi"><div class="m-kpi-label">Resolved</div><div class="m-kpi-val mono">${resolvedCount}</div><div class="m-kpi-sub">Archived</div></div>
+                <div class="m-kpi"><div class="m-kpi-label">Res. Rate</div><div class="m-kpi-val mono">${resRate}%</div><div class="m-kpi-sub">${totalTickets} total</div></div>
+                <div class="m-kpi"><div class="m-kpi-label">Readings</div><div class="m-kpi-val mono">${telemetryHistoryCount}</div><div class="m-kpi-sub">History logs</div></div>
+                <div class="m-kpi"><div class="m-kpi-label">Profiles</div><div class="m-kpi-val mono">${usersAccessError ? '—' : userEntries.filter(([, u]) => u?.profile?.displayName).length}</div><div class="m-kpi-sub">Custom names</div></div>
+            `;
+
+            const sg = document.getElementById('mStatsSensors');
+            const st = document.getElementById('mStatsSensorTime');
+            if (telemetryLatest) {
+                const temp = telemetryLatest.temp ?? telemetryLatest.temperature ?? telemetryLatest.v0;
+                const hum = telemetryLatest.humidity ?? telemetryLatest.hum ?? telemetryLatest.v1;
+                const aqi = telemetryLatest.aqi ?? telemetryLatest.v2;
+                sg.innerHTML = `
+                    <div class="m-sensor-box"><div class="m-sensor-lbl">Temp</div><div class="m-sensor-val mono">${temp !== undefined ? Number(temp).toFixed(1) + '°C' : '—'}</div></div>
+                    <div class="m-sensor-box"><div class="m-sensor-lbl">Humidity</div><div class="m-sensor-val mono">${hum !== undefined ? Math.round(hum) + '%' : '—'}</div></div>
+                    <div class="m-sensor-box"><div class="m-sensor-lbl">AQI</div><div class="m-sensor-val mono">${aqi !== undefined ? Math.round(aqi) : '—'}</div></div>
+                `;
+                const ts = telemetryLatest.ts || telemetryLatest.timestamp || telemetryLatest.updatedAt || telemetryLatest.time;
+                const dTs = ts ? new Date(ts) : null;
+                const tsLabel = dTs ? (isNaN(dTs.getTime()) ? String(ts) : dTs.toLocaleString()) : '';
+                st.textContent = tsLabel ? `Last update: ${tsLabel}` : 'Live reading from telemetry/latest';
+            } else {
+                sg.innerHTML = `<div class="m-sensor-box"><div class="m-sensor-lbl">Temp</div><div class="m-sensor-val mono">—</div></div><div class="m-sensor-box"><div class="m-sensor-lbl">Humidity</div><div class="m-sensor-val mono">—</div></div><div class="m-sensor-box"><div class="m-sensor-lbl">AQI</div><div class="m-sensor-val mono">—</div></div>`;
+                st.textContent = 'No telemetry reading yet.';
+            }
+
+            const actionCounts = {}, engCounts = {};
+            for (const r of resolvedList) {
+                actionCounts[r?.actionTaken || 'Unspecified'] = (actionCounts[r?.actionTaken || 'Unspecified'] || 0) + 1;
+                engCounts[r?.engineer || 'Unknown'] = (engCounts[r?.engineer || 'Unknown'] || 0) + 1;
+            }
+            renderMobBars('mStatsActions', actionCounts, resolvedCount, '');
+            renderMobBars('mStatsEngineers', engCounts, resolvedCount, 'amber');
+
+            const prefs = document.getElementById('mStatsPrefs');
+            if (usersAccessError) {
+                prefs.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:0.8rem;">Firebase rules restrict reading <code>users</code>.</p>';
+            } else if (!userEntries.length) {
+                prefs.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:0.8rem;">No users yet.</p>';
+            } else {
+                let cC = 0, fC = 0, aOn = 0, rOn = 0; const layers = {};
+                for (const [, u] of userEntries) {
+                    const s = u?.settings || {};
+                    if (s.tempUnit === 'F') fC++; else cC++;
+                    if (s.alertsEnabled !== false) aOn++;
+                    if (s.reduceMotion) rOn++;
+                    const l = s.mapLayer || 'dark'; layers[l] = (layers[l] || 0) + 1;
+                }
+                const lTxt = Object.entries(layers).map(([k, v]) => `${k}: ${v}`).join(' • ');
+                prefs.innerHTML = `<div class="m-pref-pills"><span class="m-pref-pill">°C: <strong>${cC}</strong> • °F: <strong>${fC}</strong></span><span class="m-pref-pill">Alerts: <strong>${aOn}</strong></span><span class="m-pref-pill">Reduce Motion: <strong>${rOn}</strong></span><span class="m-pref-pill">Maps (${escapeHTML(lTxt)})</span></div>`;
+            }
+
+            const badge = document.getElementById('mStatsUsersBadge');
+            const wrap = document.getElementById('mStatsUsersWrap');
+            if (usersAccessError) {
+                badge.textContent = 'Locked';
+                wrap.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:0.8rem;">Add <code>".read": true</code> on <code>users</code> in Firebase rules.</p>';
+                return;
+            }
+            badge.textContent = `${userEntries.length} total`;
+            if (!userEntries.length) { wrap.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:0.8rem;">No saved profiles yet.</p>'; return; }
+            const sorted = userEntries.map(([uid, v]) => ({ uid, profile: v?.profile || {}, settings: v?.settings || {} })).sort((a, b) => (b.profile.updatedAt || 0) - (a.profile.updatedAt || 0));
+            wrap.innerHTML = `<div class="m-table-wrap"><table class="m-table"><thead><tr><th>User</th><th>Unit</th><th>Map</th><th>Updated</th></tr></thead><tbody>${
+                sorted.slice(0, 25).map(u => {
+                    const n = u.profile.displayName || 'Explorer';
+                    const bg = u.profile.avatarBg || 'linear-gradient(135deg,#0ea5e9,#22c55e)';
+                    const av = u.profile.photoURL ? `<img src="${u.profile.photoURL}" alt="">` : escapeHTML(getInitials(n));
+                    const up = u.profile.updatedAt ? new Date(u.profile.updatedAt).toLocaleDateString() : '—';
+                    return `<tr><td><div class="m-user-cell"><span class="m-user-av" style="background:${escapeHTML(bg)}">${av}</span><span>${escapeHTML(n)}</span></div></td><td class="mono">°${escapeHTML(u.settings.tempUnit || 'C')}</td><td>${escapeHTML(u.settings.mapLayer || 'dark')}</td><td class="mono" style="color:var(--text-muted);">${escapeHTML(up)}</td></tr>`;
+                }).join('')
+            }</tbody></table></div>`;
+        }
+
+        onValue(usersRef, (snap) => { usersAccessError = false; usersCache = snap.val() || {}; renderMobStats(); }, () => { usersAccessError = true; usersCache = {}; renderMobStats(); });
+        onValue(telemetryLatestRef, (snap) => { telemetryLatest = snap.val() || null; renderMobStats(); });
+        onValue(telemetryHistoryRef, (snap) => { const v = snap.val(); telemetryHistoryCount = v ? Object.keys(v).length : 0; renderMobStats(); });
     </script>
+  <script type="module" src="js/auth.js"></script>
+  <script src="js/i18n.js" defer></script>
 </body>
 </html>

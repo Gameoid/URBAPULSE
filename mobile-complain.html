@@ -17,7 +17,7 @@
     <title>UrbaPulse | Mobile Report</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
-        nav { height: 60px; padding: 0 16px; }
+        nav { height: 58px; padding: 0 12px; gap: 8px; } nav .logo { font-size: 0.94rem; flex-shrink: 0; }
         .mobile-container { padding: 22px 16px 36px; flex-grow: 1; }
         .mobile-container h1 { margin: 0 0 6px; font-size: 1.55rem; font-weight: 800; }
         .mobile-container p { color: var(--text-muted); font-size: 0.9375rem; margin: 0 0 24px; }
@@ -82,8 +82,8 @@
                     <option value="" disabled selected>Tap to select...</option>
                     <option value="High Surface Temperature">High Surface Temperature</option>
                     <option value="Poor Air Quality">Poor Air Quality / Smog</option>
-                    <option value="Damaged Infrastructure">Damaged Infrastructure</option>
-                    <option value="Water Pump Failure">Water Pump Failure</option>
+                    <option value="Damaged Curb / Pipe">Damaged Curb / Pipe</option>
+                    <option value="Cooling / Mist Maker Fault">Cooling / Mist Maker Fault</option>
                 </select>
             </div>
 
@@ -114,11 +114,11 @@
     </main>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+            apiKey: "AIzaSyAmUH2z_Dy8Opclydl3lAKtlyT8dLCSkmc",
             authDomain: "urbapulse-dbms.firebaseapp.com",
             databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "urbapulse-dbms",
@@ -127,7 +127,7 @@
             appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const db = getDatabase(app);
         let compressedMobImg = null;
         const MAX_BYTES = 160000;
@@ -203,5 +203,7 @@
         }
     </script>
     <script src="js/ios-pwa.js"></script>
+  <script type="module" src="js/auth.js"></script>
+  <script src="js/i18n.js" defer></script>
 </body>
 </html>

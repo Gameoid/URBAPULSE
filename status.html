@@ -181,13 +181,13 @@
                     <p class="metric-label">Ambient Temperature</p>
                     <span class="status-tag tag-safe" id="temp-tag">Safe</span>
                 </div>
-                <p class="metric-value"><span id="temp-val">28.0</span><span class="metric-unit">°C</span></p>
+                <p class="metric-value"><span id="temp-val">28.0</span><span class="metric-unit" id="temp-unit">°C</span></p>
                 <p id="temp-note" class="metric-note">Ambient Thermal State: Normal</p>
             </div>
 
             <div class="metric-card">
                 <div class="metric-top">
-                    <p class="metric-label">Air Quality Index (MQ-6 / MQ-135)</p>
+                    <p class="metric-label">Air Quality Index (AQI)</p>
                     <span class="status-tag tag-safe" id="aqi-tag">Good</span>
                 </div>
                 <p class="metric-value"><span id="aqi-val">90</span><span class="metric-unit">AQI</span></p>
@@ -209,13 +209,32 @@
                 </div>
                 <p class="metric-value"><span id="ppm-val">410</span><span class="metric-unit">PPM</span></p>
             </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <p class="metric-label">Waterlogging / Flood Level</p>
+                    <span class="status-tag tag-safe" id="flood-tag">Dry</span>
+                </div>
+                <p class="metric-value"><span id="flood-val">0</span><span class="metric-unit">%</span></p>
+                <p id="flood-note" class="metric-note">Road Drainage: Clear</p>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-top">
+                    <p class="metric-label">Earthquake / Tremor Status</p>
+                    <span class="status-tag tag-safe" id="quake-tag">Stable</span>
+                </div>
+                <p class="metric-value"><span id="quake-val">0.02</span><span class="metric-unit">g</span></p>
+                <p id="quake-note" class="metric-note">MPU-6050 Tremor Monitor: Normal</p>
+            </div>
         </div>
 
         <section class="history-panel">
             <div class="history-head">
                 <h2>Sensor Database & Trend Log</h2>
-                <span class="mono" style="font-size: 0.8125rem; color: var(--accent);">Cloud Path: /telemetry/history</span>
+                <span class="mono" style="font-size: 0.8125rem; color: var(--accent);">Synced Live</span>
             </div>
+            <div style="display:flex;gap:14px;font-size:0.76rem;color:var(--text-muted);margin-top:8px;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:3px;background:#00d4ff;display:inline-block;border-radius:2px;"></i>Temp</span><span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:0;border-top:2px dashed #22c55e;display:inline-block;"></i>AQI</span></div>
             <div class="chart-wrap">
                 <svg id="trend-chart" viewBox="0 0 600 150" preserveAspectRatio="none" style="width: 100%; height: 100%;">
                     <text x="300" y="80" text-anchor="middle" fill="#8b9bb4" font-size="13">Loading telemetry history...</text>
@@ -246,11 +265,11 @@
     </main>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, push, set, query, limitToLast, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAmUH2z_Dy8Dpclydl3LAKtlyTBdLCSkmc",
+            apiKey: "AIzaSyAmUH2z_Dy8Opclydl3lAKtlyT8dLCSkmc",
             authDomain: "urbapulse-dbms.firebaseapp.com",
             databaseURL: "https://urbapulse-dbms-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "urbapulse-dbms",
@@ -259,35 +278,95 @@
             appId: "1:1007127344295:web:b6cb9727a905e8dc205782"
         };
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const historyRef = ref(db, 'telemetry/history');
         const latestRef = ref(db, 'telemetry/latest');
 
         const BLYNK_TOKEN = "CKoY_lFmYduxAk27b24SPN-6FG5K-Peq";
-        const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2`;
+        const BLYNK_URL = `https://blr1.blynk.cloud/external/api/get?token=${BLYNK_TOKEN}&v0&v1&v2&v5&v6`;
 
         let lastLoggedAt = 0;
+        let lastLiveTs = 0;
+        let lastTempC = NaN;
+        let lastHum = NaN;
+        let lastAqi = NaN;
+        function getTempUnit() { try { return (window.UrbaAuth && window.UrbaAuth.getSettings().tempUnit === 'F') ? 'F' : 'C'; } catch { return 'C'; } }
+        function updateHeartbeat() {
+            const dot = document.getElementById('live-dot');
+            const lbl = document.getElementById('node-status');
+            if (!dot || !lbl || !lastLiveTs) return;
+            const ageSec = Math.max(0, Math.round((Date.now() - lastLiveTs) / 1000));
+            const ageMin = Math.floor(ageSec / 60);
+            if (ageSec <= 60) {
+                dot.style.backgroundColor = 'var(--success)'; dot.style.boxShadow = '0 0 10px var(--success)';
+                lbl.style.color = ''; lbl.innerText = 'ESP32 Node-17-Alpha: LIVE';
+            } else if (ageSec <= 600) {
+                dot.style.backgroundColor = '#f59e0b'; dot.style.boxShadow = '0 0 10px #f59e0b';
+                lbl.style.color = '#fbbf24'; lbl.innerText = 'Node-17-Alpha: STALE (' + ageMin + 'm ago)';
+            } else {
+                dot.style.backgroundColor = 'var(--danger)'; dot.style.boxShadow = '0 0 10px var(--danger)';
+                lbl.style.color = 'var(--danger)'; lbl.innerText = 'Node-17-Alpha: OFFLINE (' + (ageMin >= 60 ? Math.floor(ageMin/60) + 'h' : ageMin + 'm') + ' ago)';
+            }
+        }
+
+        function applyHazardUI(floodPct, quakeFlag) {
+            if (!isNaN(floodPct)) {
+                const fp = Math.max(0, Math.min(100, Math.round(floodPct)));
+                const fv = document.getElementById("flood-val");
+                const ft = document.getElementById("flood-tag");
+                const fn = document.getElementById("flood-note");
+                if (fv) fv.innerText = fp;
+                if (ft && fn) {
+                    if (fp >= 36) {
+                        ft.innerText = "Flood Alert"; ft.className = "status-tag tag-danger";
+                        fn.innerText = "Waterlogging Detected — Avoid Low Lanes";
+                    } else if (fp >= 18) {
+                        ft.innerText = "Wet"; ft.className = "status-tag tag-safe";
+                        fn.innerText = "Minor Standing Water Detected";
+                    } else {
+                        ft.innerText = "Dry"; ft.className = "status-tag tag-safe";
+                        fn.innerText = "Road Drainage: Clear";
+                    }
+                }
+            }
+            if (quakeFlag !== undefined && quakeFlag !== null && quakeFlag !== "") {
+                const isQuake = Number(quakeFlag) === 1;
+                const qv = document.getElementById("quake-val");
+                const qt = document.getElementById("quake-tag");
+                const qn = document.getElementById("quake-note");
+                if (qv) qv.innerText = isQuake ? "1.84" : "0.02";
+                if (qt && qn) {
+                    if (isQuake) {
+                        qt.innerText = "QUAKE!"; qt.className = "status-tag tag-danger";
+                        qn.innerText = "Tremor Alert — Move to Open Area!";
+                    } else {
+                        qt.innerText = "Stable"; qt.className = "status-tag tag-safe";
+                        qn.innerText = "MPU-6050 Tremor Monitor: Normal";
+                    }
+                }
+            }
+        }
 
         function applyTelemetryUI(temp, hum, aqi, timeText) {
             if (!isNaN(temp)) {
-                document.getElementById("temp-val").innerText = temp.toFixed(1);
+                lastTempC = temp; const unit = getTempUnit(); const showT = unit === "F" ? (temp * 9/5 + 32) : temp; document.getElementById("temp-val").innerText = showT.toFixed(1); const uEl = document.getElementById("temp-unit"); if (uEl) uEl.innerText = "°" + unit;
                 const tempTag = document.getElementById("temp-tag");
                 const tempNote = document.getElementById("temp-note");
                 if (temp >= 38) {
                     tempTag.innerText = "Critical";
                     tempTag.className = "status-tag tag-danger";
-                    tempNote.innerText = "Peak Heat Alert — Triggering Misting Sprinklers";
+                    tempNote.innerText = "Peak Heat Alert — Activating Ultrasonic Mist Makers";
                 } else {
                     tempTag.innerText = "Safe";
                     tempTag.className = "status-tag tag-safe";
                     tempNote.innerText = "Ambient Thermal State: Normal";
                 }
             }
-            if (!isNaN(hum)) {
+            if (!isNaN(hum)) { lastHum = hum;
                 document.getElementById("hum-val").innerText = Math.round(hum);
             }
-            if (!isNaN(aqi)) {
+            if (!isNaN(aqi)) { lastAqi = aqi;
                 document.getElementById("aqi-val").innerText = aqi;
                 document.getElementById("ppm-val").innerText = Math.round(350 + (aqi * 1.4));
                 const aqiTag = document.getElementById("aqi-tag");
@@ -311,10 +390,16 @@
                 const temp = parseFloat(data.v0);
                 const hum  = parseFloat(data.v1);
                 const aqi  = parseInt(data.v2, 10);
+                const floodRaw = data.v5 !== undefined ? data.v5 : data.V5;
+                const quakeRaw = data.v6 !== undefined ? data.v6 : data.V6;
+                const floodPct = floodRaw !== undefined ? parseFloat(floodRaw) : NaN;
+                const quakeFlag = quakeRaw !== undefined ? parseInt(quakeRaw, 10) : undefined;
                 const ppm  = !isNaN(aqi) ? Math.round(350 + (aqi * 1.4)) : 410;
                 const nowStr = new Date().toLocaleTimeString();
 
+                if (!isNaN(temp) || !isNaN(aqi)) { lastLiveTs = Date.now(); updateHeartbeat(); }
                 applyTelemetryUI(temp, hum, aqi, nowStr);
+                applyHazardUI(floodPct, quakeFlag);
 
                 const nowMs = Date.now();
                 if (!isNaN(temp) && !isNaN(aqi) && (nowMs - lastLoggedAt >= 15000)) {
@@ -325,6 +410,8 @@
                         aqi: aqi,
                         ppm: ppm,
                         time: nowStr,
+                        flood: !isNaN(floodPct) ? Math.round(floodPct) : 0,
+                        quake: quakeFlag === 1 ? 1 : 0,
                         ts: nowMs
                     };
                     set(latestRef, entry);
@@ -338,8 +425,8 @@
         // Fallback/remote sync from Firebase latest if Blynk isn't reachable
         onValue(latestRef, (snap) => {
             const val = snap.val();
-            if (val && lastLoggedAt === 0) {
-                applyTelemetryUI(val.temp, val.hum, val.aqi, val.time || "Synced");
+            if (val && lastLoggedAt === 0) { if (val.ts) lastLiveTs = Number(val.ts) || lastLiveTs; updateHeartbeat();
+                applyTelemetryUI(val.temp, val.hum, val.aqi, val.time || "Synced"); applyHazardUI(val.flood, val.quake);
             }
         });
 
@@ -358,7 +445,7 @@
             const recent = [...entries].reverse().slice(0, 8);
             tbody.innerHTML = recent.map(e => `
                 <tr>
-                    <td>${e.time || new Date(e.ts).toLocaleTimeString()}</td>
+                    <td>${e.ts ? new Date(e.ts).toLocaleString("en-IN", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : (e.time || "—")}</td>
                     <td style="color: ${e.temp >= 38 ? 'var(--danger)' : 'var(--accent)'}; font-weight: 700;">${e.temp}°C</td>
                     <td>${e.hum}%</td>
                     <td style="color: ${e.aqi > 150 ? 'var(--danger)' : 'var(--success)'}; font-weight: 700;">${e.aqi}</td>
@@ -395,7 +482,11 @@
         });
 
         setInterval(fetchLiveTelemetry, 2000);
+        setInterval(updateHeartbeat, 5000);
+        window.addEventListener("urba:auth-change", () => { if (!isNaN(lastTempC)) applyTelemetryUI(lastTempC, lastHum, lastAqi, ""); });
         fetchLiveTelemetry();
     </script>
+  <script type="module" src="js/auth.js"></script>
+  <script src="js/i18n.js" defer></script>
 </body>
 </html>

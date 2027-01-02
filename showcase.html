@@ -411,7 +411,19 @@
           <div class="kpi-card green">
             <div class="kpi-label">Air Quality (AQI)</div>
             <div class="kpi-val" id="liveAqi">--</div>
-            <div class="kpi-sub" id="liveAqiNote">MQ Gas Sensor live feed</div>
+            <div class="kpi-sub" id="liveAqiNote">MQ-135 live feed</div>
+          </div>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-top:16px;max-width:720px;width:100%;">
+          <div class="kpi-card cyan" id="liveFloodCard">
+            <div class="kpi-label">Waterlogging Monitor</div>
+            <div class="kpi-val" id="liveFlood" style="font-size:clamp(1.6rem,3vw,2.3rem);">DRY</div>
+            <div class="kpi-sub" id="liveFloodNote">Road drainage clear</div>
+          </div>
+          <div class="kpi-card green" id="liveQuakeCard">
+            <div class="kpi-label">Earthquake / Seismic</div>
+            <div class="kpi-val" id="liveQuake" style="font-size:clamp(1.6rem,3vw,2.3rem);">STABLE</div>
+            <div class="kpi-sub" id="liveQuakeNote">No tremor detected</div>
           </div>
         </div>
       </div>
@@ -538,17 +550,40 @@
     // Live Blynk cloud sync for top pill + Slide 4
     async function fetchLive() {
       try {
-        const res = await fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v1&v2&_=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v0&v1&v2&v4&v5&v6&_=${Date.now()}`, { cache: "no-store" });
         const d = await res.json();
         const t = d.v0 !== undefined ? Number(d.v0).toFixed(1) : null;
         const h = d.v1 !== undefined ? Math.round(Number(d.v1)) : null;
         const a = d.v2 !== undefined ? Math.round(Number(d.v2)) : null;
+        const fp = Number(d.v5 !== undefined ? d.v5 : d.V5) || 0;
+        const q = Number(d.v6 !== undefined ? d.v6 : d.V6) === 1;
         if (t !== null) document.getElementById("liveTemp").textContent = `${t}°C`;
         if (h !== null) document.getElementById("liveHum").textContent = `${h}%`;
         if (a !== null) {
           document.getElementById("liveAqi").textContent = a;
-          document.getElementById("liveAqiNote").textContent = a > 150 ? "ALERT • Elevated Pollution" : "Safe Air Corridor Active";
-          document.getElementById("topLive").textContent = `${t ?? "--"}°C • AQI ${a}`;
+          const aLabel = a > 200 ? "Severe Pollution" : a > 150 ? "Poor Air Quality" : a > 50 ? "Moderate Air Quality" : "Good Air Quality";
+          document.getElementById("liveAqiNote").textContent = aLabel;
+          document.getElementById("topLive").textContent = `${t ?? "--"}°C • AQI ${a}${q ? " • QUAKE!" : fp >= 36 ? " • FLOOD " + Math.round(fp) + "%" : ""}`;
+        }
+        const fEl = document.getElementById("liveFlood"), fnEl = document.getElementById("liveFloodNote"), fcEl = document.getElementById("liveFloodCard");
+        if (fp >= 36) {
+          fEl.textContent = `${Math.round(fp)}%`; fEl.style.color = "#38bdf8";
+          fnEl.textContent = "FLOOD ALERT — Waterlogging detected!";
+          fcEl.style.borderColor = "#38bdf8";
+        } else {
+          fEl.textContent = "DRY"; fEl.style.color = "";
+          fnEl.textContent = "Road drainage clear";
+          fcEl.style.borderColor = "";
+        }
+        const qEl = document.getElementById("liveQuake"), qnEl = document.getElementById("liveQuakeNote"), qcEl = document.getElementById("liveQuakeCard");
+        if (q) {
+          qEl.textContent = "QUAKE!"; qEl.style.color = "#f87171";
+          qnEl.textContent = "Tremor detected — move to open area!";
+          qcEl.style.borderColor = "#ef4444";
+        } else {
+          qEl.textContent = "STABLE"; qEl.style.color = "";
+          qnEl.textContent = "No tremor detected";
+          qcEl.style.borderColor = "";
         }
       } catch {}
     }

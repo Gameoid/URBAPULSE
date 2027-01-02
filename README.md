@@ -1,8 +1,8 @@
-# URBAPULSE — Smart City Heat & Air-Quality Safety System
+# URBAPULSE — Smart City Heat, Air-Quality & Hazard Safety System
 
 **"Don't just take the fastest route, take the healthiest one!"**
 
-**URBAPULSE** is a solar-powered street upgrade kit connected to **Better Maps**, a health-first navigation website. Built at **Modern Vidya Niketan Sr. Sec. School (MVN-17), Sector-17, Faridabad**, it helps everyday pedestrians—whether they have a smartphone or not—avoid dangerously hot and polluted streets.
+**URBAPULSE** is a solar-powered street upgrade kit connected to **Better Maps**, a health-first navigation website. Built at **Modern Vidya Niketan Sr. Sec. School (MVN-17), Sector-17, Faridabad**, it helps everyday pedestrians—whether they have a smartphone or not—avoid dangerously hot, polluted, flooded, or unsafe streets.
 
 **Live Website:** https://gameoid.github.io/URBAPULSE/
 
@@ -24,20 +24,21 @@
 
 ### 2. Smart Street Hardware (Works Even Without a Phone)
 We use two small microcontrollers so live Wi-Fi updates never slow down the street lights:
-- **Live Weather & Air Station (ESP32):** Measures real-time temperature, humidity (**DHT11**), and smoke/gas (**MQ-6 / MQ-135**) tucked 1 inch under the solar roof (Stevenson Screen style, so direct sun doesn't fake the temperature). It shows `SAFE AIR` or `ALERT!!` on Screen-2 and streams live data over Wi-Fi to Blynk Cloud.
+- **Live Weather, Air & Hazard Station (ESP32):** Measures real-time temperature, humidity (**DHT11**), smoke/gas (**MQ-135**), **waterlogging / flood level** (Water Level Sensor), and **earthquake tremors** (**MPU-6050**) tucked under the solar roof (Stevenson Screen style). Shows live air/heat status on 16×2 LCDs plus quake/flood alerts on **1.3" Blue SH1106 OLEDs**, drives **2× ultrasonic mist makers** via relay, and streams live data over Wi-Fi to Blynk Cloud (`V0`, `V2`, `V4`, `V5`, `V6`).
 - **Smart Road Lights & Cooling (Arduino Nano):**
   - **Blue & Red Road LEDs:** Three corridors (**Main Road, School Road, Hut Road**) glow **Blue** when safe and turn **Red** during heatwaves, guiding walkers onto the cool Blue lane.
-  - **Public Guide Screen (Screen-1) & Buzzer:** Displays simple English directions like `TAKE: HUT ROAD` and sounds an alert buzzer during peak heat.
-  - **Water-Smart Misters:** Automatically sprays a fine cooling mist along the yellow road-divider pipes only during peak midday heat (and turns off afterward so no water is wasted).
+  - **Public Guide Screen (Screen-2) & Buzzer:** Displays simple directions and sounds an alert buzzer during peak heat or hazards.
+  - **Water-Smart Misters:** Automatically sprays a fine cooling mist along the bus-stand corridor during peak midday heat (and turns off afterward so no water is wasted).
 
-### 3. Better Maps & Cloud Web Portal
+### 3. Better Maps, Accounts & Cloud Web Portal
 Our website (with separate **Desktop** and **APK Mobile** pages) turns live street sensor data into tools anyone can use from anywhere:
-- **`maps.html` / `mobile-maps.html` (Better Maps):** Scores routes by **Distance + Temperature + AQI** instead of distance alone—cutting heat exposure by **6°C** and air pollution by **43.6%**.
-- **`status.html` / `mobile-status.html` (Cross-Network Live Telemetry):** Syncs live **Blynk** sensor readings into **Firebase Realtime Database** (`/telemetry/latest` & `/telemetry/history`) with live charts and historical logs—no longer requiring you to be on the same Wi-Fi.
-- **`model.html` / `mobile-model.html` (3D Anatomy & Tinkercad Twin):** Interactive Three.js 3D model of our exact Sector-17 prototype starting at **0% (Fully Built)**, with a **5-layer exploded view**, inside-viewport layer inspector, **11:00 AM Heatwave** simulation (red/blue LEDs, buzzer pulse, and mist particles), plus an embedded **Tinkercad Twin** tab.
+- **Accounts, Profile & Working Settings (`js/auth.js`):** Mandatory Sign-In Gate (**Google**, **Email/Password**, and **Guest** mode) across active desktop & mobile pages (`showcase.html` remains public). **Profile → Settings** includes live **°C ↔ °F** temperature conversion across the whole site, **English / हिन्दी** full-page Google Translate, default map layer, alerts toggle, and **Reduce Animations** mode.
+- **`maps.html` / `mobile-maps.html` (Better Maps):** Dark-mode-default navigation scoring routes by **Distance + Temperature + AQI** instead of distance alone—cutting heat exposure by **6°C** and air pollution by **43.6%**. Includes Send to Phone (Firebase `sendToPhone`, QR code, WhatsApp, Email).
+- **`status.html` / `mobile-status.html` (Cross-Network Live Telemetry):** Syncs live **Blynk** sensor readings into **Firebase Realtime Database** (`/telemetry/latest` & `/telemetry/history`) with live charts, a **`LIVE` / `STALE` / `OFFLINE` sensor heartbeat failsafe badge**, and global `°C`/`°F` display.
+- **`model.html` / `mobile-model.html` (3D Blueprint & Tinkercad Twin):** Interactive Three.js 3D model of our redesigned Sector-17 prototype featuring Main-Road bus stands, Central Park solar array, dual 16×2 LCD + 1.3" SH1106 OLED bays, 2× ultrasonic mist makers, NTAG213 NFC tag, exploded view, and **Quake (`V6`) / Flood (`V5`)** live Blynk simulation.
 - **`complain.html` / `mobile-complain.html` (Citizen Portal):** Lets citizens report broken water misters or garbage burning directly to the Municipal Corporation with **live camera capture or photo upload** (`<= 150 KB`).
-- **`admin.html` / `mobile-admin.html` (Admin Resolution Portal):** PIN-protected dashboard with a **Resolve Notes** popup (automatically stripping photos from resolved history for privacy), individual/bulk ticket clearing, selectable rows, and **PDF + Excel (`.xlsx`)** export.
-- **`about.html` / `mobile-about.html` & `index.html` / `mobile-index.html`:** Project overview, hardware documentation, and pure CSS/SVG dark blueprint UI.
+- **`admin.html` / `mobile-admin.html` (Admin Vault & Stats):** PIN-protected dashboard on **both Desktop & Mobile** with **Active Tickets**, **Resolved History** (photos stripped on archive for privacy, selectable rows, **PDF + Excel `.xlsx`** export), and a full **Stats** tab (Users, Tickets, Resolution Rate, Sensor Readings, Live Node Snapshot, Breakdown charts & Registered Users table).
+- **`showcase.html`, `about.html` / `mobile-about.html` & `index.html` / `mobile-index.html`:** Public exhibition showcase, hardware documentation, and 6-card dark blueprint UI with spotlight tour (auto-starts cleanly after sign-in).
 
 ---
 
@@ -48,8 +49,13 @@ Our website (with separate **Desktop** and **APK Mobile** pages) turns live stre
 ---
 
 ## Hardware Quick Reference
-- **Board #1 (ESP32 — Wi-Fi Telemetry):** `sketch_may5a.ino` — DHT11 (`GPIO 4`), MQ-6/MQ-135 (`GPIO 34`), Screen-2 (LCD #2).
-- **Board #2 (Arduino Nano — Street Signals & Cooling):** `sketch_may7a.ino` — Main/School/Hut Road PWM LEDs (`D3/D5`, `D6/D9`, `D10/D11`), Screen-1 (`A4/A5`), Buzzer (`D4`), 5V Relay + Water Mister (`D7`).
+- **Board #1 (ESP32 — Wi-Fi Telemetry & Safety):** `sketch_may5a.ino` — DHT11 (`GPIO 27`), MQ-135 Urban (`GPIO 32`), optional MQ-135 Green (`GPIO 33`), Water Level / Flood Sensor (`GPIO 34`, alert `≥ 36%`), MPU-6050 Quake Sensor (dedicated Software I2C `GPIO 13/14`, `0x68/0x69`, threshold `0.22g`), LCD #1 (`0x27/0x3F`) + OLED #1 (`0x3C`) on `Wire` (`GPIO 21/22`), OLED #2 (`0x3C`) on `Wire1` (`GPIO 16/17`), Buzzer (`GPIO 25`), 5V Relay for 2× Ultrasonic Mist Makers / Carbon Fan (`GPIO 26`). Live Blynk pins: `v0` (Temp), `v1` (Humidity), `v2` (Urban AQI), `v4` (Green AQI), `v5` (Flood %), `v6` (Quake `0`/`1`).
+- **Board #2 (Arduino Nano — Street Signals & LCD #2):** `sketch_may7a.ino` — 3-road PWM LEDs (`D3/D5`, `D6/D9`, `D10/D11`), Green Corridor 16×2 LCD #2 (`A4/A5`).
+
+---
+
+## Firebase Realtime Database Paths
+`users` • `reports` • `resolved_reports` • `telemetry` (`latest`, `history`) • `sendToPhone`
 
 ---
 

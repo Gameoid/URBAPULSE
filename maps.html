@@ -913,6 +913,8 @@
       .chips-bar { display: none; }
       .layers-fab.shifted { left: 16px; }
     }
+      .top-chips, .chip-row, .filter-chips { padding-right: 128px !important; }
+    .toast { bottom: auto !important; top: 76px !important; }
   </style>
 </head>
 <body>
@@ -1018,7 +1020,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h3>Share</h3>
-        <button class="icon-btn" onclick="closeModal('shareModal')">✕</button>
+        <button class="icon-btn" onclick="closeModal('shareModal'); const nh=document.getElementById('desktopNavHud'); if(nh) nh.style.opacity='1';">✕</button>
       </div>
       <div class="modal-body">
         <div class="share-preview">
@@ -1128,6 +1130,15 @@
       attribution: "&copy; Google Maps"
     });
     streetLayer.addTo(map);
+    function mapAuthLayer(l) { return l === "satellite" ? "sat" : l === "street" ? "light" : "dark"; }
+    try {
+      const savedL = JSON.parse(localStorage.getItem("up_user_settings_v1") || "{}").mapLayer;
+      if (savedL) setTimeout(() => setMapLayer(mapAuthLayer(savedL)), 50);
+    } catch {}
+    window.addEventListener("urba:auth-change", (e) => {
+      const ml = e.detail && e.detail.settings && e.detail.settings.mapLayer;
+      if (ml && typeof setMapLayer === "function") setMapLayer(mapAuthLayer(ml));
+    });
 
     function setMapLayer(mode) {
       map.removeLayer(streetLayer);
@@ -1995,12 +2006,96 @@
           <div class="route-meta">${fmt(harmful)} • High Traffic / Pollution</div>
         </div>
         <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn-solid" style="flex:1;background:#22c55e;color:#052e16;" onclick="startDesktopNav(false)">▶ Start</button>
+          <button class="btn-ghost" style="flex:1;" onclick="startDesktopNav(true)">🚗 Demo Drive</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
           <button class="btn-solid" style="flex:1;" onclick="openSendToPhoneModal()">📱 Send Route to Phone</button>
           <button class="btn-ghost" onclick="openShareModal()">🔗 Share</button>
         </div>`;
     }
 
     // =========================================================================
+
+    // ---------- DESKTOP START & DEMO DRIVE NAVIGATION ----------
+    let dNavTimer = null, dNavWatch = null, dNavPin = null;
+    function getDesktopNavHud() {
+      let hud = document.getElementById("desktopNavHud");
+      if (!hud) {
+        hud = document.createElement("div");
+        hud.id = "desktopNavHud";
+        hud.style.cssText = "display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2600;min-width:300px;max-width:min(92vw,520px);padding:12px 16px;border-radius:16px;background:rgba(11,18,32,0.95);border:1.5px solid #22c55e;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.6);backdrop-filter:blur(12px);font-family:Inter,system-ui,sans-serif;align-items:center;gap:14px;";
+        hud.innerHTML = `<div style="flex:1;min-width:0;"><div id="dNavStep" style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Navigating...</div><div id="dNavMeta" style="font-size:12px;color:#94a3b8;margin-top:2px;">—</div></div><button type="button" id="dNavStopBtn" style="padding:7px 14px;border-radius:10px;border:1px solid #ef4444;background:rgba(239,68,68,0.2);color:#fca5a5;font-weight:800;cursor:pointer;white-space:nowrap;">Stop</button>`;
+        document.body.appendChild(hud);
+        hud.querySelector("#dNavStopBtn").onclick = () => window.stopDesktopNav();
+      }
+      return hud;
+    }
+
+    function setDesktopNavPin(lat, lng, isSafe) {
+      if (!dNavPin) {
+        dNavPin = L.circleMarker([lat, lng], {
+          radius: 8, color: "#ffffff", weight: 3,
+          fillColor: isSafe ? "#22c55e" : "#ef4444", fillOpacity: 1
+        }).addTo(map);
+      } else {
+        dNavPin.setLatLng([lat, lng]);
+        dNavPin.setStyle({ fillColor: isSafe ? "#22c55e" : "#ef4444" });
+      }
+    }
+
+    window.stopDesktopNav = function () {
+      if (dNavTimer) { clearInterval(dNavTimer); dNavTimer = null; }
+      if (dNavWatch !== null) { navigator.geolocation.clearWatch(dNavWatch); dNavWatch = null; }
+      if (dNavPin) { map.removeLayer(dNavPin); dNavPin = null; }
+      const hud = document.getElementById("desktopNavHud");
+      if (hud) hud.style.display = "none";
+    };
+
+    window.startDesktopNav = function (isDemo) {
+      if (!currentRoutesData || !dirDest) { alert("Pick a route first!"); return; }
+      window.stopDesktopNav();
+      const mode = activeRouteType === "harmful" ? "harmful" : "safe";
+      const isSafe = mode === "safe";
+      const route = currentRoutesData[mode];
+      const coords = (route.geometry && route.geometry.coordinates) || [];
+      const hud = getDesktopNavHud();
+      hud.style.borderColor = isSafe ? "#22c55e" : "#ef4444";
+      hud.style.display = "flex";
+      const distTxt = (route.distance / 1000).toFixed(1) + " km";
+      const etaTxt = Math.max(1, Math.round(route.duration / 60)) + " min";
+      document.getElementById("dNavMeta").textContent = `${isSafe ? "Safe Route" : "Harmful Route"} • ${distTxt} • ${etaTxt} to ${dirDest.name}`;
+
+      if (isDemo && coords.length) {
+        let i = 0;
+        const step = Math.max(1, Math.floor(coords.length / 45));
+        document.getElementById("dNavStep").textContent = `Demo Drive → ${dirDest.name}`;
+        dNavTimer = setInterval(() => {
+          if (i >= coords.length) {
+            document.getElementById("dNavStep").textContent = `Arrived at ${dirDest.name}`;
+            clearInterval(dNavTimer); dNavTimer = null;
+            return;
+          }
+          const [lng, lat] = coords[i];
+          setDesktopNavPin(lat, lng, isSafe);
+          map.panTo([lat, lng], { animate: true, duration: 0.35 });
+          i += step;
+        }, 450);
+      } else if (navigator.geolocation) {
+        document.getElementById("dNavStep").textContent = `Live GPS → ${dirDest.name}`;
+        dNavWatch = navigator.geolocation.watchPosition(
+          (pos) => {
+            setDesktopNavPin(pos.coords.latitude, pos.coords.longitude, isSafe);
+            map.panTo([pos.coords.latitude, pos.coords.longitude], { animate: true });
+          },
+          () => { document.getElementById("dNavStep").textContent = "GPS unavailable — try Demo Drive"; },
+          { enableHighAccuracy: true, maximumAge: 2000 }
+        );
+      } else {
+        document.getElementById("dNavStep").textContent = "GPS unavailable — try Demo Drive";
+      }
+    };
+
     // SEND TO PHONE MODAL (FIREBASE PUSH + QR CODE + WHATSAPP + EMAIL)
     // =========================================================================
     window.openSendToPhoneModal = () => {
@@ -2056,7 +2151,7 @@
     // =========================================================================
     // SHARE MODAL (COPY LINK, WHATSAPP, GMAIL, EMBED IFRAME)
     // =========================================================================
-    window.openShareModal = () => {
+    window.openShareModal = () => { const nh = document.getElementById("desktopNavHud"); if (nh) nh.style.opacity = "0";
       if (!selectedPlace) return;
       const url = getShareUrl(selectedPlace);
       document.getElementById("shareTitle").textContent = selectedPlace.name;
@@ -2145,6 +2240,60 @@
       if (!isNaN(lat) && !isNaN(lng)) {
         selectPlace({ name: q || "Shared Location", address: "", lat, lng });
       }
+    })();
+  </script>
+  <script type="module" src="js/auth.js"></script>
+  <script id="upHazardBannerScript">
+    (function () {
+      const URL_HAZ = "https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v5&v6";
+      const banner = document.createElement("div");
+      banner.id = "upHazardBanner";
+      banner.setAttribute("role", "alert");
+      banner.style.cssText = [
+        "display:none",
+        "position:fixed",
+        "top:calc(env(safe-area-inset-top, 0px) + 74px)",
+        "left:50%",
+        "transform:translateX(-50%)",
+        "z-index:2500",
+        "max-width:min(92vw,460px)",
+        "padding:10px 16px",
+        "border-radius:14px",
+        "font:700 13px/1.35 Inter,system-ui,sans-serif",
+        "text-align:center",
+        "backdrop-filter:blur(12px)",
+        "box-shadow:0 10px 30px rgba(0,0,0,0.55)",
+        "pointer-events:auto"
+      ].join(";");
+      document.body.appendChild(banner);
+
+      async function checkHazards() {
+        try {
+          const res = await fetch(URL_HAZ + "&_=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) return;
+          const d = await res.json();
+          const fp = Number(d.v5 !== undefined ? d.v5 : d.V5) || 0;
+          const q = Number(d.v6 !== undefined ? d.v6 : d.V6) === 1;
+          if (q) {
+            banner.style.display = "block";
+            banner.style.background = "rgba(127,29,29,0.95)";
+            banner.style.border = "1.5px solid #ef4444";
+            banner.style.color = "#fee2e2";
+            banner.textContent = "Earthquake Alert (V6) — Move to an open area away from buildings";
+          } else if (fp >= 36) {
+            banner.style.display = "block";
+            banner.style.background = "rgba(12,74,110,0.95)";
+            banner.style.border = "1.5px solid #38bdf8";
+            banner.style.color = "#e0f2fe";
+            banner.textContent = "Flood Alert (V5): " + Math.round(fp) + "% Waterlogging — Avoid low-lying roads";
+          } else {
+            banner.style.display = "none";
+          }
+        } catch {}
+      }
+
+      checkHazards();
+      setInterval(checkHazards, 10000);
     })();
   </script>
 </body>

@@ -290,7 +290,7 @@
 <body>
   <nav>
     <a href="index.html" class="logo">URBAPULSE</a>
-    <div class="nav-meta">SEC-17 FARIDABAD HUB</div>
+    <div class="nav-meta" style="margin-left:auto;margin-right:12px;">SEC-17 FARIDABAD HUB</div>
   </nav>
 
   <main class="wrap">
@@ -624,11 +624,16 @@
       else if (e.key === "ArrowLeft" && currentStep > 0) backBtn.click();
     });
 
-    if (!localStorage.getItem(TOUR_KEY)) {
-      setTimeout(openTour, 300);
-    }
+    let tourAutoStarted = false;
+    window.addEventListener("urba:auth-change", (e) => {
+      if (e.detail && e.detail.user && !tourAutoStarted && !localStorage.getItem(TOUR_KEY)) {
+        tourAutoStarted = true;
+        setTimeout(openTour, 350);
+      }
+    });
   </script>
 
   <script type="module" src="js/auth.js"></script>
+  <script src="js/i18n.js" defer></script>
 </body>
 </html>

@@ -34,6 +34,7 @@ const LS_SETTINGS_KEY = "up_user_settings_v1";
 const DEFAULT_SETTINGS = {
   tempUnit: "C",          // "C" | "F"
   mapLayer: "dark",       // "dark" | "street" | "satellite"
+  language: "en",         // "en" | "hi"
   alertsEnabled: true,
   reduceMotion: false
 };
@@ -60,7 +61,79 @@ function loadLocalSettings() {
 
 function saveLocalSettings(s) {
   currentSettings = { ...DEFAULT_SETTINGS, ...s };
-  try { localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(currentSettings)); } catch {}
+  try {
+    localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(currentSettings));
+    localStorage.setItem("up_lang_v1", currentSettings.language === "hi" ? "hi" : "en");
+  } catch {}
+}
+
+// Global Celsius <-> Fahrenheit converter across every page
+const origTempText = new WeakMap();
+const TEMP_SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "TEXTAREA", "INPUT", "SELECT", "OPTION"]);
+let tempObsTimer = null;
+let tempApplying = false;
+
+function formatTemp(c, decimals = 1) {
+  const n = Number(c);
+  if (isNaN(n)) return String(c);
+  return currentSettings.tempUnit === "F"
+    ? (n * 9 / 5 + 32).toFixed(decimals) + "°F"
+    : n.toFixed(decimals) + "°C";
+}
+
+function applyGlobalTempUnit(unit) {
+  if (!document.body || tempApplying) return;
+  tempApplying = true;
+  try {
+    document.body.classList.toggle("up-reduce-motion", !!currentSettings.reduceMotion);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p || TEMP_SKIP_TAGS.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+        if (p.id === "temp-val" || p.id === "temp-unit") return NodeFilter.FILTER_REJECT;
+        const v = node.nodeValue || "";
+        return (origTempText.has(node) || /°\s*C|\u00b0C/i.test(v)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      const cur = node.nodeValue;
+      // If page JS overwrote the node with fresh Celsius data, update our cached original
+      if (origTempText.has(node)) {
+        const prev = origTempText.get(node);
+        if (unit === "F" && /(-?\d+(?:\.\d+)?)\s*°C/.test(cur)) {
+          origTempText.set(node, cur);
+        } else if (unit === "C" && cur !== prev && /(-?\d+(?:\.\d+)?)\s*°C/.test(cur)) {
+          origTempText.set(node, cur);
+        }
+      } else {
+        origTempText.set(node, cur);
+      }
+      const base = origTempText.get(node);
+      const target = unit === "F"
+        ? base.replace(/(-?\d+(?:\.\d+)?)\s*°C/g, (_, numStr) => {
+            const c = parseFloat(numStr);
+            const dec = numStr.includes(".") ? numStr.split(".")[1].length : 0;
+            return (c * 9 / 5 + 32).toFixed(dec) + "°F";
+          }).replace(/Temp\s*\(°C\)/g, "Temp (°F)")
+        : base;
+      if (node.nodeValue !== target) node.nodeValue = target;
+    }
+    const unitEl = document.getElementById("temp-unit");
+    if (unitEl) unitEl.textContent = unit === "F" ? "°F" : "°C";
+  } finally {
+    tempApplying = false;
+  }
+}
+
+function startTempObserver() {
+  if (typeof MutationObserver === "undefined" || !document.body) return;
+  const obs = new MutationObserver(() => {
+    if (tempApplying || currentSettings.tempUnit !== "F") return;
+    clearTimeout(tempObsTimer);
+    tempObsTimer = setTimeout(() => applyGlobalTempUnit(currentSettings.tempUnit), 120);
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 
 function loadGuest() {
@@ -80,6 +153,10 @@ function getInitials(name) {
 }
 
 function emitChange() {
+  applyGlobalTempUnit(currentSettings.tempUnit);
+  if (window.UrbaI18n && typeof window.UrbaI18n.setLang === "function") {
+    window.UrbaI18n.setLang(currentSettings.language === "hi" ? "hi" : "en");
+  }
   window.dispatchEvent(new CustomEvent("urba:auth-change", {
     detail: { user: currentProfile, settings: currentSettings, resolved: authResolved }
   }));
@@ -92,6 +169,10 @@ function injectStyles() {
   style.id = "up-auth-styles";
   style.textContent = `
     body.up-auth-locked { overflow: hidden !important; }
+    .goog-te-banner-frame, .goog-te-banner-frame.skiptranslate, #goog-gt-tt, .goog-te-balloon-frame, .goog-tooltip, iframe.skiptranslate { display: none !important; visibility: hidden !important; }
+    .skiptranslate > span, .goog-logo-link, .goog-te-gadget { display: none !important; }
+    body { top: 0px !important; }
+    body.up-reduce-motion *, body.up-reduce-motion *::before, body.up-reduce-motion *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 
     .up-auth-trigger {
       display: inline-flex; align-items: center; gap: 8px;
@@ -99,8 +180,12 @@ function injectStyles() {
       background: rgba(15,23,42,0.92); border: 1px solid rgba(56,189,248,0.38);
       color: #f8fafc; font: 700 0.78rem/1 'Inter', system-ui, sans-serif;
       cursor: pointer; transition: border-color .18s, transform .15s;
-      white-space: nowrap; flex-shrink: 0;
+      white-space: nowrap; flex-shrink: 1; min-width: 0; max-width: 44vw; overflow: hidden; margin-left: auto; z-index: 20;
     }
+    .up-auth-trigger > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 480px) { .up-auth-trigger { padding: 4px 9px 4px 4px; gap: 6px; font-size: 0.72rem; max-width: 128px; } .up-avatar-sm { width: 24px; height: 24px; } }
+    @keyframes upShimmer { 0% { background-position: -120px 0; } 100% { background-position: 120px 0; } }
+    .up-auth-trigger.loading .up-sk { width: 58px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(148,163,184,0.18) 25%, rgba(148,163,184,0.38) 50%, rgba(148,163,184,0.18) 75%); background-size: 240px 100%; animation: upShimmer 1.1s infinite linear; display: inline-block; }
     .up-auth-trigger:hover { border-color: #38bdf8; }
     .up-auth-trigger:active { transform: scale(0.96); }
     .up-auth-trigger.floating {
@@ -289,6 +374,12 @@ function avatarHTML(profile, cls) {
 
 function renderTrigger() {
   if (!triggerBtn) return;
+  if (!authResolved && !currentProfile) {
+    triggerBtn.classList.add("loading");
+    triggerBtn.innerHTML = `<span class="up-avatar-sm" style="background:#1e293b;opacity:.6"></span><span class="up-sk"></span>`;
+    return;
+  }
+  triggerBtn.classList.remove("loading");
   if (!currentProfile) {
     triggerBtn.innerHTML = `<span class="up-avatar-sm" style="background:#1e293b">👤</span><span>Sign In</span>`;
     return;
@@ -406,6 +497,7 @@ function openAuthModal(mode = "login", gated = !currentProfile) {
   }
 
   cardEl.querySelector("#upGuestBtn").onclick = async () => {
+    const gb = cardEl.querySelector("#upGuestBtn"); if (gb) { gb.disabled = true; gb.textContent = "Entering as Guest..."; }
     try {
       await signInAnonymously(auth);
       saveGuest(null);
@@ -415,6 +507,7 @@ function openAuthModal(mode = "login", gated = !currentProfile) {
       currentProfile = guest;
       renderTrigger();
       closeModal();
+      const prevLang = currentSettings.language;
       emitChange();
     }
   };
@@ -490,6 +583,13 @@ function openProfileModal(tab = "profile") {
           <select id="upSetTemp">
             <option value="C" ${s.tempUnit === "C" ? "selected" : ""}>Celsius (°C)</option>
             <option value="F" ${s.tempUnit === "F" ? "selected" : ""}>Fahrenheit (°F)</option>
+          </select>
+        </div>
+        <div class="up-field">
+          <label>Language / भाषा</label>
+          <select id="upSetLang">
+            <option value="en" ${s.language !== "hi" ? "selected" : ""}>English</option>
+            <option value="hi" ${s.language === "hi" ? "selected" : ""}>हिन्दी (Hindi)</option>
           </select>
         </div>
         <div class="up-field">
@@ -569,7 +669,8 @@ function openProfileModal(tab = "profile") {
         currentProfile = updated;
         pendingAvatarData = null;
         renderTrigger();
-        emitChange();
+        const prevLang = currentSettings.language;
+      emitChange();
         showMsg("Profile saved!", true);
       } catch (err) {
         showMsg(err.message);
@@ -579,15 +680,18 @@ function openProfileModal(tab = "profile") {
     cardEl.querySelector("#upSaveSettingsBtn").onclick = async () => {
       const next = {
         tempUnit: cardEl.querySelector("#upSetTemp").value,
+        language: cardEl.querySelector("#upSetLang").value,
         mapLayer: cardEl.querySelector("#upSetMap").value,
         alertsEnabled: cardEl.querySelector("#upSetAlerts").checked,
         reduceMotion: cardEl.querySelector("#upSetMotion").checked
       };
+      const prevLang = currentSettings.language;
       saveLocalSettings(next);
       if (auth.currentUser && !p.uid.startsWith("guest-local")) {
         try { await set(ref(db, `users/${auth.currentUser.uid}/settings`), next); } catch {}
       }
       emitChange();
+      if (prevLang !== next.language) applyLanguage(next.language, true);
       showMsg("Settings saved!", true);
     };
   }
@@ -644,9 +748,171 @@ onAuthStateChanged(auth, async (user) => {
 window.UrbaAuth = {
   getUser: () => currentProfile,
   getSettings: () => currentSettings,
+  formatTemp,
   openLogin: () => openAuthModal("login", !currentProfile),
   openProfile: () => currentProfile ? openProfileModal("profile") : openAuthModal("login", true)
 };
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildUI);
 else buildUI();
+
+startTempObserver();
+applyGlobalTempUnit(currentSettings.tempUnit);
+
+
+// ---------- GOOGLE TRANSLATE (English <-> Hindi via Profile -> Settings) ----------
+let gtLoaded = false;
+let gtDesiredLang = null;
+
+function setGoogTransCookie(lang) {
+  const val = lang === "hi" ? "/en/hi" : "/en/en";
+  const host = location.hostname;
+  document.cookie = `googtrans=${val}; path=/`;
+  if (host && host !== "localhost") {
+    document.cookie = `googtrans=${val}; path=/; domain=${host}`;
+    document.cookie = `googtrans=${val}; path=/; domain=.${host}`;
+  }
+}
+
+function triggerGoogleTranslateCombo(lang, tries = 0) {
+  const sel = document.querySelector(".goog-te-combo");
+  if (sel) {
+    if (sel.value !== lang) {
+      sel.value = lang;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    return true;
+  }
+  if (tries < 25) {
+    setTimeout(() => triggerGoogleTranslateCombo(lang, tries + 1), 250);
+  }
+  return false;
+}
+
+function loadGoogleTranslate() {
+  if (gtLoaded) return;
+  gtLoaded = true;
+  let holder = document.getElementById("google_translate_element");
+  if (!holder && document.body) {
+    holder = document.createElement("div");
+    holder.id = "google_translate_element";
+    holder.style.display = "none";
+    document.body.appendChild(holder);
+  }
+  window.upGoogleTranslateInit = function () {
+    if (window.google && window.google.translate) {
+      new window.google.translate.TranslateElement({
+        pageLanguage: "en",
+        includedLanguages: "en,hi",
+        autoDisplay: false
+      }, "google_translate_element");
+      if (gtDesiredLang === "hi") {
+        setTimeout(() => triggerGoogleTranslateCombo("hi"), 300);
+      }
+    }
+  };
+  const s = document.createElement("script");
+  s.src = "https://translate.google.com/translate_a/element.js?cb=upGoogleTranslateInit";
+  s.async = true;
+  document.head.appendChild(s);
+}
+
+function applyLanguage(lang, userInitiated = false) {
+  const target = lang === "hi" ? "hi" : "en";
+  gtDesiredLang = target;
+  document.documentElement.lang = target;
+  document.querySelectorAll(".logo, .up-brand-name").forEach(el => {
+    el.setAttribute("translate", "no");
+    el.classList.add("notranslate");
+  });
+  setGoogTransCookie(target);
+  if (target === "hi") {
+    if (userInitiated) { setTimeout(() => location.reload(), 120); return; }
+    loadGoogleTranslate();
+    triggerGoogleTranslateCombo("hi");
+  } else {
+    const sel = document.querySelector(".goog-te-combo");
+    if (sel && sel.value === "hi") {
+      sel.value = "en";
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (userInitiated && (target === "hi" || document.documentElement.classList.contains("translated-ltr"))) {
+      setTimeout(() => location.reload(), 150);
+    }
+  }
+}
+
+window.UrbaI18n = {
+  getLang: () => (currentSettings.language === "hi" ? "hi" : "en"),
+  setLang: (l) => applyLanguage(l, false)
+};
+if (currentSettings.language === "hi") applyLanguage("hi", false);
+
+
+// ---------- GLOBAL SKELETON LOADING BAR (every page except showcase.html) ----------
+(function initGlobalSkeletonBar() {
+  if (!document.body || document.getElementById("upSkBar")) return;
+  const bar = document.createElement("div");
+  bar.id = "upSkBar";
+  bar.style.cssText = "position:fixed;top:0;left:0;right:0;height:3px;z-index:11000;background:linear-gradient(90deg,transparent,#0ea5e9,#38bdf8,#7dd3fc,transparent);background-size:200% 100%;animation:upSkSlide 1.1s linear infinite;pointer-events:none;transition:opacity 0.35s ease;";
+  const st = document.createElement("style");
+  st.textContent = "@keyframes upSkSlide{0%{background-position:200% 0}100%{background-position:-200% 0}}";
+  document.head.appendChild(st);
+  document.body.appendChild(bar);
+  const hide = () => { bar.style.opacity = "0"; setTimeout(() => bar.remove(), 400); };
+  window.addEventListener("urba:auth-change", () => setTimeout(hide, 120), { once: true });
+  setTimeout(hide, 4500);
+})();
+
+// ---------- GLOBAL EARTHQUAKE & WATERLOGGING ALERT + PUSH NOTIFICATION ----------
+(function initGlobalHazardAlerts() {
+  if (document.getElementById("upHazardBanner") || document.getElementById("upGlobalHazardBanner")) return;
+  const HAZ_URL = "https://blr1.blynk.cloud/external/api/get?token=CKoY_lFmYduxAk27b24SPN-6FG5K-Peq&v5&v6";
+  let lastQuake = false, lastFlood = false;
+  const b = document.createElement("div");
+  b.id = "upGlobalHazardBanner";
+  b.setAttribute("role", "alert");
+  b.style.cssText = "display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);z-index:9950;max-width:min(92vw,460px);padding:10px 16px;border-radius:14px;font:700 13px/1.35 Inter,system-ui,sans-serif;text-align:center;backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,0.55);";
+  document.body.appendChild(b);
+
+  function pushNotify(title, body) {
+    try {
+      if (currentSettings && currentSettings.alertsEnabled === false) return;
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        new Notification(title, { body, icon: "media/photos/logo.png" });
+      }
+    } catch {}
+  }
+
+  async function pollHazards() {
+    try {
+      const res = await fetch(HAZ_URL + "&_=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      const fp = Number(d.v5 !== undefined ? d.v5 : d.V5) || 0;
+      const q = Number(d.v6 !== undefined ? d.v6 : d.V6) === 1;
+      const f = fp >= 36;
+      if (q) {
+        b.style.display = "block";
+        b.style.background = "rgba(127,29,29,0.96)";
+        b.style.border = "1.5px solid #ef4444";
+        b.style.color = "#fee2e2";
+        b.textContent = "Earthquake / Seismic Activity Detected — Move to an open area away from buildings!";
+        if (!lastQuake) pushNotify("URBAPULSE Earthquake Alert", "Seismic tremor detected near Sector-17. Move away from buildings to an open area.");
+      } else if (f) {
+        b.style.display = "block";
+        b.style.background = "rgba(12,74,110,0.96)";
+        b.style.border = "1.5px solid #38bdf8";
+        b.style.color = "#e0f2fe";
+        b.textContent = `Waterlogging Alert (${Math.round(fp)}%) — Avoid low-lying roads!`;
+        if (!lastFlood) pushNotify("URBAPULSE Waterlogging Alert", `${Math.round(fp)}% standing water detected. Use alternate dry routes in Better Maps.`);
+      } else {
+        b.style.display = "none";
+      }
+      lastQuake = q;
+      lastFlood = f;
+    } catch {}
+  }
+  pollHazards();
+  setInterval(pollHazards, 10000);
+})();
